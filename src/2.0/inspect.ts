@@ -5,7 +5,7 @@
 // accounting.payments covers payments, accounting.manualjournals covers manual journals, and
 // accounting.reports.trialbalance and accounting.reports.profitandloss cover those two reports. A
 // document may also read tracking categories, and a manual journal or a report the Organisation and
-// the accounts, which accounting.settings covers.
+// the accounts, which accounting.settings covers. The trial balance also reads a profit and loss.
 // A user may grant fewer scopes than were asked for, so a type whose scope was not granted is left
 // out of the capabilities, and so is a report.
 
@@ -33,7 +33,12 @@ const AREAS: Readonly<Record<string, readonly string[]>> = {
   payment: ['accounting.payments'],
   bill_payment: ['accounting.payments'],
   journal_entry: ['accounting.manualjournals', 'accounting.settings'],
-  trial_balance: ['accounting.reports.trialbalance', 'accounting.settings'],
+  // The trial balance also reads the profit and loss of earlier years (reports.ts).
+  trial_balance: [
+    'accounting.reports.trialbalance',
+    'accounting.reports.profitandloss',
+    'accounting.settings',
+  ],
   profit_and_loss: ['accounting.reports.profitandloss', 'accounting.settings'],
 };
 
