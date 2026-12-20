@@ -1,0 +1,77 @@
+{
+  "source": "https://developer.xero.com/documentation/api/accounting/creditnotes",
+  "operation": "get",
+  "id": "d3000000-0000-4000-8000-000000000002",
+  "complete": true,
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d6e",
+      "Status": "OK",
+      "ProviderName": "Example App",
+      "DateTimeUTC": "/Date(1767225600000)/",
+      "CreditNotes": [
+        {
+          "Type": "ACCRECCREDIT",
+          "Contact": {
+            "ContactID": "c1000000-0000-4000-8000-000000000001",
+            "Name": "Example Customer"
+          },
+          "Date": "/Date(1767225600000+0000)/",
+          "Status": "PAID",
+          "LineAmountTypes": "Exclusive",
+          "LineItems": [
+            {
+              "LineItemID": "f1000000-0000-4000-8000-000000000002",
+              "Description": "Two hours of design work",
+              "Quantity": 2.0,
+              "UnitAmount": 60.0,
+              "LineAmount": 108.0,
+              "AccountID": "a1000000-0000-4000-8000-000000000002",
+              "TaxType": "OUTPUT",
+              "TaxAmount": 10.8,
+              "DiscountRate": 10.0,
+              "Tracking": [
+                {
+                  "TrackingCategoryID": "e1000000-0000-4000-8000-000000000001",
+                  "Name": "Region",
+                  "Option": "North",
+                  "TrackingOptionID": "e2000000-0000-4000-8000-000000000001"
+                }
+              ],
+              "Item": {
+                "ItemID": "b1000000-0000-4000-8000-000000000001",
+                "Code": "DESIGN",
+                "Name": "Design work"
+              }
+            }
+          ],
+          "SubTotal": 108.0,
+          "TotalTax": 10.8,
+          "Total": 118.8,
+          "UpdatedDateUTC": "/Date(1767312000000+0000)/",
+          "CurrencyCode": "USD",
+          "Reference": "Order 101",
+          "CreditNoteID": "d3000000-0000-4000-8000-000000000002",
+          "CreditNoteNumber": "CN-0002",
+          "RemainingCredit": 0.0,
+          "Allocations": [
+            {
+              "AllocationID": "b9000000-0000-4000-8000-000000000001",
+              "Amount": 118.8,
+              "Date": "/Date(1767225600000+0000)/",
+              "Invoice": {
+                "InvoiceID": "d9000000-0000-4000-8000-000000000001",
+                "InvoiceNumber": "INV-0009"
+              }
+            }
+          ],
+          "CurrencyRate": 0.8
+        }
+      ]
+    }
+  }
+}
