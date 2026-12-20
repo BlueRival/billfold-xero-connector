@@ -84,7 +84,9 @@ const createCredit = writer(creditNotes.create?.bind(creditNotes));
 const createVendorCredit = writer(vendorCredits.create?.bind(vendorCredits));
 
 const steps = (sent: readonly HttpRequest[]) =>
-  sent.map(request => `${request.method} ${request.url.replace(/^.*\/2\.0\//, '')}`);
+  sent.map(
+    request => `${request.method} ${request.url.replace(/^.*\/2\.0\//, '')}`,
+  );
 const bodyOf = (request: HttpRequest | undefined) =>
   request?.body?.kind === 'json' ? request.body.value : undefined;
 
@@ -139,9 +141,7 @@ describe('using a new Xero credit on documents', () => {
       callContext(http),
       input({ allocations: allocationsOf([FIRST, 500], [SECOND, 500]) }),
     );
-    expect(result).toMatchObject(
-      rejected('other', 'allocations.1.documentId'),
-    );
+    expect(result).toMatchObject(rejected('other', 'allocations.1.documentId'));
     expect(steps(sent)).toEqual([
       `GET Invoices/${FIRST}`,
       `GET Invoices/${SECOND}`,

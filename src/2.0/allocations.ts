@@ -56,7 +56,10 @@ export interface Plan {
 
 /** The body of one allocation, or a refusal of an unknown currency. */
 function bodyOf(
-  { documentId, amount }: { readonly documentId: string; readonly amount: number },
+  {
+    documentId,
+    amount,
+  }: { readonly documentId: string; readonly amount: number },
   currency: CurrencyCode,
 ): Result<Body> {
   const value = fromMinorUnits(amount, currency);

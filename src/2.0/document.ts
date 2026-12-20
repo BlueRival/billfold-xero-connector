@@ -162,11 +162,11 @@ async function bodyOf<R>(
 
 type Writers<R> = Required<
   Pick<
-  ObjectHandler<
-    R,
-    DocumentFields & { readonly currency: CurrencyCode },
-    DocumentFields
-  >,
+    ObjectHandler<
+      R,
+      DocumentFields & { readonly currency: CurrencyCode },
+      DocumentFields
+    >,
     'create' | 'update' | 'void' | 'delete'
   >
 >;
