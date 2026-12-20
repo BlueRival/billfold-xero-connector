@@ -5,6 +5,10 @@
 //
 // A 429 carries Retry-After, in seconds, when the minute or the daily limit is passed. The minute
 // limit counts a fixed window of one minute, so a wait longer than that one is the daily limit.
+//
+// A document that has a payment or a credit allocated to it cannot be edited. The pages do not
+// state the answer; a live run on 2026-12-20 got a ValidationException with the message in IN_USE
+// for an update of such a credit note, so it reads as rejected, record_in_use (billfold#133).
 
 import type { Classification, HttpResponse } from 'billfold/connector';
 import { z } from 'zod';
@@ -13,7 +17,19 @@ import { readJson } from '../json';
 const SECOND_MS = 1000;
 const MINUTE_S = 60;
 
-const Fault = z.object({ Type: z.string().min(1) });
+const Fault = z.object({
+  Type: z.string().min(1),
+  Elements: z
+    .array(
+      z.object({
+        ValidationErrors: z.array(z.object({ Message: z.string() })).optional(),
+      }),
+    )
+    .optional(),
+});
+
+const IN_USE =
+  'This document cannot be edited as it has a payment or credit note allocated to it.';
 
 const BY_STATUS: Readonly<Record<number, Classification>> = {
   401: { kind: 'error', code: 'auth_required' },
@@ -21,12 +37,12 @@ const BY_STATUS: Readonly<Record<number, Classification>> = {
   404: { kind: 'error', code: 'not_found' },
 };
 
-const REFUSED: Classification = {
+const refused = (reason: 'other' | 'record_in_use'): Classification => ({
   kind: 'error',
   code: 'rejected',
-  reason: 'other',
+  reason,
   vendorCode: 'ValidationException',
-};
+});
 
 /** The wait a 429 names, in seconds, or nothing when it names none. */
 function waitOf(headers: HttpResponse['headers']): number | undefined {
@@ -46,10 +62,15 @@ function limited(headers: HttpResponse['headers']): Classification {
 }
 
 function badRequest(bodyText: string): Classification {
-  const type = readJson(bodyText, Fault)?.Type;
-  return type === 'ValidationException'
-    ? REFUSED
-    : { kind: 'error', code: 'internal', vendorCode: type ?? '400' };
+  const fault = readJson(bodyText, Fault);
+  const type = fault?.Type;
+  if (type !== 'ValidationException') {
+    return { kind: 'error', code: 'internal', vendorCode: type ?? '400' };
+  }
+  const messages = (fault?.Elements ?? []).flatMap(
+    ({ ValidationErrors: errors = [] }) => errors.map(({ Message }) => Message),
+  );
+  return refused(messages.includes(IN_USE) ? 'record_in_use' : 'other');
 }
 
 export function classify({

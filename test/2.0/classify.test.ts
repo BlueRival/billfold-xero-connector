@@ -61,6 +61,32 @@ describe('what an answer of the Accounting API means', () => {
     });
   });
 
+  // As a live run on 2026-12-20 answered an update of a credit note allocated to a document.
+  it('reads a refusal to edit a document that has been allocated as in use', () => {
+    const allocated = JSON.stringify({
+      Type: 'ValidationException',
+      Elements: [
+        {
+          ValidationErrors: [
+            {
+              Message:
+                'This document cannot be edited as it has a payment or credit note allocated to it.',
+            },
+          ],
+        },
+      ],
+    });
+    expect(answer(400, allocated)).toEqual({
+      kind: 'error',
+      code: 'rejected',
+      reason: 'record_in_use',
+      vendorCode: 'ValidationException',
+    });
+    expect(
+      answer(400, '{"Type":"ValidationException","Elements":[{}]}'),
+    ).toEqual(answer(400, VALIDATION));
+  });
+
   it('reads any other 400 as a fault, with its type for the log', () => {
     expect(answer(400, '{"Type":"QueryParseException"}')).toEqual({
       kind: 'error',
