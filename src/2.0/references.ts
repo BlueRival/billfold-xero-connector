@@ -1,4 +1,4 @@
-// Before a document is written, reads each record its input names, once each, so that one that is
+// Before a document or a manual journal is written, reads each record its input names, once each, so that one that is
 // not there is refused at its field and nothing is sent.
 // Written from:
 // - https://developer.xero.com/documentation/api/accounting/contacts (GET Contacts/{ContactID})
@@ -14,7 +14,7 @@
 import { createError, err, ok } from 'billfold/connector';
 import type { CallContext, Result } from 'billfold/connector';
 import { z } from 'zod';
-import type { DocumentFields } from './map/document-body';
+import type { TrackingRef } from 'billfold';
 import { readById, readOne } from './reads';
 import type { Listed } from './reads';
 
@@ -68,7 +68,18 @@ const taxRate = (code: string) => async (ctx: CallContext) =>
     schema: answerOf('TaxRates', NOTHING),
   });
 
-type Line = NonNullable<DocumentFields['lines']>[number];
+/** What a line of a write names. */
+interface Line {
+  readonly accountId?: string;
+  readonly taxRateId?: string;
+  readonly tracking: readonly TrackingRef[];
+}
+
+/** What a write names: a contact, and records on its lines. */
+export interface Referencing {
+  readonly contactId?: string;
+  readonly lines?: readonly Line[];
+}
 
 /** What one line names, in the order of its fields. */
 const lineNames = (line: Line, at: string): readonly Named[] => [
@@ -102,7 +113,7 @@ const lineNames = (line: Line, at: string): readonly Named[] => [
 ];
 
 /** Every record the fields name, in the order of the fields. */
-const namesOf = (fields: DocumentFields): readonly Named[] => [
+const namesOf = (fields: Referencing): readonly Named[] => [
   ...(fields.contactId === undefined
     ? []
     : [
@@ -125,7 +136,7 @@ const holds = (found: ReadonlySet<string> | undefined, { option }: Named) =>
 /** Reads each record the fields name once, and refuses the first one that is not there. */
 export async function checkReferences(
   ctx: CallContext,
-  fields: DocumentFields,
+  fields: Referencing,
 ): Promise<Result<void>> {
   const read = new Map<string, ReadonlySet<string> | undefined>();
   for (const named of namesOf(fields)) {
