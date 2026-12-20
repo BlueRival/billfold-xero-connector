@@ -54,7 +54,9 @@ They need these environment variables:
   read, not yet written.
 - A new payment pays one invoice or bill with its whole amount, and needs the account it is paid from or into.
 - A new invoice or bill needs a due date, drafts included. Bills and vendor credits take no line discount. A
-  document's memo is not read or written, and credit allocations are read, not written.
+  document's memo is not read or written.
+- A new posted credit note or vendor credit can be used on invoices or bills as it is created. Where a credit is
+  used cannot be changed afterwards, and Xero sets the date of each use.
 - Xero gives a contact its customer and supplier roles from the documents it is on, so a new contact has neither
   role and a role cannot be changed. A contact's website and its delivery address are not written.
 - A deleted invoice, bill, credit or draft journal is left out of reads. A deleted payment is read as void.
