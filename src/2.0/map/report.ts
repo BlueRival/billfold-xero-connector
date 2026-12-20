@@ -3,7 +3,9 @@
 // demo company calls on 2026-12-20:
 // - a report is a list of rows: a Header, then Sections whose Rows are of type Row or SummaryRow;
 // - the row of an account carries its AccountID in the Attributes of its cells, with the Id
-//   "account". A row without one, such as Gross Profit, only sums;
+//   "account". A row without one, such as Gross Profit, only sums. The amount cells may also
+//   carry the attributes fromDate and toDate, and fromDate may be empty (the retained earnings
+//   row of a trial balance, 2026-12-20); they are not read;
 // - the trial balance has the cells Account, Debit, Credit, YTD Debit and YTD Credit, each amount a
 //   decimal text or empty. The YTD columns hold the balance on the day; the others cover the month;
 // - the profit and loss, without periods, has the cells Account and the amount, positive for a
@@ -17,13 +19,27 @@ import type { CurrencyCode } from 'billfold';
 import type { NativeBalance } from 'billfold/connector';
 import { z } from 'zod';
 
+// The account attribute, read as the one id it holds, or another attribute, read as nothing.
+const Attribute = z.union([
+  z
+    .object({ Id: z.literal('account'), Value: RemoteId })
+    .transform(({ Value }): readonly RemoteId[] => [Value]),
+  z
+    .object({
+      Id: z.string().refine(id => id !== 'account'),
+      Value: z.string(),
+    })
+    .transform((): readonly RemoteId[] => []),
+]);
+
 const Cell = z
   .object({
     Value: z.string().default(''),
     Attributes: z
-      .array(z.object({ Value: RemoteId, Id: z.string() }).readonly())
+      .array(Attribute)
       .readonly()
-      .default([]),
+      .default([])
+      .transform(ids => ids.flat()),
   })
   .readonly();
 
@@ -59,7 +75,7 @@ export const ReportLines = z
       .flatMap(({ RowType, Cells }) => {
         const accountId = Cells.slice(0, 1)
           .flatMap(({ Attributes }) => Attributes)
-          .find(({ Id }) => Id === 'account')?.Value;
+          .at(0);
         return RowType !== 'Row' || accountId === undefined
           ? []
           : [{ accountId, amounts: Cells.slice(1).map(({ Value }) => Value) }];

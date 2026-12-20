@@ -28,15 +28,21 @@ const CHART = [
 const accounts = (list: readonly JsonValue[] = CHART) =>
   reply({ Accounts: [...list] });
 
-/** A cell of an account row: every cell carries the account. */
-const cell = (id: string, Value: string) => ({
+/** A cell of an account row: every cell carries the account, and an amount may carry dates. */
+const cell = (id: string, Value: string, dates: readonly JsonValue[] = []) => ({
   Value,
-  Attributes: [{ Value: id, Id: 'account' }],
+  Attributes: [{ Value: id, Id: 'account' }, ...dates],
 });
+
+// As on the retained earnings row of a demo company trial balance: the start may be empty.
+const DATES = [
+  { Value: '', Id: 'fromDate' },
+  { Value: '12/31/2025', Id: 'toDate' },
+];
 
 const row = (id: string, values: readonly string[]) => ({
   RowType: 'Row',
-  Cells: [cell(id, 'Name'), ...values.map(value => cell(id, value))],
+  Cells: [cell(id, 'Name'), ...values.map(value => cell(id, value, DATES))],
 });
 
 const summary = (values: readonly string[]) => ({
@@ -191,6 +197,15 @@ describe('the Xero profit and loss', () => {
       ORGANISATION,
       accounts(),
       profit([[RENT, '1.005']]),
+    ]);
+    expect(found).toBe('response_invalid');
+  });
+
+  it('refuses an empty account id, though other attributes may be empty', async () => {
+    const { found } = await profitOf([
+      ORGANISATION,
+      accounts(),
+      profit([['', '1.00']]),
     ]);
     expect(found).toBe('response_invalid');
   });
