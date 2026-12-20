@@ -23,6 +23,7 @@ import type {
 } from 'billfold';
 import { ok } from 'billfold/connector';
 import type { JsonValue, Result } from 'billfold/connector';
+import { currencyRateOf } from './common';
 
 export type Body = { readonly [key: string]: JsonValue };
 
@@ -106,7 +107,6 @@ export function documentBody(
     return money;
   }
   const { lines } = fields;
-  const rate = numberOf(fields.exchangeRate);
   return ok({
     ...given({
       [known.numberName]: fields.number,
@@ -117,7 +117,7 @@ export function documentBody(
       Date: fields.issueDate,
       DueDate: 'dueDate' in fields ? fields.dueDate : undefined,
       CurrencyCode: fields.currency,
-      CurrencyRate: rate === undefined ? undefined : 1 / rate,
+      CurrencyRate: currencyRateOf(fields.exchangeRate),
       LineAmountTypes:
         fields.taxMode === undefined
           ? undefined

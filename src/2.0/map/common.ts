@@ -58,6 +58,10 @@ export function rateOf(currencyRate: number | undefined): string | undefined {
     : (1 / currencyRate).toFixed(10).replace(/\.?0+$/, '');
 }
 
+/** A unified rate as the API takes it: foreign currency per home currency. */
+export const currencyRateOf = (rate: string | undefined): number | undefined =>
+  rate === undefined ? undefined : 1 / Number(rate);
+
 /** An amount in minor units. One that cannot be exact is NaN, which the unified schema refuses. */
 export type Money = (value: number | undefined) => number | undefined;
 
