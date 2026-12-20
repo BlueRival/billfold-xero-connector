@@ -3,7 +3,8 @@
 // covers accounts, items, tax rates and tracking categories, accounting.contacts covers contacts,
 // accounting.invoices covers invoices and credit notes, so bills and vendor credits too,
 // accounting.payments covers payments, and accounting.manualjournals covers manual journals. A
-// manual journal also reads the Organisation, which accounting.settings covers.
+// document may also read tracking categories and a manual journal the Organisation, which
+// accounting.settings covers.
 // A user may grant fewer scopes than were asked for, so a type whose scope was not granted is left
 // out of the capabilities.
 
@@ -24,10 +25,10 @@ const AREAS: Readonly<Record<string, readonly string[]>> = {
   tracking_category: ['accounting.settings'],
   tracking_option: ['accounting.settings'],
   contact: ['accounting.contacts'],
-  invoice: ['accounting.invoices'],
-  bill: ['accounting.invoices'],
-  credit_note: ['accounting.invoices'],
-  vendor_credit: ['accounting.invoices'],
+  invoice: ['accounting.invoices', 'accounting.settings'],
+  bill: ['accounting.invoices', 'accounting.settings'],
+  credit_note: ['accounting.invoices', 'accounting.settings'],
+  vendor_credit: ['accounting.invoices', 'accounting.settings'],
   payment: ['accounting.payments'],
   bill_payment: ['accounting.payments'],
   journal_entry: ['accounting.manualjournals', 'accounting.settings'],
