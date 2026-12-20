@@ -1,5 +1,6 @@
 // What this adapter can do with each type of record, in the unified model's terms.
-// Contacts, documents and payments are written; every other record is read only for now. The reasons for each field are in the header of its handler.
+// Contacts, documents, payments and journal entries are written; every other record is read only
+// for now. The reasons for each field are in the header of its handler.
 
 import type { FieldCapability } from 'billfold';
 
@@ -316,34 +317,37 @@ const paidOf = (document: 'invoice' | 'bill') =>
 export const PAYMENT = paidOf('invoice');
 export const BILL_PAYMENT = paidOf('bill');
 
-// A manual journal names no number and no rate, and its lines no id or contact.
+// A manual journal names no number and no rate, and its lines no id or contact. It is created,
+// changed, voided when posted and deleted when a draft (journal.ts and map/journal-body.ts say how).
+// It is in the base currency of the organisation. The Narration is required and holds 3990
+// characters, a line Description 3999, and a line at most 2 tracking options (sandbox and manual,
+// 2026-12-20).
 export const JOURNAL_ENTRY = {
   ...READS,
-  fields: readOnly(
-    [
-      'id',
-      'updatedAt',
-      'date',
-      'currency',
-      'memo',
-      'status',
-      'lines',
-      'lines.accountId',
-      'lines.side',
-      'lines.amount',
-      'lines.description',
-      'lines.taxRateId',
-      'lines.tracking',
-      'lines.tracking.categoryId',
-      'lines.tracking.optionId',
-    ],
-    [
-      'version',
-      'createdAt',
-      'number',
-      'exchangeRate',
-      'lines.id',
-      'lines.contactId',
-    ],
-  ),
-};
+  createModes: ['draft', 'posted'],
+  fields: {
+    ...readOnly(
+      ['id', 'updatedAt', 'status'],
+      [
+        'version',
+        'createdAt',
+        'number',
+        'exchangeRate',
+        'lines.id',
+        'lines.contactId',
+      ],
+    ),
+    date: REQUIRED,
+    currency: CREATE_REQUIRED,
+    memo: { ...REQUIRED, maxLength: 3990 },
+    lines: REQUIRED,
+    'lines.accountId': REQUIRED,
+    'lines.side': REQUIRED,
+    'lines.amount': REQUIRED,
+    'lines.description': upTo(3999),
+    'lines.taxRateId': WRITE,
+    'lines.tracking': { ...WRITE, maxItems: 2 },
+    'lines.tracking.categoryId': REQUIRED,
+    'lines.tracking.optionId': REQUIRED,
+  },
+} as const;
