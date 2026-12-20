@@ -1,4 +1,3 @@
-import type { RecordStatus } from 'billfold';
 import { ListQuery, RemoteId } from 'billfold';
 import { encodeCursor } from 'billfold/connector';
 import type { JsonValue } from 'billfold/connector';
@@ -15,7 +14,7 @@ import { callContext, mockHttp, reply } from '../mock';
 
 interface Row {
   readonly id: string;
-  readonly status: RecordStatus;
+  readonly status: string;
   readonly updatedAt?: string;
 }
 
@@ -25,7 +24,7 @@ const Rows = z
     Rows: z.array(
       z.object({
         id: z.string(),
-        status: z.enum(['active', 'archived']),
+        status: z.enum(['active', 'archived', 'open']),
         updatedAt: z.string().optional(),
       }),
     ),
@@ -148,6 +147,21 @@ describe('a list of Xero records', () => {
     expect(sent[0]?.headers?.['if-modified-since']).toBe('2026-01-01T12:30:45');
     // A record with no time of change is kept: Xero already chose it.
     expect(found.ok && found.value.items).toEqual([ACTIVE, ARCHIVED]);
+  });
+
+  it('keeps records whose status is not archived, and sends the fixed query of the endpoint', async () => {
+    const open = { id: 'd', status: 'open' } as const;
+    const { found, sent } = await list(
+      { Rows: [open, ARCHIVED] },
+      {},
+      { ...LISTING, query: { where: 'Type=="ROW"' } },
+    );
+    expect(sent[0]?.query).toEqual({
+      page: '1',
+      pageSize: '100',
+      where: 'Type=="ROW"',
+    });
+    expect(found.ok && found.value.items).toEqual([open]);
   });
 
   it('sends no If-Modified-Since to an endpoint that does not take it', async () => {
