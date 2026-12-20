@@ -4,10 +4,14 @@
 // - https://developer.xero.com/documentation/guides/oauth2/auth-flow (the xero-tenant-id header)
 // - https://developer.xero.com/documentation/api/accounting/accounts ("The ModifiedAfter filter is
 //   actually an HTTP header: 'If-Modified-Since'. A UTC timestamp (yyyy-mm-ddThh:mm:ss)")
+// - https://developer.xero.com/documentation/guides/idempotent-requests/idempotency/ (the
+//   Idempotency-Key header on POST and PUT: a request sent again with the same key answers the
+//   first answer; at most 128 characters; keys are kept for 6 minutes)
 // Sandbox calls, 2026-12-20: a time in the header finds the records changed at or after the start
 // of that second, so a record changed within the second is found.
 
-import type { CallContext, HttpRequest } from 'billfold/connector';
+import { randomUUID } from 'node:crypto';
+import type { CallContext, HttpRequest, JsonValue } from 'billfold/connector';
 
 const BASE = 'https://api.xero.com/api.xro/2.0';
 
@@ -42,5 +46,32 @@ export function readOf(
     ...(query === undefined ? {} : { query }),
     operation,
     retrySafe: true,
+  };
+}
+
+/** What one write sends. */
+export interface Write {
+  /** PUT creates; POST changes a record by its path. */
+  readonly method: 'PUT' | 'POST';
+  readonly path: string;
+  readonly operation: string;
+  readonly body: JsonValue;
+}
+
+/** A write to the tenant of the call. Its key makes the same request safe to send again. */
+export function writeOf(
+  ctx: CallContext,
+  { method, path, operation, body }: Write,
+): HttpRequest {
+  const read = readOf(ctx, { path, operation });
+  return {
+    ...read,
+    method,
+    headers: {
+      ...read.headers,
+      'content-type': 'application/json',
+      'idempotency-key': randomUUID(),
+    },
+    body: { kind: 'json', value: body },
   };
 }

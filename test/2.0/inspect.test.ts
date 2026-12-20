@@ -15,6 +15,9 @@ const typesOf = (scopes: readonly string[] | undefined) =>
 const reportsOf = (scopes: readonly string[]) =>
   Object.keys(granted(ALL, scopes).reports);
 
+const operationsOf = (scope: string) =>
+  granted(ALL, [scope]).objects.contact?.operations;
+
 describe('what a Xero connection may read', () => {
   it('keeps every type when the scopes are not known', () => {
     expect(typesOf(undefined)).toEqual(
@@ -104,6 +107,16 @@ describe('what a Xero connection may read', () => {
     expect(Object.keys(granted(Capabilities.parse(extra), []).objects)).toEqual(
       ['ledger_line'],
     );
+  });
+
+  it('keeps only the reads of a type whose scope was granted read only', () => {
+    expect(operationsOf('accounting.contacts.read')).toEqual(['list', 'get']);
+    expect(operationsOf('accounting.contacts')).toEqual([
+      'list',
+      'get',
+      'create',
+      'update',
+    ]);
   });
 
   it('inspects a connection by its granted scopes', async () => {

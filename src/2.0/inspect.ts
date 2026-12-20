@@ -8,17 +8,18 @@
 // the accounts, which accounting.settings covers. The trial balance also reads a profit and loss, and the balance sheet
 // reads both. Core computes an aged report from documents, payments and contacts.
 // A user may grant fewer scopes than were asked for, so a type whose scope was not granted is left
-// out of the capabilities, and so is a report.
+// out of the capabilities, and so is a report. A type whose own scope was granted only with
+// `.read` keeps its reads. The first area of each type is its own; the others are read only.
 
 import { capabilitiesOf, ok } from 'billfold/connector';
-import type { Capabilities } from 'billfold';
+import type { Capabilities, Operation } from 'billfold';
 import type {
   Adapter,
   CallContext,
   Inspection,
   Result,
 } from 'billfold/connector';
-import { canRead } from '../scopes';
+import { canRead, canWrite } from '../scopes';
 
 const AREAS: Readonly<Record<string, readonly string[]>> = {
   account: ['accounting.settings'],
@@ -73,14 +74,36 @@ const readable = <T>(
     ),
   );
 
-/** The capabilities less the types and reports that the granted scopes do not let it read. */
+const READ_ONLY: readonly Operation[] = ['list', 'get', 'list_deleted'];
+
+/** The types, each with only its reads where the scope of its own area was granted read only. */
+const writable = (
+  objects: Capabilities['objects'],
+  scopes: readonly string[] | undefined,
+): Capabilities['objects'] =>
+  Object.fromEntries(
+    Object.entries(objects).map(([name, can]) => {
+      const area = AREAS[name]?.[0];
+      return area === undefined || canWrite(scopes, area)
+        ? [name, can]
+        : [
+            name,
+            {
+              ...can,
+              operations: can.operations.filter(one => READ_ONLY.includes(one)),
+            },
+          ];
+    }),
+  );
+
+/** The capabilities less what the granted scopes do not allow: types, reports and writes. */
 export function granted(
   capabilities: Capabilities,
   scopes: readonly string[] | undefined,
 ): Capabilities {
   return {
     ...capabilities,
-    objects: readable(capabilities.objects, scopes),
+    objects: writable(readable(capabilities.objects, scopes), scopes),
     reports: readable(capabilities.reports, scopes),
   };
 }

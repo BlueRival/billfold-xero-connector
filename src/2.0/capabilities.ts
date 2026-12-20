@@ -1,5 +1,5 @@
 // What this adapter can do with each type of record, in the unified model's terms.
-// Records are read only for now. The reasons for each field are in the header of its handler.
+// Contacts are written; every other record is read only for now. The reasons for each field are in the header of its handler.
 
 import type { FieldCapability } from 'billfold';
 
@@ -51,40 +51,66 @@ export const ACCOUNT = {
   ),
 } as const;
 
-const ADDRESS = [
-  'kind',
-  'line1',
-  'line2',
-  'line3',
-  'city',
-  'region',
-  'postalCode',
-  'country',
-];
+// Contacts are created and changed (`contact.ts` and `map/contact-body.ts` say why each field is
+// written as it is). Xero sets the roles from the documents a contact is on, so a new contact has
+// neither role and a role is never changed. The website is read only.
+const WRITE = { read: true, create: 'optional', update: 'optional' } as const;
+const NO_ROLE = {
+  read: true,
+  create: 'required',
+  update: 'unsupported',
+  values: ['false'],
+} as const;
+const upTo = (maxLength: number) => ({ ...WRITE, maxLength }) as const;
+const ADDRESS_WRITES = {
+  'addresses.kind': {
+    read: true,
+    create: 'required',
+    update: 'optional',
+    values: ['billing', 'other'],
+  },
+  'addresses.line1': upTo(500),
+  'addresses.line2': upTo(500),
+  'addresses.line3': upTo(500),
+  'addresses.city': upTo(255),
+  'addresses.region': upTo(255),
+  'addresses.postalCode': upTo(50),
+  'addresses.country': upTo(50),
+} as const;
 
 export const CONTACT = {
   ...READS,
-  fields: readOnly(
-    [
-      'id',
-      'updatedAt',
-      'status',
-      'name',
-      'isCustomer',
-      'isVendor',
-      'firstName',
-      'lastName',
-      'email',
-      'phone',
-      'website',
-      'taxNumber',
-      'currency',
-      'accountNumber',
-      'addresses',
-      ...ADDRESS.map(name => `addresses.${name}`),
-    ],
-    ['version', 'createdAt', 'companyName', 'addresses.countryCode'],
-  ),
+  fields: {
+    ...readOnly(
+      ['id', 'updatedAt', 'website'],
+      ['version', 'createdAt', 'companyName', 'addresses.countryCode'],
+    ),
+    // An archived contact cannot be changed: "Archived contacts cannot currently be edited via
+    // the API" (sandbox call, 2026-12-20). So a contact is archived, never brought back.
+    status: {
+      read: true,
+      create: 'unsupported',
+      update: 'optional',
+      values: ['archived'],
+    },
+    name: {
+      read: true,
+      create: 'required',
+      update: 'optional',
+      maxLength: 255,
+    },
+    isCustomer: NO_ROLE,
+    isVendor: NO_ROLE,
+    firstName: upTo(255),
+    lastName: upTo(255),
+    email: upTo(255),
+    phone: upTo(50),
+    taxNumber: upTo(50),
+    currency: WRITE,
+    accountNumber: upTo(50),
+    addresses: WRITE,
+    ...ADDRESS_WRITES,
+  },
 } as const;
 
 const SIDE = ['unitPrice', 'accountId', 'taxRateId', 'description'];
