@@ -202,6 +202,8 @@ Common: all paths prefixed https://api.xero.com/api.xro/2.0 , all need xero-tena
   - ProfitAndLoss refuses fromDate and toDate more than 365 days apart: 400 ValidationException, ErrorNumber 10, "The fromDate and toDate parameters must be with 365 days of each other." (NOT STATED IN DOCS). A fromDate of 1900-01-02 through 1970-01-01 is accepted with any toDate and gives all-time totals; 1980 and later are refused; 1900-01-01 gives all zeros.
   - paymentsOnly=true changes the values of both reports (cash basis).
   - Accounts lists archived accounts (Status ARCHIVED). where=SystemAccount=="RETAINEDEARNINGS" answers the one Retained Earnings account.
+  - BalanceSheet?date=2026-12-20 answered for 31 Dec 2026, with a second column for 31 Dec 2025, as the page says (end of the month of the date; the same month of the previous year). Account Rows carry the account attribute; Current Year Earnings carries the account attribute with an AccountID that is not in the chart, plus fromDate and toDate attributes; Retained Earnings carries the real account. Liabilities and equity are positive for a credit.
+  - At 2026-12-31 the TrialBalance asset, liability and equity rows (YTD Debit less YTD Credit) were the BalanceSheet rows with liabilities and equity negated, and the negated sum of the revenue and expense rows was the Current Year Earnings row.
 
 ## 12. Known gaps and quirks
 - Dates in JSON are Microsoft "/Date(ms)/" strings; XML default; unitdp=4 opt-in.
