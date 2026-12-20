@@ -153,8 +153,13 @@ export const journalEntries: HandlerOf<'journal_entry'> = {
     ),
   void: async (ctx, id) => await after(ctx, id, status('VOIDED')),
   delete: async (ctx, id) => {
+    const there = await readers.get(ctx, id);
+    if (!there.ok) {
+      return there;
+    }
     // The answer is the deleted draft, which reads as not found.
-    const deleted = await after(ctx, id, status('DELETED'));
+    const body = { Status: 'DELETED' };
+    const deleted = await sent(ctx, [id, there.value.currency], body);
     return deleted.ok || deleted.error.code === 'not_found'
       ? ok(undefined)
       : deleted;
