@@ -37,3 +37,11 @@ export function canRead(
     scopes.some(scope => scope === area || scope === `${area}.read`)
   );
 }
+
+/** True when the granted scopes allow writing this area: only the scope without `.read` does. */
+export function canWrite(
+  scopes: readonly string[] | undefined,
+  area: string,
+): boolean {
+  return scopes === undefined || scopes.includes(area);
+}

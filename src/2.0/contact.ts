@@ -1,4 +1,4 @@
-// Reads contacts: one Contact is a customer, a supplier or both.
+// Reads, creates and changes contacts: one Contact is a customer, a supplier or both.
 // Written from:
 // - https://developer.xero.com/documentation/api/accounting/contacts
 // - https://developer.xero.com/documentation/api/accounting/types (address and phone types)
@@ -7,15 +7,24 @@
 // sent to; DELIVERY is where goods go; STREET is the physical address. Xero sends every address and
 // phone type with empty values, so one without a value is left out. The phone is the DEFAULT one,
 // its country code, area code and number joined by spaces.
+// PUT Contacts creates a contact. POST Contacts/{id} changes one, and creates one when no contact
+// has the id (sandbox call, 2026-12-20), so a change reads the contact first: Xero never deletes a
+// contact, so one that is read is still there when it is changed. Both answer the whole contact.
 
-import { Contact as UnifiedContact } from 'billfold';
-import type { Address } from 'billfold';
-import type { HandlerOf } from 'billfold/connector';
+import { Address, Contact as UnifiedContact } from 'billfold';
+import type { Result } from 'billfold';
+import { createError, err, ok } from 'billfold/connector';
+import type { CallContext, HandlerOf } from 'billfold/connector';
 import { z } from 'zod';
 import { LEFT_OUT, present, statusOf, timesOf } from './map/common';
 import type { Mapped } from './map/common';
-import { Pagination, listOf, readById } from './reads';
+import { contactBody } from './map/contact-body';
+import type { Body } from './map/contact-body';
+import { Pagination, listOf, readById, recordOf } from './reads';
 import type { Listed } from './reads';
+import { writeOf } from './request';
+import type { Write } from './request';
+import { classify } from './classify';
 
 const Text = z.string().nullish();
 
@@ -64,7 +73,11 @@ const KINDS: Readonly<Record<string, Address['kind']>> = {
   STREET: 'other',
 };
 
-function addressOf(address: XeroAddress): object | undefined {
+interface Kinded {
+  readonly kind: Address['kind'];
+}
+
+function addressOf(address: XeroAddress): Kinded | undefined {
   const kind = KINDS[address.AddressType];
   const values = present({
     line1: address.AddressLine1,
@@ -78,6 +91,20 @@ function addressOf(address: XeroAddress): object | undefined {
   return kind === undefined || Object.keys(values).length === 0
     ? undefined
     : { kind, ...values };
+}
+
+// A connection gives the addresses in the order of their kinds.
+const ORDER: readonly string[] = Address.unwrap().shape.kind.options;
+
+function addressesOf(addresses: readonly XeroAddress[]): readonly Kinded[] {
+  return addresses
+    .flatMap(one => {
+      const address = addressOf(one);
+      return address === undefined ? [] : [address];
+    })
+    .map(address => ({ address, at: ORDER.indexOf(address.kind) }))
+    .toSorted((one, other) => one.at - other.at)
+    .map(({ address }) => address);
 }
 
 function phoneOf(phones: readonly Phone[]): string | undefined {
@@ -117,10 +144,7 @@ export function contactFrom(contact: Contact): Mapped<UnifiedContact> {
     }),
     isCustomer: contact.IsCustomer ?? false,
     isVendor: contact.IsSupplier ?? false,
-    addresses: (contact.Addresses ?? []).flatMap(one => {
-      const address = addressOf(one);
-      return address === undefined ? [] : [address];
-    }),
+    addresses: addressesOf(contact.Addresses ?? []),
   }).data;
 }
 
@@ -131,6 +155,34 @@ const Contacts: z.ZodType<Listed<UnifiedContact>> = z
     pageCount: pagination?.pageCount,
   }));
 
+const Saved: z.ZodType<Listed<UnifiedContact>> = z
+  .object({ Contacts: z.array(Contact) })
+  .transform(({ Contacts: found }) => ({ records: found.map(contactFrom) }));
+
+async function saved(
+  ctx: CallContext,
+  write: Write,
+): Promise<Result<UnifiedContact>> {
+  const found = await ctx.http.json(writeOf(ctx, write), Saved, classify);
+  return recordOf(found.ok ? ok(found.value.value) : found);
+}
+
+const unsupported = (issues: ReturnType<typeof contactBody>['issues']) =>
+  err(createError('unsupported', { issues }));
+
+const readContact = async (ctx: CallContext, id: string) =>
+  await readById(ctx, ['Contacts', id], {
+    operation: 'contact.get',
+    schema: Contacts,
+  });
+
+const change = (id: string, body: Body): Write => ({
+  method: 'POST',
+  path: `Contacts/${id}`,
+  operation: 'contact.update',
+  body,
+});
+
 export const contacts: HandlerOf<'contact'> = {
   list: listOf({
     path: 'Contacts',
@@ -140,9 +192,25 @@ export const contacts: HandlerOf<'contact'> = {
     archived: true,
     changes: true,
   }),
-  get: async (ctx, id) =>
-    await readById(ctx, ['Contacts', id], {
-      operation: 'contact.get',
-      schema: Contacts,
-    }),
+  get: readContact,
+  // Core lets through only a contact with neither role.
+  create: async (ctx, input) => {
+    const { body, issues } = contactBody(input);
+    return issues.length > 0
+      ? unsupported(issues)
+      : await saved(ctx, {
+          method: 'PUT',
+          path: 'Contacts',
+          operation: 'contact.create',
+          body,
+        });
+  },
+  update: async (ctx, id, changes) => {
+    const { body, issues } = contactBody(changes);
+    if (issues.length > 0) {
+      return unsupported(issues);
+    }
+    const found = await readContact(ctx, id);
+    return found.ok ? await saved(ctx, change(id, body)) : found;
+  },
 };
