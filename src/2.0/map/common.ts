@@ -1,8 +1,12 @@
 // What every mapping from Xero needs.
 // Written from https://developer.xero.com/documentation/api/accounting/types (status codes of
-// accounts, contacts, tax rates and tracking).
+// accounts, contacts, tax rates and tracking) and
+// https://developer.xero.com/documentation/best-practices/data-integrity/multicurrency ("The units
+// of CurrencyRate are always [Foreign Currency] PER [Base Currency]"), so the unified exchange
+// rate, home currency per foreign currency, is its inverse.
 
-import type { RecordStatus } from 'billfold';
+import { toMinorUnits } from 'billfold';
+import type { CurrencyCode, RecordStatus } from 'billfold';
 import { instantFrom } from '../dates';
 
 /** Marks a record that has no unified equivalent. Lists leave it out; a read answers not_found. */
@@ -42,3 +46,27 @@ export const timesOf = (record: {
 /** A number from Xero as a decimal string. */
 export const decimal = (value: number | undefined): string | undefined =>
   value === undefined ? undefined : String(value);
+
+/** A date of the API as a calendar date. */
+export const dateOf = (text: string | null | undefined): string | undefined =>
+  instantFrom(text ?? '')?.slice(0, 10);
+
+/** Home currency per foreign currency, to ten places at most. */
+export function rateOf(currencyRate: number | undefined): string | undefined {
+  return currencyRate === undefined
+    ? undefined
+    : (1 / currencyRate).toFixed(10).replace(/\.?0+$/, '');
+}
+
+/** An amount in minor units. One that cannot be exact is NaN, which the unified schema refuses. */
+export type Money = (value: number | undefined) => number | undefined;
+
+export const moneyIn =
+  (currency: CurrencyCode): Money =>
+  value => {
+    if (value === undefined) {
+      return undefined;
+    }
+    const minor = toMinorUnits(String(value), currency);
+    return minor.ok ? minor.value : Number.NaN;
+  };

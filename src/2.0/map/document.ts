@@ -4,20 +4,24 @@
 // - https://developer.xero.com/documentation/api/accounting/creditnotes
 // - https://developer.xero.com/documentation/api/accounting/types (invoice status codes, invoice
 //   types, line amount types)
-// - https://developer.xero.com/documentation/best-practices/data-integrity/multicurrency ("The
-//   units of CurrencyRate are always [Foreign Currency] PER [Base Currency]")
 // Invoices and bills share the Invoices endpoint (ACCREC and ACCPAY), credit notes and vendor
 // credits the CreditNotes endpoint (ACCRECCREDIT and ACCPAYCREDIT); credit notes have "identical"
-// statuses and line amounts to invoices. A deleted document has no unified equivalent. The unified
-// exchange rate is home currency per document currency, the inverse of CurrencyRate. Xero gives no
-// memo and no created date.
+// statuses and line amounts to invoices. A deleted document has no unified equivalent. Xero gives no memo
+// and no created date.
 
-import { CurrencyCode, toMinorUnits } from 'billfold';
+import { CurrencyCode } from 'billfold';
 import type { DocumentStatus, TaxMode } from 'billfold';
 import { z } from 'zod';
-import { instantFrom } from '../dates';
-import { LEFT_OUT, decimal, present, timesOf } from './common';
-import type { Mapped } from './common';
+import {
+  LEFT_OUT,
+  dateOf,
+  decimal,
+  moneyIn,
+  present,
+  rateOf,
+  timesOf,
+} from './common';
+import type { Mapped, Money } from './common';
 
 const Text = z.string().nullish();
 
@@ -144,30 +148,6 @@ export interface Kind<R> {
   readonly type: string;
   readonly schema: z.ZodType<R>;
 }
-
-/** A date of the API as a calendar date. */
-const dateOf = (text: string | null | undefined): string | undefined =>
-  instantFrom(text ?? '')?.slice(0, 10);
-
-/** Home currency per document currency, to ten places at most. */
-function rateOf(currencyRate: number | undefined): string | undefined {
-  return currencyRate === undefined
-    ? undefined
-    : (1 / currencyRate).toFixed(10).replace(/\.?0+$/, '');
-}
-
-/** An amount in minor units. One that cannot be exact is NaN, which the unified schema refuses. */
-type Money = (value: number | undefined) => number | undefined;
-
-const moneyIn =
-  (currency: CurrencyCode): Money =>
-  value => {
-    if (value === undefined) {
-      return undefined;
-    }
-    const minor = toMinorUnits(String(value), currency);
-    return minor.ok ? minor.value : Number.NaN;
-  };
 
 interface Mapping {
   readonly money: Money;
