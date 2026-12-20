@@ -185,7 +185,7 @@ describe('writes of Xero manual journals', () => {
       codeOf(await update(ctx, ID, changes, {})),
       codeOf(await voided(ctx, ID, {})),
       codeOf(await deleted(ctx, ID, {})),
-    ]).toEqual(['not_found', 'not_found', 'ok']);
+    ]).toEqual(['not_found', 'not_found', 'not_found']);
     expect(sent.map(({ method }) => method)).toEqual(['GET', 'GET', 'GET']);
   });
 
