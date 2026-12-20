@@ -22,7 +22,7 @@ import type {
   ObjectHandler,
   Result,
 } from 'billfold/connector';
-import type { CurrencyCode, RemoteId } from 'billfold';
+import type { CurrencyCode, RemoteId, TaxMode } from 'billfold';
 import {
   Bill,
   CreditNote,
@@ -98,6 +98,7 @@ interface Written {
   readonly id: RemoteId;
   readonly status: string;
   readonly currency: CurrencyCode;
+  readonly taxMode: TaxMode;
   readonly total: number;
 }
 
@@ -151,7 +152,7 @@ async function sent<R>(
 async function bodyOf<R>(
   ctx: CallContext,
   kind: DocumentKind<R>,
-  [fields, currency]: readonly [DocumentFields, CurrencyCode],
+  [fields, currency, taxMode]: readonly [DocumentFields, CurrencyCode, TaxMode],
 ): Promise<Result<Body>> {
   const named = await checkReferences(ctx, fields);
   if (!named.ok) {
@@ -161,7 +162,12 @@ async function bodyOf<R>(
   if (!codes.ok) {
     return codes;
   }
-  const known = { numberName: kind.numberName, currency, codes: codes.value };
+  const known = {
+    numberName: kind.numberName,
+    currency,
+    codes: codes.value,
+    taxMode,
+  };
   return documentBody(fields, known);
 }
 
@@ -169,7 +175,10 @@ type Writers<R> = Required<
   Pick<
     ObjectHandler<
       R,
-      DocumentFields & { readonly currency: CurrencyCode },
+      DocumentFields & {
+        readonly currency: CurrencyCode;
+        readonly taxMode: TaxMode;
+      },
       DocumentFields
     >,
     'create' | 'update' | 'void' | 'delete'
@@ -195,7 +204,11 @@ function writersOf<R extends Written>(
   };
   return {
     create: async (ctx, input) => {
-      const body = await bodyOf(ctx, kind, [input, input.currency]);
+      const body = await bodyOf(ctx, kind, [
+        input,
+        input.currency,
+        input.taxMode,
+      ]);
       return body.ok
         ? await sent(ctx, kind, { body: { Type: kind.type, ...body.value } })
         : body;
@@ -208,6 +221,7 @@ function writersOf<R extends Written>(
           await bodyOf(ctx, kind, [
             changes,
             changes.currency ?? there.currency,
+            changes.taxMode ?? there.taxMode,
           ]),
       ),
     void: async (ctx, id) =>
