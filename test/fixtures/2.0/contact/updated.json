@@ -1,0 +1,186 @@
+{
+  "source": "https://developer.xero.com/documentation/api/accounting/contacts",
+  "operation": "update",
+  "id": "c1000000-0000-4000-8000-000000000009",
+  "input": {
+    "name": "Juniper Tile and Stone",
+    "status": "archived",
+    "addresses": [
+      {
+        "kind": "billing",
+        "line1": "PO Box 78",
+        "line2": "Unit 3",
+        "line3": "Side gate",
+        "city": "Salem",
+        "region": "OR",
+        "postalCode": "97301",
+        "country": "United States"
+      }
+    ],
+    "firstName": "Rosa",
+    "lastName": "Hale",
+    "email": "rosa.hale@example.com",
+    "phone": "555 0143",
+    "taxNumber": "12-3456780",
+    "currency": "CAD",
+    "accountNumber": "JT-101"
+  },
+  "before": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d70",
+        "Status": "OK",
+        "ProviderName": "Example App",
+        "DateTimeUTC": "/Date(1767398400000)/",
+        "Contacts": [
+          {
+            "Name": "Juniper Tile Works",
+            "FirstName": "Rosa",
+            "LastName": "Vale",
+            "EmailAddress": "rosa@example.com",
+            "TaxNumber": "12-3456789",
+            "DefaultCurrency": "USD",
+            "AccountNumber": "JT-100",
+            "Phones": [
+              {
+                "PhoneType": "DEFAULT",
+                "PhoneNumber": "555 0142",
+                "PhoneAreaCode": "",
+                "PhoneCountryCode": ""
+              }
+            ],
+            "Addresses": [
+              {
+                "AddressType": "POBOX",
+                "AddressLine1": "PO Box 77",
+                "AddressLine2": "",
+                "AddressLine3": "",
+                "City": "Springfield",
+                "Region": "OR",
+                "PostalCode": "97477",
+                "Country": "United States"
+              },
+              {
+                "AddressType": "STREET",
+                "AddressLine1": "3 Kiln Road",
+                "AddressLine2": "",
+                "AddressLine3": "",
+                "City": "Springfield",
+                "Region": "",
+                "PostalCode": "",
+                "Country": ""
+              }
+            ],
+            "ContactID": "c1000000-0000-4000-8000-000000000009",
+            "ContactStatus": "ACTIVE",
+            "IsCustomer": false,
+            "IsSupplier": false,
+            "UpdatedDateUTC": "/Date(1767398400000+0000)/"
+          }
+        ]
+      }
+    }
+  ],
+  "request": {
+    "Name": "Juniper Tile and Stone",
+    "FirstName": "Rosa",
+    "LastName": "Hale",
+    "EmailAddress": "rosa.hale@example.com",
+    "TaxNumber": "12-3456780",
+    "DefaultCurrency": "CAD",
+    "AccountNumber": "JT-101",
+    "Phones": [
+      {
+        "PhoneType": "DEFAULT",
+        "PhoneNumber": "555 0143",
+        "PhoneAreaCode": "",
+        "PhoneCountryCode": ""
+      }
+    ],
+    "ContactStatus": "ARCHIVED",
+    "Addresses": [
+      {
+        "AddressType": "POBOX",
+        "AddressLine1": "PO Box 78",
+        "AddressLine2": "Unit 3",
+        "AddressLine3": "Side gate",
+        "City": "Salem",
+        "Region": "OR",
+        "PostalCode": "97301",
+        "Country": "United States"
+      },
+      {
+        "AddressType": "STREET",
+        "AddressLine1": "",
+        "AddressLine2": "",
+        "AddressLine3": "",
+        "City": "",
+        "Region": "",
+        "PostalCode": "",
+        "Country": ""
+      }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d70",
+      "Status": "OK",
+      "ProviderName": "Example App",
+      "DateTimeUTC": "/Date(1767398400000)/",
+      "Contacts": [
+        {
+          "Name": "Juniper Tile and Stone",
+          "FirstName": "Rosa",
+          "LastName": "Hale",
+          "EmailAddress": "rosa.hale@example.com",
+          "TaxNumber": "12-3456780",
+          "DefaultCurrency": "CAD",
+          "AccountNumber": "JT-101",
+          "Phones": [
+            {
+              "PhoneType": "DEFAULT",
+              "PhoneNumber": "555 0143",
+              "PhoneAreaCode": "",
+              "PhoneCountryCode": ""
+            }
+          ],
+          "Addresses": [
+            {
+              "AddressType": "POBOX",
+              "AddressLine1": "PO Box 78",
+              "AddressLine2": "Unit 3",
+              "AddressLine3": "Side gate",
+              "City": "Salem",
+              "Region": "OR",
+              "PostalCode": "97301",
+              "Country": "United States"
+            },
+            {
+              "AddressType": "STREET",
+              "AddressLine1": "",
+              "AddressLine2": "",
+              "AddressLine3": "",
+              "City": "",
+              "Region": "",
+              "PostalCode": "",
+              "Country": ""
+            }
+          ],
+          "ContactID": "c1000000-0000-4000-8000-000000000009",
+          "ContactStatus": "ARCHIVED",
+          "IsCustomer": false,
+          "IsSupplier": false,
+          "UpdatedDateUTC": "/Date(1767484800000+0000)/"
+        }
+      ]
+    }
+  }
+}

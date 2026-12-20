@@ -1,0 +1,157 @@
+{
+  "source": "https://developer.xero.com/documentation/api/accounting/creditnotes and https://developer.xero.com/documentation/api/accounting/trackingcategories; a list names a tracking option without its id, so the TrackingCategories answer gives the id",
+  "operation": "list",
+  "complete": true,
+  "before": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d6e",
+        "Status": "OK",
+        "ProviderName": "Example App",
+        "DateTimeUTC": "/Date(1767225600000)/",
+        "CreditNotes": [
+          {
+            "Type": "ACCPAYCREDIT",
+            "Contact": {
+              "ContactID": "c1000000-0000-4000-8000-000000000001",
+              "Name": "Example Customer"
+            },
+            "Date": "/Date(1767225600000+0000)/",
+            "Status": "AUTHORISED",
+            "LineAmountTypes": "Exclusive",
+            "LineItems": [
+              {
+                "LineItemID": "f1000000-0000-4000-8000-000000000001",
+                "Description": "Two hours of design work",
+                "Quantity": 2.0,
+                "UnitAmount": 60.0,
+                "LineAmount": 120.0,
+                "AccountID": "a1000000-0000-4000-8000-000000000003",
+                "TaxType": "INPUT",
+                "TaxAmount": 12.0,
+                "Tracking": [
+                  {
+                    "TrackingCategoryID": "e1000000-0000-4000-8000-000000000001",
+                    "Name": "Region",
+                    "Option": "North"
+                  }
+                ],
+                "Item": {
+                  "ItemID": "b1000000-0000-4000-8000-000000000001",
+                  "Code": "DESIGN",
+                  "Name": "Design work"
+                }
+              }
+            ],
+            "SubTotal": 120.0,
+            "TotalTax": 12.0,
+            "Total": 132.0,
+            "UpdatedDateUTC": "/Date(1767312000000+0000)/",
+            "CurrencyCode": "USD",
+            "Reference": "Order 100",
+            "CreditNoteID": "d4000000-0000-4000-8000-000000000001",
+            "CreditNoteNumber": "CN-0001",
+            "RemainingCredit": 132.0,
+            "Allocations": []
+          },
+          {
+            "Type": "ACCPAYCREDIT",
+            "Contact": {
+              "ContactID": "c1000000-0000-4000-8000-000000000001",
+              "Name": "Example Customer"
+            },
+            "Date": "/Date(1767225600000+0000)/",
+            "Status": "PAID",
+            "LineAmountTypes": "Exclusive",
+            "LineItems": [
+              {
+                "LineItemID": "f1000000-0000-4000-8000-000000000002",
+                "Description": "Two hours of design work",
+                "Quantity": 2.0,
+                "UnitAmount": 60.0,
+                "LineAmount": 120.0,
+                "AccountID": "a1000000-0000-4000-8000-000000000003",
+                "TaxType": "INPUT",
+                "TaxAmount": 12.0,
+                "Tracking": [
+                  {
+                    "TrackingCategoryID": "e1000000-0000-4000-8000-000000000001",
+                    "Name": "Region",
+                    "Option": "North"
+                  }
+                ],
+                "Item": {
+                  "ItemID": "b1000000-0000-4000-8000-000000000001",
+                  "Code": "DESIGN",
+                  "Name": "Design work"
+                }
+              }
+            ],
+            "SubTotal": 120.0,
+            "TotalTax": 12.0,
+            "Total": 132.0,
+            "UpdatedDateUTC": "/Date(1767312000000+0000)/",
+            "CurrencyCode": "USD",
+            "Reference": "Order 101",
+            "CreditNoteID": "d4000000-0000-4000-8000-000000000002",
+            "CreditNoteNumber": "CN-0002",
+            "RemainingCredit": 0.0,
+            "Allocations": [
+              {
+                "AllocationID": "b9000000-0000-4000-8000-000000000001",
+                "Amount": 132.0,
+                "Date": "/Date(1767225600000+0000)/",
+                "Invoice": {
+                  "InvoiceID": "d9000000-0000-4000-8000-000000000001",
+                  "InvoiceNumber": "INV-0009"
+                }
+              }
+            ],
+            "CurrencyRate": 0.8
+          }
+        ],
+        "pagination": {
+          "page": 1,
+          "pageSize": 100,
+          "pageCount": 1,
+          "itemCount": 2
+        }
+      }
+    }
+  ],
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d6e",
+      "Status": "OK",
+      "ProviderName": "Example App",
+      "DateTimeUTC": "/Date(1767225600000)/",
+      "TrackingCategories": [
+        {
+          "TrackingCategoryID": "e1000000-0000-4000-8000-000000000001",
+          "Name": "Region",
+          "Status": "ACTIVE",
+          "Options": [
+            {
+              "TrackingOptionID": "e2000000-0000-4000-8000-000000000001",
+              "Name": "North",
+              "Status": "ACTIVE"
+            },
+            {
+              "TrackingOptionID": "e2000000-0000-4000-8000-000000000002",
+              "Name": "South",
+              "Status": "ACTIVE"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

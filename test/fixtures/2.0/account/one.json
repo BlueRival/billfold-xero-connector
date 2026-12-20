@@ -1,0 +1,31 @@
+{
+  "source": "https://developer.xero.com/documentation/api/accounting/accounts",
+  "operation": "get",
+  "id": "a1000000-0000-4000-8000-000000000002",
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d6e",
+      "Status": "OK",
+      "ProviderName": "Example App",
+      "DateTimeUTC": "/Date(1767225600000)/",
+      "Accounts": [
+        {
+          "AccountID": "a1000000-0000-4000-8000-000000000002",
+          "Code": "200",
+          "Name": "Sales",
+          "Status": "ACTIVE",
+          "Type": "REVENUE",
+          "TaxType": "OUTPUT",
+          "Class": "REVENUE",
+          "Description": "Income from sales of goods.",
+          "UpdatedDateUTC": "/Date(1767312000000+0000)/",
+          "CreatedDateUTC": "/Date(1767225600000+0000)/"
+        }
+      ]
+    }
+  }
+}
