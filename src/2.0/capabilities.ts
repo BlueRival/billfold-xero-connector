@@ -193,3 +193,27 @@ export const INVOICE = documentOf(['dueDate'], []);
 export const BILL = documentOf(['dueDate'], NO_DISCOUNT);
 export const CREDIT_NOTE = documentOf(ALLOCATION, []);
 export const VENDOR_CREDIT = documentOf(ALLOCATION, NO_DISCOUNT);
+
+const PAYMENT_FIELDS = [
+  'id',
+  'updatedAt',
+  'status',
+  'contactId',
+  'date',
+  'currency',
+  'exchangeRate',
+  'amount',
+  'accountId',
+  'reference',
+  'unallocated',
+  'allocations',
+  'allocations.documentType',
+  'allocations.documentId',
+  'allocations.amount',
+];
+
+// A payment from a customer and one to a vendor have the same fields.
+export const PAYMENT = {
+  ...READS,
+  fields: readOnly(PAYMENT_FIELDS, ['version', 'createdAt', 'memo']),
+};

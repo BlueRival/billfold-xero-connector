@@ -17,12 +17,14 @@ import {
   TAX_RATE,
   TRACKING_CATEGORY,
   TRACKING_OPTION,
+  PAYMENT,
   VENDOR_CREDIT,
 } from './capabilities';
 import { classify } from './classify';
 import { companyOf } from './company';
 import { contacts } from './contact';
 import { bills, creditNotes, invoices, vendorCredits } from './document';
+import { billPayments, payments } from './payment';
 import { items } from './item';
 import { taxRates } from './tax';
 import { categories, options } from './tracking';
@@ -47,6 +49,8 @@ export function adapterOf(): Adapter {
         bill: BILL,
         credit_note: CREDIT_NOTE,
         vendor_credit: VENDOR_CREDIT,
+        payment: PAYMENT,
+        bill_payment: PAYMENT,
       },
       reports: {},
     },
@@ -69,6 +73,8 @@ export function adapterOf(): Adapter {
       bill: bills,
       credit_note: creditNotes,
       vendor_credit: vendorCredits,
+      payment: payments,
+      bill_payment: billPayments,
     },
   };
 }

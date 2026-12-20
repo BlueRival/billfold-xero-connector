@@ -1,7 +1,8 @@
 // What one organisation lets this connection read.
 // Written from https://developer.xero.com/documentation/guides/oauth2/scopes: accounting.settings
 // covers accounts, items, tax rates and tracking categories, accounting.contacts covers contacts,
-// accounting.invoices covers invoices and credit notes, so bills and vendor credits too.
+// accounting.invoices covers invoices and credit notes, so bills and vendor credits too,
+// and accounting.payments covers payments.
 // A user may grant fewer scopes than were asked for, so a type whose scope was not granted is left
 // out of the capabilities.
 
@@ -26,6 +27,8 @@ const AREAS: Readonly<Record<string, string>> = {
   bill: 'accounting.invoices',
   credit_note: 'accounting.invoices',
   vendor_credit: 'accounting.invoices',
+  payment: 'accounting.payments',
+  bill_payment: 'accounting.payments',
 };
 
 /** The capabilities less the types that the granted scopes do not let it read. */
