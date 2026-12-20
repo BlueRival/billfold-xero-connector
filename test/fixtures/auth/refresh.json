@@ -1,0 +1,17 @@
+{
+  "source": "https://developer.xero.com/documentation/guides/oauth2/auth-flow",
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id_token": "id-2",
+      "access_token": "access-2",
+      "expires_in": 1800,
+      "token_type": "Bearer",
+      "refresh_token": "refresh-2",
+      "scope": "offline_access accounting.settings.read accounting.contacts.read"
+    }
+  }
+}

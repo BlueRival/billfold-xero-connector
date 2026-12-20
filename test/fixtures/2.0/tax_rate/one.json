@@ -1,0 +1,40 @@
+{
+  "source": "https://developer.xero.com/documentation/api/accounting/taxrates",
+  "operation": "get",
+  "id": "OUTPUT",
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d6e",
+      "Status": "OK",
+      "ProviderName": "Example App",
+      "DateTimeUTC": "/Date(1767225600000)/",
+      "TaxRates": [
+        {
+          "Name": "Sales Tax",
+          "TaxType": "OUTPUT",
+          "ReportTaxType": "",
+          "CanApplyToAssets": true,
+          "CanApplyToEquity": true,
+          "CanApplyToExpenses": false,
+          "CanApplyToLiabilities": true,
+          "CanApplyToRevenue": true,
+          "DisplayTaxRate": 8.25,
+          "EffectiveRate": 8.25,
+          "Status": "ACTIVE",
+          "TaxComponents": [
+            {
+              "Name": "Sales Tax",
+              "Rate": 8.25,
+              "IsCompound": false,
+              "IsNonRecoverable": false
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

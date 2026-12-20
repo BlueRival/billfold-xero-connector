@@ -1,0 +1,112 @@
+{
+  "source": "https://developer.xero.com/documentation/api/accounting/payments",
+  "operation": "create",
+  "input": {
+    "contactId": "c1000000-0000-4000-8000-000000000001",
+    "date": "2026-01-02",
+    "currency": "USD",
+    "exchangeRate": "1",
+    "amount": 5000,
+    "accountId": "a1000000-0000-4000-8000-000000000001",
+    "reference": "Transfer 8",
+    "allocations": [
+      {
+        "documentType": "bill",
+        "documentId": "d2000000-0000-4000-8000-000000000002",
+        "amount": 5000
+      }
+    ]
+  },
+  "before": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d6e",
+        "Status": "OK",
+        "ProviderName": "Example App",
+        "DateTimeUTC": "/Date(1767225600000)/",
+        "Invoices": [
+          {
+            "Type": "ACCPAY",
+            "InvoiceID": "d2000000-0000-4000-8000-000000000002",
+            "InvoiceNumber": "BILL-0002",
+            "Status": "AUTHORISED",
+            "Contact": {
+              "ContactID": "c1000000-0000-4000-8000-000000000001",
+              "Name": "Example Customer"
+            },
+            "CurrencyCode": "USD",
+            "Total": 118.8,
+            "AmountPaid": 0.0,
+            "AmountDue": 118.8
+          }
+        ]
+      }
+    }
+  ],
+  "request": {
+    "Payments": [
+      {
+        "Invoice": {
+          "InvoiceID": "d2000000-0000-4000-8000-000000000002"
+        },
+        "Account": {
+          "AccountID": "a1000000-0000-4000-8000-000000000001"
+        },
+        "Date": "2026-01-02",
+        "Amount": 50,
+        "CurrencyRate": 1,
+        "Reference": "Transfer 8"
+      }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d6e",
+      "Status": "OK",
+      "ProviderName": "Example App",
+      "DateTimeUTC": "/Date(1767225600000)/",
+      "Payments": [
+        {
+          "PaymentID": "f2000000-0000-4000-8000-000000000002",
+          "Date": "/Date(1767312000000+0000)/",
+          "BankAmount": 50.0,
+          "Amount": 50.0,
+          "Reference": "Transfer 8",
+          "CurrencyRate": 1.0,
+          "PaymentType": "ACCPAYPAYMENT",
+          "Status": "AUTHORISED",
+          "UpdatedDateUTC": "/Date(1767312000000+0000)/",
+          "HasAccount": true,
+          "IsReconciled": false,
+          "Account": {
+            "AccountID": "a1000000-0000-4000-8000-000000000001",
+            "Code": "090",
+            "Name": "Checking Account"
+          },
+          "Invoice": {
+            "Type": "ACCPAY",
+            "InvoiceID": "d2000000-0000-4000-8000-000000000002",
+            "InvoiceNumber": "BILL-0002",
+            "Status": "AUTHORISED",
+            "Contact": {
+              "ContactID": "c1000000-0000-4000-8000-000000000001",
+              "Name": "Example Customer"
+            },
+            "CurrencyCode": "USD",
+            "Total": 118.8,
+            "AmountPaid": 50.0,
+            "AmountDue": 68.8
+          }
+        }
+      ]
+    }
+  }
+}

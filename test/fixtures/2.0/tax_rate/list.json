@@ -1,0 +1,124 @@
+{
+  "source": "https://developer.xero.com/documentation/api/accounting/taxrates",
+  "operation": "list",
+  "complete": true,
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d6e",
+      "Status": "OK",
+      "ProviderName": "Example App",
+      "DateTimeUTC": "/Date(1767225600000)/",
+      "TaxRates": [
+        {
+          "Name": "Sales Tax",
+          "TaxType": "OUTPUT",
+          "ReportTaxType": "",
+          "CanApplyToAssets": true,
+          "CanApplyToEquity": true,
+          "CanApplyToExpenses": false,
+          "CanApplyToLiabilities": true,
+          "CanApplyToRevenue": true,
+          "DisplayTaxRate": 8.25,
+          "EffectiveRate": 8.25,
+          "Status": "ACTIVE",
+          "TaxComponents": [
+            {
+              "Name": "Sales Tax",
+              "Rate": 8.25,
+              "IsCompound": false,
+              "IsNonRecoverable": false
+            }
+          ]
+        },
+        {
+          "Name": "Purchase Tax",
+          "TaxType": "INPUT",
+          "ReportTaxType": "",
+          "CanApplyToAssets": true,
+          "CanApplyToEquity": true,
+          "CanApplyToExpenses": true,
+          "CanApplyToLiabilities": true,
+          "CanApplyToRevenue": false,
+          "DisplayTaxRate": 8.25,
+          "EffectiveRate": 8.25,
+          "Status": "ACTIVE",
+          "TaxComponents": [
+            {
+              "Name": "Purchase Tax",
+              "Rate": 8.25,
+              "IsCompound": false,
+              "IsNonRecoverable": false
+            }
+          ]
+        },
+        {
+          "Name": "No Tax",
+          "TaxType": "NONE",
+          "ReportTaxType": "",
+          "CanApplyToAssets": true,
+          "CanApplyToEquity": true,
+          "CanApplyToExpenses": true,
+          "CanApplyToLiabilities": true,
+          "CanApplyToRevenue": true,
+          "DisplayTaxRate": 0.0,
+          "EffectiveRate": 0.0,
+          "Status": "ACTIVE",
+          "TaxComponents": [
+            {
+              "Name": "No Tax",
+              "Rate": 0.0,
+              "IsCompound": false,
+              "IsNonRecoverable": false
+            }
+          ]
+        },
+        {
+          "Name": "Old Rate",
+          "TaxType": "TAX001",
+          "ReportTaxType": "",
+          "CanApplyToAssets": true,
+          "CanApplyToEquity": true,
+          "CanApplyToExpenses": false,
+          "CanApplyToLiabilities": true,
+          "CanApplyToRevenue": false,
+          "DisplayTaxRate": 7.0,
+          "EffectiveRate": 7.0,
+          "Status": "ARCHIVED",
+          "TaxComponents": [
+            {
+              "Name": "Old Rate",
+              "Rate": 7.0,
+              "IsCompound": false,
+              "IsNonRecoverable": false
+            }
+          ]
+        },
+        {
+          "Name": "Removed Rate",
+          "TaxType": "TAX002",
+          "ReportTaxType": "",
+          "CanApplyToAssets": true,
+          "CanApplyToEquity": true,
+          "CanApplyToExpenses": false,
+          "CanApplyToLiabilities": true,
+          "CanApplyToRevenue": false,
+          "DisplayTaxRate": 6.0,
+          "EffectiveRate": 6.0,
+          "Status": "DELETED",
+          "TaxComponents": [
+            {
+              "Name": "Removed Rate",
+              "Rate": 6.0,
+              "IsCompound": false,
+              "IsNonRecoverable": false
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,219 @@
+{
+  "source": "https://developer.xero.com/documentation/api/accounting/manualjournals",
+  "operation": "create",
+  "input": {
+    "date": "2026-01-01",
+    "currency": "USD",
+    "memo": "Opening balances",
+    "lines": [
+      {
+        "accountId": "a1000000-0000-4000-8000-000000000001",
+        "side": "debit",
+        "amount": 25000,
+        "description": "Opening cash",
+        "taxRateId": "NONE",
+        "tracking": [
+          {
+            "categoryId": "e1000000-0000-4000-8000-000000000001",
+            "optionId": "e2000000-0000-4000-8000-000000000001"
+          }
+        ]
+      },
+      {
+        "accountId": "a1000000-0000-4000-8000-000000000002",
+        "side": "credit",
+        "amount": 25000,
+        "description": "Opening balance",
+        "tracking": []
+      }
+    ],
+    "post": true
+  },
+  "before": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d6e",
+        "Status": "OK",
+        "ProviderName": "Example App",
+        "DateTimeUTC": "/Date(1767225600000)/",
+        "Organisations": [
+          {
+            "Name": "Example Company",
+            "BaseCurrency": "USD"
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d6e",
+        "Status": "OK",
+        "ProviderName": "Example App",
+        "DateTimeUTC": "/Date(1767225600000)/",
+        "Accounts": [
+          {
+            "AccountID": "a1000000-0000-4000-8000-000000000001",
+            "Code": "090",
+            "Name": "Cash",
+            "Status": "ACTIVE"
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d6e",
+        "Status": "OK",
+        "ProviderName": "Example App",
+        "DateTimeUTC": "/Date(1767225600000)/",
+        "TaxRates": [
+          {
+            "Name": "No Tax",
+            "TaxType": "NONE",
+            "Status": "ACTIVE"
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d6e",
+        "Status": "OK",
+        "ProviderName": "Example App",
+        "DateTimeUTC": "/Date(1767225600000)/",
+        "TrackingCategories": [
+          {
+            "TrackingCategoryID": "e1000000-0000-4000-8000-000000000001",
+            "Name": "Region",
+            "Status": "ACTIVE",
+            "Options": [
+              {
+                "TrackingOptionID": "e2000000-0000-4000-8000-000000000001",
+                "Name": "North",
+                "Status": "ACTIVE"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d6e",
+        "Status": "OK",
+        "ProviderName": "Example App",
+        "DateTimeUTC": "/Date(1767225600000)/",
+        "Accounts": [
+          {
+            "AccountID": "a1000000-0000-4000-8000-000000000002",
+            "Code": "960",
+            "Name": "Retained Earnings",
+            "Status": "ACTIVE"
+          }
+        ]
+      }
+    }
+  ],
+  "request": {
+    "ManualJournals": [
+      {
+        "Narration": "Opening balances",
+        "Date": "2026-01-01",
+        "Status": "POSTED",
+        "JournalLines": [
+          {
+            "Description": "Opening cash",
+            "LineAmount": 250,
+            "AccountID": "a1000000-0000-4000-8000-000000000001",
+            "TaxType": "NONE",
+            "Tracking": [
+              {
+                "TrackingCategoryID": "e1000000-0000-4000-8000-000000000001",
+                "TrackingOptionID": "e2000000-0000-4000-8000-000000000001"
+              }
+            ]
+          },
+          {
+            "Description": "Opening balance",
+            "LineAmount": -250,
+            "AccountID": "a1000000-0000-4000-8000-000000000002",
+            "Tracking": []
+          }
+        ]
+      }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d6e",
+      "Status": "OK",
+      "ProviderName": "Example App",
+      "DateTimeUTC": "/Date(1767225600000)/",
+      "ManualJournals": [
+        {
+          "Date": "/Date(1767225600000+0000)/",
+          "Status": "POSTED",
+          "LineAmountTypes": "NoTax",
+          "UpdatedDateUTC": "/Date(1767225600000+0000)/",
+          "ManualJournalID": "91000000-0000-4000-8000-000000000001",
+          "Narration": "Opening balances",
+          "JournalLines": [
+            {
+              "Description": "Opening cash",
+              "TaxType": "NONE",
+              "TaxAmount": 0.0,
+              "LineAmount": 250.0,
+              "AccountCode": "090",
+              "Tracking": [
+                {
+                  "Name": "Region",
+                  "Option": "North",
+                  "TrackingCategoryID": "e1000000-0000-4000-8000-000000000001",
+                  "TrackingOptionID": "e2000000-0000-4000-8000-000000000001"
+                }
+              ],
+              "AccountID": "a1000000-0000-4000-8000-000000000001",
+              "IsBlank": false
+            },
+            {
+              "Description": "Opening balance",
+              "TaxType": "NONE",
+              "TaxAmount": 0.0,
+              "LineAmount": -250.0,
+              "AccountCode": "090",
+              "Tracking": [],
+              "AccountID": "a1000000-0000-4000-8000-000000000002",
+              "IsBlank": false
+            }
+          ],
+          "ShowOnCashBasisReports": true,
+          "HasAttachments": false
+        }
+      ]
+    }
+  }
+}

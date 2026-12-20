@@ -1,0 +1,45 @@
+{
+  "source": "https://developer.xero.com/documentation/api/accounting/payments",
+  "operation": "get",
+  "id": "f2000000-0000-4000-8000-000000000001",
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d6e",
+      "Status": "OK",
+      "ProviderName": "Example App",
+      "DateTimeUTC": "/Date(1767225600000)/",
+      "Payments": [
+        {
+          "PaymentID": "f2000000-0000-4000-8000-000000000001",
+          "Date": "/Date(1767225600000+0000)/",
+          "BankAmount": 118.8,
+          "Amount": 118.8,
+          "Reference": "Transfer 7",
+          "CurrencyRate": 1,
+          "PaymentType": "ACCPAYPAYMENT",
+          "Status": "AUTHORISED",
+          "UpdatedDateUTC": "/Date(1767225600000+0000)/",
+          "IsReconciled": true,
+          "Account": {
+            "AccountID": "a1000000-0000-4000-8000-000000000001",
+            "Code": "090"
+          },
+          "Invoice": {
+            "Type": "ACCPAY",
+            "InvoiceID": "d2000000-0000-4000-8000-000000000001",
+            "InvoiceNumber": "INV-0001",
+            "CurrencyCode": "USD",
+            "Contact": {
+              "ContactID": "c1000000-0000-4000-8000-000000000001",
+              "Name": "Harbor Lane Bakery"
+            }
+          }
+        }
+      ]
+    }
+  }
+}
