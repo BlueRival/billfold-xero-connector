@@ -4,6 +4,8 @@
 // - https://developer.xero.com/documentation/api/accounting/creditnotes
 // - https://developer.xero.com/documentation/api/accounting/types (invoice status codes, invoice
 //   types, line amount types)
+// - https://github.com/XeroAPI/Xero-OpenAPI, xero_accounting.yaml: LineItem.Description (a line may
+//   hold only a description, with no quantity or unit amount)
 // Invoices and bills share the Invoices endpoint (ACCREC and ACCPAY), credit notes and vendor
 // credits the CreditNotes endpoint (ACCRECCREDIT and ACCPAYCREDIT); credit notes have "identical"
 // statuses and line amounts to invoices. A deleted document has no unified equivalent. Xero gives no memo
@@ -33,7 +35,8 @@ const Line = z.object({
   Quantity: z.number().optional(),
   UnitAmount: z.number().optional(),
   DiscountRate: z.number().nullish(),
-  LineAmount: z.number(),
+  // Absent on a line that holds only a description (LineItem.Description in the OpenAPI spec).
+  LineAmount: z.number().default(0),
   AccountID: Text,
   TaxType: Text,
   TaxAmount: z.number().optional(),
