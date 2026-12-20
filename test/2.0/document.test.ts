@@ -364,6 +364,18 @@ const getOne = async (
 };
 
 describe('one document of a Xero organisation', () => {
+  // Xero gave a voided invoice AmountDue 0 in a list and its total when read by id (#132).
+  it('reads a void document with nothing due or left to use', async () => {
+    const voided = { Status: 'VOIDED', AmountDue: 30.6, RemainingCredit: 4.3 };
+    const one = await getOne(invoices, ID, { Invoices: [invoice(voided)] });
+    const note = await getOne(creditNotes, ID, {
+      CreditNotes: [credit(voided)],
+    });
+    expect(
+      [one, note].map(({ found }) => found.ok && found.value.balance),
+    ).toEqual([0, 0]);
+  });
+
   it('reads an invoice by its id, and does not find one of another type', async () => {
     const { found, sent } = await getOne(invoices, ID, {
       Invoices: [invoice()],

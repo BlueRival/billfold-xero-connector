@@ -9,7 +9,9 @@
 // Invoices and bills share the Invoices endpoint (ACCREC and ACCPAY), credit notes and vendor
 // credits the CreditNotes endpoint (ACCRECCREDIT and ACCPAYCREDIT); credit notes have "identical"
 // statuses and line amounts to invoices. A deleted document has no unified equivalent. Xero gives no memo
-// and no created date.
+// and no created date. A void document has nothing due and no credit left to use, so its balance is 0:
+// Xero gave a voided invoice AmountDue 0 in a list and its total when read by id (live run,
+// billfold#132).
 
 import { CurrencyCode } from 'billfold';
 import type { DocumentStatus, TaxMode } from 'billfold';
@@ -217,8 +219,9 @@ export function documentFrom<R>(
     return undefined;
   }
   const money = moneyIn(currency.data);
+  const balance = status === 'void' ? { balance: 0 } : {};
   return schema.safeParse(
-    present({ ...fieldsOf(source, { money, optionOf }), status }),
+    present({ ...fieldsOf(source, { money, optionOf }), ...balance, status }),
   ).data;
 }
 
