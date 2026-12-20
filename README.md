@@ -53,4 +53,4 @@ They need these environment variables:
 - A deleted invoice, bill, credit or draft journal is left out of reads. A deleted payment is read as void.
 - Refunds of credits, overpayments and prepayments are not read.
 - Ledger lines and reports are not read yet.
-- Deleted records are not listed yet.
+- Deleted invoices, bills, credits and draft journals are listed with the time of the delete.

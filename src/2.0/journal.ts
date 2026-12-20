@@ -16,6 +16,7 @@ import { classify } from './classify';
 import type { Mapped } from './map/common';
 import { JournalSource, journalFrom, needsOptions } from './map/journal';
 import { Pagination } from './reads';
+import { deletedOf } from './deleted';
 import { readersOf } from './reads-then';
 import type { Sources } from './reads-then';
 import { readOf } from './request';
@@ -76,11 +77,14 @@ async function mappedFrom(
     : options;
 }
 
-export const journalEntries: HandlerOf<'journal_entry'> = readersOf({
-  object: 'journal_entry',
-  path: 'ManualJournals',
-  query: {},
-  listQuery: {},
-  answer: Journals,
-  mapAll: mappedFrom,
-});
+export const journalEntries: HandlerOf<'journal_entry'> = {
+  ...readersOf({
+    object: 'journal_entry',
+    path: 'ManualJournals',
+    query: {},
+    listQuery: {},
+    answer: Journals,
+    mapAll: mappedFrom,
+  }),
+  listDeleted: deletedOf({ object: 'journal_entry', path: 'ManualJournals' }),
+};
