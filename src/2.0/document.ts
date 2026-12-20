@@ -32,6 +32,7 @@ import {
 import { z } from 'zod';
 import { classify } from './classify';
 import { codeOf } from './item';
+import { checkReferences } from './references';
 import type { Mapped } from './map/common';
 import { documentBody } from './map/document-body';
 import type { Body, DocumentFields } from './map/document-body';
@@ -152,6 +153,10 @@ async function bodyOf<R>(
   kind: DocumentKind<R>,
   [fields, currency]: readonly [DocumentFields, CurrencyCode],
 ): Promise<Result<Body>> {
+  const named = await checkReferences(ctx, fields);
+  if (!named.ok) {
+    return named;
+  }
   const codes = await codesOf(ctx, fields);
   if (!codes.ok) {
     return codes;

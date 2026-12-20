@@ -73,6 +73,90 @@
         "Status": "OK",
         "ProviderName": "Example App",
         "DateTimeUTC": "/Date(1767225600000)/",
+        "Contacts": [
+          {
+            "ContactID": "c1000000-0000-4000-8000-000000000001",
+            "Name": "Example Customer",
+            "ContactStatus": "ACTIVE"
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d6e",
+        "Status": "OK",
+        "ProviderName": "Example App",
+        "DateTimeUTC": "/Date(1767225600000)/",
+        "Accounts": [
+          {
+            "AccountID": "a1000000-0000-4000-8000-000000000002",
+            "Code": "200",
+            "Name": "Sales",
+            "Status": "ACTIVE"
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d6e",
+        "Status": "OK",
+        "ProviderName": "Example App",
+        "DateTimeUTC": "/Date(1767225600000)/",
+        "TaxRates": [
+          {
+            "Name": "Tax on Sales",
+            "TaxType": "OUTPUT",
+            "Status": "ACTIVE"
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d6e",
+        "Status": "OK",
+        "ProviderName": "Example App",
+        "DateTimeUTC": "/Date(1767225600000)/",
+        "TrackingCategories": [
+          {
+            "TrackingCategoryID": "e1000000-0000-4000-8000-000000000001",
+            "Name": "Region",
+            "Status": "ACTIVE",
+            "Options": [
+              {
+                "TrackingOptionID": "e2000000-0000-4000-8000-000000000001",
+                "Name": "North",
+                "Status": "ACTIVE"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d6e",
+        "Status": "OK",
+        "ProviderName": "Example App",
+        "DateTimeUTC": "/Date(1767225600000)/",
         "CreditNotes": [
           {
             "Type": "ACCRECCREDIT",

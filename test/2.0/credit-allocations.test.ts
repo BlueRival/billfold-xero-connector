@@ -90,6 +90,9 @@ const steps = (sent: readonly HttpRequest[]) =>
 const bodyOf = (request: HttpRequest | undefined) =>
   request?.body?.kind === 'json' ? request.body.value : undefined;
 
+// The read of the contact the credit names, before it is written (references.ts).
+const NAMED = reply({ Contacts: [{ ContactID: CONTACT }] });
+
 const REFUSAL = reply({ ErrorNumber: 10, Type: 'ValidationException' }, 400);
 
 const rejected = (reason: string, path: string) => ({
@@ -102,6 +105,7 @@ describe('using a new Xero credit on documents', () => {
     const { http, sent } = mockHttp([
       owing(),
       owing(),
+      NAMED,
       credit('AUTHORISED'),
       allocated(),
       allocated(),
@@ -114,12 +118,13 @@ describe('using a new Xero credit on documents', () => {
     expect(steps(sent)).toEqual([
       `GET Invoices/${FIRST}`,
       `GET Invoices/${SECOND}`,
+      `GET Contacts/${CONTACT}`,
       'PUT CreditNotes',
       `PUT CreditNotes/${CREDIT}/Allocations`,
       `PUT CreditNotes/${CREDIT}/Allocations`,
       `GET CreditNotes/${CREDIT}`,
     ]);
-    expect(bodyOf(sent[4])).toEqual({
+    expect(bodyOf(sent[5])).toEqual({
       Allocations: [{ Amount: 13, Invoice: { InvoiceID: SECOND } }],
     });
     expect(result).toMatchObject({ ok: true, value: { balance: 200 } });
@@ -197,6 +202,7 @@ describe('using a new Xero credit on documents', () => {
     const { http, sent } = mockHttp([
       owing(),
       owing(),
+      NAMED,
       credit('AUTHORISED'),
       credit('AUTHORISED'),
       credit('VOIDED'),
@@ -206,17 +212,18 @@ describe('using a new Xero credit on documents', () => {
       input({ allocations: allocationsOf([FIRST, 1500], [SECOND, 1000]) }),
     );
     expect(result).toMatchObject(rejected('over_allocated', 'allocations'));
-    expect(steps(sent).slice(3)).toEqual([
+    expect(steps(sent).slice(4)).toEqual([
       `GET CreditNotes/${CREDIT}`,
       `POST CreditNotes/${CREDIT}`,
     ]);
-    expect(bodyOf(sent[4])).toEqual({ CreditNotes: [{ Status: 'VOIDED' }] });
+    expect(bodyOf(sent[5])).toEqual({ CreditNotes: [{ Status: 'VOIDED' }] });
   });
 
   it('deletes the allocations made and voids the credit when one fails, and answers the failure', async () => {
     const { http, sent } = mockHttp([
       owing(),
       owing(),
+      NAMED,
       credit('AUTHORISED'),
       allocated(),
       REFUSAL,
@@ -229,12 +236,12 @@ describe('using a new Xero credit on documents', () => {
       input({ allocations: allocationsOf([FIRST, 500], [SECOND, 500]) }),
     );
     expect(result).toMatchObject({ ok: false, error: { code: 'rejected' } });
-    expect(steps(sent).slice(5)).toEqual([
+    expect(steps(sent).slice(6)).toEqual([
       `DELETE CreditNotes/${CREDIT}/Allocations/${ALLOCATION}`,
       `GET CreditNotes/${CREDIT}`,
       `POST CreditNotes/${CREDIT}`,
     ]);
-    expect(sent[5]?.retrySafe).toBe(false);
+    expect(sent[6]?.retrySafe).toBe(false);
   });
 
   it('logs a credit it could not undo, leaves it, and answers the failure', async () => {
@@ -242,6 +249,7 @@ describe('using a new Xero credit on documents', () => {
     const { http, sent } = mockHttp([
       owing(),
       owing(),
+      NAMED,
       credit('AUTHORISED'),
       allocated(),
       reply({}, 400),
@@ -259,16 +267,16 @@ describe('using a new Xero credit on documents', () => {
       input({ allocations: allocationsOf([FIRST, 500], [SECOND, 500]) }),
     );
     expect(result.ok).toBe(false);
-    expect(sent).toHaveLength(6);
+    expect(sent).toHaveLength(7);
     expect(warnings).toEqual([
       ['credit_not_undone', { operation: 'credit_note.create', id: CREDIT }],
     ]);
   });
 
   it('makes no allocation when the credit is refused', async () => {
-    const { http, sent } = mockHttp([owing(), REFUSAL]);
+    const { http, sent } = mockHttp([owing(), NAMED, REFUSAL]);
     const result = await createCredit(callContext(http), input());
     expect(result).toMatchObject({ ok: false, error: { code: 'rejected' } });
-    expect(sent).toHaveLength(2);
+    expect(sent).toHaveLength(3);
   });
 });

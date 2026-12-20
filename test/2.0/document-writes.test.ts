@@ -81,6 +81,16 @@ const INVOICE = InvoiceCreate.parse({
   post: true,
 });
 
+// The reads of the contact, account, tax rate and tracking category that INVOICE names, before
+// it is written (references.ts).
+const CONTACT_READ = reply({ Contacts: [{ ContactID: CONTACT }] });
+const NAMED = [
+  CONTACT_READ,
+  reply({ Accounts: [{ AccountID: ACCOUNT }] }),
+  reply({ TaxRates: [{ TaxType: 'OUTPUT' }] }),
+  reply({ TrackingCategories: [{ Options: [{ TrackingOptionID: OPTION }] }] }),
+];
+
 const bodyOf = (request: HttpRequest | undefined) =>
   request?.body?.kind === 'json' ? request.body.value : undefined;
 
@@ -110,16 +120,22 @@ const changeInvoice = async (
 
 describe('creating a document in a Xero organisation', () => {
   it('puts a posted invoice with every field and maps the answer', async () => {
-    const { http, sent } = mockHttp([reply(answer('AUTHORISED'))]);
+    const { http, sent } = mockHttp([...NAMED, reply(answer('AUTHORISED'))]);
     const found = await writer(invoices.create?.bind(invoices))(
       callContext(http),
       INVOICE,
     );
     expect(found.ok ? found.value.status : found.error).toBe('open');
-    expect(sent).toHaveLength(1);
-    expect(sent[0]).toMatchObject({ method: 'PUT', query: { unitdp: '4' } });
-    expect(sent[0]?.url).toMatch(/\/Invoices$/);
-    expect(bodyOf(sent[0])).toEqual({
+    expect(sent.map(({ url }) => url.split('/2.0/')[1])).toEqual([
+      `Contacts/${CONTACT}`,
+      `Accounts/${ACCOUNT}`,
+      'TaxRates/OUTPUT',
+      `TrackingCategories/${CATEGORY}`,
+      'Invoices',
+    ]);
+    const put = sent[NAMED.length];
+    expect(put).toMatchObject({ method: 'PUT', query: { unitdp: '4' } });
+    expect(bodyOf(put)).toEqual({
       Invoices: [
         {
           Type: 'ACCREC',
@@ -154,7 +170,11 @@ describe('creating a document in a Xero organisation', () => {
 
   it('names an item by its code, read once for each item', async () => {
     const item = { Items: [{ ItemID: ITEM, Code: 'PM-BR' }] };
-    const { http, sent } = mockHttp([reply(item), reply(answer('AUTHORISED'))]);
+    const { http, sent } = mockHttp([
+      CONTACT_READ,
+      reply(item),
+      reply(answer('AUTHORISED')),
+    ]);
     const line = DocumentLineWrite.parse({
       itemId: ITEM,
       amount: 1000,
@@ -167,17 +187,18 @@ describe('creating a document in a Xero organisation', () => {
     expect(
       sent.map(({ method, url }) => [method, url.split('/2.0/')[1]]),
     ).toEqual([
+      ['GET', `Contacts/${CONTACT}`],
       ['GET', `Items/${ITEM}`],
       ['PUT', 'Invoices'],
     ]);
     const lines = { ItemCode: 'PM-BR', LineAmount: 10 };
-    expect(bodyOf(sent[1])).toMatchObject({
+    expect(bodyOf(sent[2])).toMatchObject({
       Invoices: [{ LineItems: [lines, lines] }],
     });
   });
 
   it('refuses an item that is not there, by its line, and writes nothing', async () => {
-    const { http, sent } = mockHttp([reply({}, 404)]);
+    const { http, sent } = mockHttp([...NAMED, reply({}, 404)]);
     const item = DocumentLineWrite.parse({
       itemId: ITEM,
       amount: 1000,
@@ -195,11 +216,11 @@ describe('creating a document in a Xero organisation', () => {
       reason: 'other',
       issues: [{ path: 'lines.1.itemId' }],
     });
-    expect(sent).toHaveLength(1);
+    expect(sent).toHaveLength(NAMED.length + 1);
   });
 
   it('hands on any other failure of the item read, and writes nothing', async () => {
-    const { http, sent } = mockHttp([reply({}, 403)]);
+    const { http, sent } = mockHttp([CONTACT_READ, reply({}, 403)]);
     const item = DocumentLineWrite.parse({
       itemId: ITEM,
       amount: 1000,
@@ -213,7 +234,8 @@ describe('creating a document in a Xero organisation', () => {
       },
     );
     expect(found.ok ? undefined : found.error.code).toBe('permission_denied');
-    expect(sent).toHaveLength(1);
+    expect(sent[1]?.url).toMatch(new RegExp(`/Items/${ITEM}$`));
+    expect(sent).toHaveLength(2);
   });
 
   it('puts a draft credit note to its own endpoint, with only what is given', async () => {
@@ -225,13 +247,13 @@ describe('creating a document in a Xero organisation', () => {
       lines: [{ description: 'Note', amount: 0, tracking: [] }],
       post: false,
     });
-    const { http, sent } = mockHttp([reply({}, 599)]);
+    const { http, sent } = mockHttp([CONTACT_READ, reply({}, 599)]);
     await writer(creditNotes.create?.bind(creditNotes))(
       callContext(http),
       credit,
     );
-    expect(sent[0]?.url).toMatch(/\/CreditNotes$/);
-    expect(bodyOf(sent[0])).toEqual({
+    expect(sent[1]?.url).toMatch(/\/CreditNotes$/);
+    expect(bodyOf(sent[1])).toEqual({
       CreditNotes: [
         {
           Type: 'ACCRECCREDIT',
@@ -251,7 +273,12 @@ describe('creating a document in a Xero organisation', () => {
       { ErrorNumber: 10, Type: 'ValidationException' },
       400,
     );
-    const { http } = mockHttp([refusal, reply(answer('AUTHORISED')), refusal]);
+    const { http } = mockHttp([
+      ...NAMED,
+      refusal,
+      reply(answer('AUTHORISED')),
+      refusal,
+    ]);
     const ctx = callContext(http);
     const made = await writer(invoices.create?.bind(invoices))(ctx, INVOICE);
     const gone = await writer(invoices.delete?.bind(invoices))(
@@ -273,6 +300,7 @@ describe('creating a document in a Xero organisation', () => {
       ],
     };
     const { http, sent } = mockHttp([
+      ...NAMED,
       reply(answer('AUTHORISED', { LineItems: [line] })),
       reply({}, 403),
     ]);
@@ -281,7 +309,7 @@ describe('creating a document in a Xero organisation', () => {
       INVOICE,
     );
     expect(found.ok ? undefined : found.error.code).toBe('permission_denied');
-    expect(sent[1]?.url).toMatch(/TrackingCategories/);
+    expect(sent[NAMED.length + 1]?.url).toMatch(/TrackingCategories/);
   });
 });
 
