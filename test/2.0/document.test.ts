@@ -20,8 +20,10 @@ const MIDNIGHT = '/Date(1767225600000+0000)/';
 
 type Fields = Readonly<Record<string, JsonValue>>;
 
+const LINE = 'f1000000-0000-4000-8000-000000000001';
+
 const line = (fields: Fields = {}) => ({
-  LineItemID: 'f1000000-0000-4000-8000-000000000001',
+  LineItemID: LINE,
   Description: 'Two loaves',
   Quantity: 2,
   UnitAmount: 6.5,
@@ -286,6 +288,22 @@ describe('the invoices of a Xero organisation', () => {
       page([invoice({ CurrencyCode: 'dollars' })]),
     ]);
     expect(!found.ok && found.error.code).toBe('response_invalid');
+  });
+
+  // Seen in a demo company: a credit note line that holds only a description.
+  it('reads a line with only a description as a line of no amount', async () => {
+    const { items } = await listInvoices([
+      page([
+        invoice({
+          LineItems: [
+            { LineItemID: LINE, Description: 'Credit in full', Tracking: [] },
+          ],
+        }),
+      ]),
+    ]);
+    expect(items[0]?.lines).toEqual([
+      { id: LINE, description: 'Credit in full', amount: 0, tracking: [] },
+    ]);
   });
 
   it('reads a document with no lines and a line with no tracking', async () => {
