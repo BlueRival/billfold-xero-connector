@@ -35,6 +35,25 @@ describe('what a Xero connection may read', () => {
     ]);
   });
 
+  it('keeps a report only with the scopes of every report it reads and the settings scope', () => {
+    const reportsOf = (scopes: readonly string[]) =>
+      Object.keys(granted(ALL, scopes).reports);
+    const settings = 'accounting.settings.read';
+    const trial = 'accounting.reports.trialbalance.read';
+    const profit = 'accounting.reports.profitandloss.read';
+    expect(reportsOf([trial, profit])).toEqual([]);
+    expect(reportsOf([trial, settings])).toEqual([]);
+    expect(reportsOf([profit, settings])).toEqual(['profit_and_loss']);
+    expect(reportsOf([trial, profit, settings])).toEqual([
+      'trial_balance',
+      'profit_and_loss',
+    ]);
+    expect(Object.keys(granted(ALL, undefined).reports)).toEqual([
+      'trial_balance',
+      'profit_and_loss',
+    ]);
+  });
+
   it('keeps documents only with the settings scope as well', () => {
     const invoices = 'accounting.invoices.read';
     expect(typesOf([invoices])).toEqual([]);

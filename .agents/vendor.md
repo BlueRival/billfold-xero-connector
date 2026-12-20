@@ -196,6 +196,12 @@ Common: all paths prefixed https://api.xero.com/api.xro/2.0 , all need xero-tena
 - BankSummary params: fromDate, toDate. BudgetSummary: date, periods, timeframe (1 month, 3 quarter, 12 year). ExecutiveSummary: date.
 - General ledger / transaction detail: no report endpoint; use Journals endpoint (premium, section 6). Cash flow statement: NOT STATED IN DOCS (no Reports path in SPEC; checked report list).
 - 1099 report: GET /Reports/TenNinetyNine?reportYear=2025, US only, needs advisor role.
+- Demo company calls, 2026-12-20:
+  - TrialBalance: header cells Account, Debit, Credit, YTD Debit, YTD Credit; sections Revenue, Expenses, Assets, Liabilities, Equity, then a section with the SummaryRow Total. Each account Row has 5 cells; each cell has Attributes [{Value: AccountID, Id: "account"}]; values are "" or decimal text. YTD columns are the balance on the day; income and expense YTD resets at the fiscal year start, and Retained Earnings holds the earlier years' net income.
+  - ProfitAndLoss without periods: header ["", "<date>"]; account Rows have 2 cells, both with the account attribute; SummaryRows and rows of untitled sections have no attributes. Revenue is positive for a credit, expenses for a debit.
+  - ProfitAndLoss refuses fromDate and toDate more than 365 days apart: 400 ValidationException, ErrorNumber 10, "The fromDate and toDate parameters must be with 365 days of each other." (NOT STATED IN DOCS). A fromDate of 1900-01-02 through 1970-01-01 is accepted with any toDate and gives all-time totals; 1980 and later are refused; 1900-01-01 gives all zeros.
+  - paymentsOnly=true changes the values of both reports (cash basis).
+  - Accounts lists archived accounts (Status ARCHIVED). where=SystemAccount=="RETAINEDEARNINGS" answers the one Retained Earnings account.
 
 ## 12. Known gaps and quirks
 - Dates in JSON are Microsoft "/Date(ms)/" strings; XML default; unitdp=4 opt-in.

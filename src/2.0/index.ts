@@ -28,10 +28,14 @@ import { bills, creditNotes, invoices, vendorCredits } from './document';
 import { journalEntries } from './journal';
 import { billPayments, payments } from './payment';
 import { items } from './item';
+import { reports } from './reports';
 import { taxRates } from './tax';
 import { categories, options } from './tracking';
 
 const MINUTE_MS = 60_000;
+
+// The trial balance and the profit and loss are read on either basis.
+const BOTH_BASES = { basis: ['accrual', 'cash'] } as const;
 
 export function adapterOf(): Adapter {
   return {
@@ -55,7 +59,7 @@ export function adapterOf(): Adapter {
         bill_payment: PAYMENT,
         journal_entry: JOURNAL_ENTRY,
       },
-      reports: {},
+      reports: { trial_balance: BOTH_BASES, profit_and_loss: BOTH_BASES },
     },
     limits: [
       { kind: 'rate', scope: 'tenant', limit: 60, windowMs: MINUTE_MS },
@@ -80,5 +84,6 @@ export function adapterOf(): Adapter {
       bill_payment: billPayments,
       journal_entry: journalEntries,
     },
+    reports,
   };
 }
