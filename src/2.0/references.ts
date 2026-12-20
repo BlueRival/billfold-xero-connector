@@ -61,10 +61,7 @@ const byId =
 
 const contact = byId(['Contacts', 'contact.get'], NOTHING);
 const account = byId(['Accounts', 'account.get'], NOTHING);
-const category = byId(
-  ['TrackingCategories', 'tracking_category.get'],
-  OPTIONS,
-);
+const category = byId(['TrackingCategories', 'tracking_category.get'], OPTIONS);
 const taxRate = (code: string) => async (ctx: CallContext) =>
   await readOne(ctx, `TaxRates/${encodeURIComponent(code)}`, {
     operation: 'tax_rate.get',
