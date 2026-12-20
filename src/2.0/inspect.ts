@@ -2,7 +2,8 @@
 // Written from https://developer.xero.com/documentation/guides/oauth2/scopes: accounting.settings
 // covers accounts, items, tax rates and tracking categories, accounting.contacts covers contacts,
 // accounting.invoices covers invoices and credit notes, so bills and vendor credits too,
-// and accounting.payments covers payments.
+// accounting.payments covers payments, and accounting.manualjournals covers manual journals. A
+// manual journal also reads the Organisation, which accounting.settings covers.
 // A user may grant fewer scopes than were asked for, so a type whose scope was not granted is left
 // out of the capabilities.
 
@@ -16,19 +17,20 @@ import type {
 } from 'billfold/connector';
 import { canRead } from '../scopes';
 
-const AREAS: Readonly<Record<string, string>> = {
-  account: 'accounting.settings',
-  item: 'accounting.settings',
-  tax_rate: 'accounting.settings',
-  tracking_category: 'accounting.settings',
-  tracking_option: 'accounting.settings',
-  contact: 'accounting.contacts',
-  invoice: 'accounting.invoices',
-  bill: 'accounting.invoices',
-  credit_note: 'accounting.invoices',
-  vendor_credit: 'accounting.invoices',
-  payment: 'accounting.payments',
-  bill_payment: 'accounting.payments',
+const AREAS: Readonly<Record<string, readonly string[]>> = {
+  account: ['accounting.settings'],
+  item: ['accounting.settings'],
+  tax_rate: ['accounting.settings'],
+  tracking_category: ['accounting.settings'],
+  tracking_option: ['accounting.settings'],
+  contact: ['accounting.contacts'],
+  invoice: ['accounting.invoices'],
+  bill: ['accounting.invoices'],
+  credit_note: ['accounting.invoices'],
+  vendor_credit: ['accounting.invoices'],
+  payment: ['accounting.payments'],
+  bill_payment: ['accounting.payments'],
+  journal_entry: ['accounting.manualjournals', 'accounting.settings'],
 };
 
 /** The capabilities less the types that the granted scopes do not let it read. */
@@ -38,8 +40,8 @@ export function granted(
 ): Capabilities {
   const objects = Object.fromEntries(
     Object.entries(capabilities.objects).filter(([type]) => {
-      const area = AREAS[type];
-      return area === undefined || canRead(scopes, area);
+      const areas = AREAS[type] ?? [];
+      return areas.every(area => canRead(scopes, area));
     }),
   );
   return { ...capabilities, objects };

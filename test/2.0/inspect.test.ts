@@ -35,13 +35,21 @@ describe('what a Xero connection may read', () => {
     ]);
   });
 
+  it('keeps manual journals only with the settings scope as well', () => {
+    const journals = 'accounting.manualjournals.read';
+    expect(typesOf([journals])).toEqual([]);
+    expect(typesOf([journals, 'accounting.settings.read'])).toContain(
+      'journal_entry',
+    );
+  });
+
   it('keeps a type that needs no scope', () => {
     const extra = {
       ...ALL,
-      objects: { ...ALL.objects, journal_entry: ALL.objects.account },
+      objects: { ...ALL.objects, ledger_line: ALL.objects.account },
     };
     expect(Object.keys(granted(Capabilities.parse(extra), []).objects)).toEqual(
-      ['journal_entry'],
+      ['ledger_line'],
     );
   });
 
