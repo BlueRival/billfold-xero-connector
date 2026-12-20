@@ -16,7 +16,9 @@
 // - the BalanceSheet report is for the end of the month of the date given, as the page says, so the
 //   balance sheet is read from the trial balance of the day. At 2026-12-31 its asset, liability and
 //   equity rows were those of the BalanceSheet report, and its income and expense rows came to the
-//   Current Year Earnings row there.
+//   Current Year Earnings row there;
+// - AgedReceivablesByContact and AgedPayablesByContact require contactID, as the page says, so a
+//   native aged report would be one call per contact. Core computes them instead.
 
 import { createError, err, ok } from 'billfold/connector';
 import type {

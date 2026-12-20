@@ -12,6 +12,9 @@ const typesOf = (scopes: readonly string[] | undefined) =>
     a.localeCompare(b),
   );
 
+const reportsOf = (scopes: readonly string[]) =>
+  Object.keys(granted(ALL, scopes).reports);
+
 describe('what a Xero connection may read', () => {
   it('keeps every type when the scopes are not known', () => {
     expect(typesOf(undefined)).toEqual(
@@ -36,8 +39,6 @@ describe('what a Xero connection may read', () => {
   });
 
   it('keeps a report only with the scopes of every report it reads and the settings scope', () => {
-    const reportsOf = (scopes: readonly string[]) =>
-      Object.keys(granted(ALL, scopes).reports);
     const settings = 'accounting.settings.read';
     const trial = 'accounting.reports.trialbalance.read';
     const profit = 'accounting.reports.profitandloss.read';
@@ -53,7 +54,25 @@ describe('what a Xero connection may read', () => {
       'trial_balance',
       'profit_and_loss',
       'balance_sheet',
+      'aged_receivables',
+      'aged_payables',
     ]);
+  });
+
+  it('keeps an aged report only with the scopes of every record core computes it from', () => {
+    const records = [
+      'accounting.invoices.read',
+      'accounting.payments.read',
+      'accounting.contacts.read',
+    ];
+    expect(reportsOf(records)).toEqual([]);
+    expect(reportsOf([...records, 'accounting.settings.read'])).toEqual([
+      'aged_receivables',
+      'aged_payables',
+    ]);
+    expect(
+      reportsOf(['accounting.settings.read', ...records.slice(1)]),
+    ).toEqual([]);
   });
 
   it('keeps documents only with the settings scope as well', () => {

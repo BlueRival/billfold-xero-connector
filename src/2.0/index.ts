@@ -63,6 +63,9 @@ export function adapterOf(): Adapter {
         trial_balance: BOTH_BASES,
         profit_and_loss: BOTH_BASES,
         balance_sheet: BOTH_BASES,
+        // Computed by core: Xero's aged reports are read one contact at a time (reports.ts).
+        aged_receivables: { basis: ['accrual'] },
+        aged_payables: { basis: ['accrual'] },
       },
     },
     limits: [

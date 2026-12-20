@@ -30,11 +30,11 @@ describe('the sign-in of the Xero connector', () => {
   it.each([
     [
       'read' as const,
-      'offline_access accounting.settings.read accounting.contacts.read accounting.invoices.read accounting.payments.read accounting.manualjournals.read accounting.reports.aged.read accounting.reports.balancesheet.read accounting.reports.profitandloss.read accounting.reports.trialbalance.read',
+      'offline_access accounting.settings.read accounting.contacts.read accounting.invoices.read accounting.payments.read accounting.manualjournals.read accounting.reports.profitandloss.read accounting.reports.trialbalance.read',
     ],
     [
       'read_write' as const,
-      'offline_access accounting.settings accounting.contacts accounting.invoices accounting.payments accounting.manualjournals accounting.reports.aged.read accounting.reports.balancesheet.read accounting.reports.profitandloss.read accounting.reports.trialbalance.read',
+      'offline_access accounting.settings accounting.contacts accounting.invoices accounting.payments accounting.manualjournals accounting.reports.profitandloss.read accounting.reports.trialbalance.read',
     ],
   ])(
     'sends the user to the sign-in page with the scopes of %s access',
