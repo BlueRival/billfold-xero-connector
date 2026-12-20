@@ -55,6 +55,8 @@ export const ACCOUNT = {
 // written as it is). Xero sets the roles from the documents a contact is on, so a new contact has
 // neither role and a role is never changed. The website is read only.
 const WRITE = { read: true, create: 'optional', update: 'optional' } as const;
+const CREATE = { ...WRITE, update: 'unsupported' } as const;
+const CREATE_REQUIRED = { ...CREATE, create: 'required' } as const;
 const NO_ROLE = {
   read: true,
   create: 'required',
@@ -208,8 +210,8 @@ const ALLOCATION = [
 // field must be specified"). A case can name only a field of the record, never `post`, so every
 // new invoice and bill needs one. A discount on a line is given on invoices and credit notes only (sandbox,
 // 2026-12-20: a vendor credit with one answers "The document total does not equal the sum of the
-// lines"). The memo has no element, and where a credit is used is written through its own
-// endpoint, which this adapter does not write yet.
+// lines"). The memo has no element. A new posted credit is used on documents through its own
+// endpoint (allocations.ts); Xero sets the date of an allocation, and allocations are not changed.
 const REQUIRED = { ...WRITE, create: 'required' } as const;
 const DOCUMENT_WRITES = {
   number: upTo(255),
@@ -235,6 +237,11 @@ const DOCUMENT_WRITES = {
 } as const;
 const NO_DISCOUNT = { 'lines.discountPercent': UNREAD } as const;
 const OWED_WRITES = { dueDate: REQUIRED } as const;
+const ALLOCATION_WRITES = {
+  allocations: CREATE,
+  'allocations.documentId': CREATE_REQUIRED,
+  'allocations.amount': CREATE_REQUIRED,
+} as const;
 
 /** The fields of one kind of document: the extra ones it reads, and how it is written. */
 const documentOf = (
@@ -254,8 +261,11 @@ const documentOf = (
 
 export const INVOICE = documentOf([], OWED_WRITES);
 export const BILL = documentOf([], { ...OWED_WRITES, ...NO_DISCOUNT });
-export const CREDIT_NOTE = documentOf(ALLOCATION, {});
-export const VENDOR_CREDIT = documentOf(ALLOCATION, NO_DISCOUNT);
+export const CREDIT_NOTE = documentOf(ALLOCATION, ALLOCATION_WRITES);
+export const VENDOR_CREDIT = documentOf(ALLOCATION, {
+  ...ALLOCATION_WRITES,
+  ...NO_DISCOUNT,
+});
 
 const PAYMENT_FIELDS = [
   'id',
@@ -278,12 +288,6 @@ const PAYMENT_FIELDS = [
 // A payment is created and voided, never changed (payment.ts says why). It pays one invoice or bill
 // with its whole amount, from or into an account it must name. Xero takes the contact and the
 // currency from the document. A Reference holds 4000 characters (sandbox, 2026-12-20).
-const CREATE = {
-  read: true,
-  create: 'optional',
-  update: 'unsupported',
-} as const;
-const CREATE_REQUIRED = { ...CREATE, create: 'required' } as const;
 const PAYMENT_WRITES = {
   contactId: CREATE_REQUIRED,
   date: CREATE_REQUIRED,
