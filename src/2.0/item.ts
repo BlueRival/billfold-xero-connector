@@ -148,3 +148,14 @@ export const items: HandlerOf<'item'> = {
       : codes;
   },
 };
+
+const Code: z.ZodType<Listed<string>> = z
+  .object({ Items: z.array(z.object({ Code: z.string() })) })
+  .transform(({ Items }) => ({ records: Items.map(({ Code: code }) => code) }));
+
+/** The code of an item, which a line of a document names it by. */
+export const codeOf = async (
+  ctx: CallContext,
+  id: string,
+): Promise<Result<string>> =>
+  await readById(ctx, ['Items', id], { operation: 'item.code', schema: Code });

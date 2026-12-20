@@ -1,5 +1,5 @@
 // What this adapter can do with each type of record, in the unified model's terms.
-// Contacts are written; every other record is read only for now. The reasons for each field are in the header of its handler.
+// Contacts and documents are written; every other record is read only for now. The reasons for each field are in the header of its handler.
 
 import type { FieldCapability } from 'billfold';
 
@@ -203,21 +203,58 @@ const ALLOCATION = [
   'allocations.date',
 ];
 
-// A discount on a line is given on sales only.
-const NO_DISCOUNT = ['lines.discountPercent'];
+// Documents are created, changed, voided and deleted (`document.ts` and `map/document-body.ts`
+// say how). A posted invoice or bill needs a due date (sandbox, 2026-12-20: "The document DueDate
+// field must be specified"). A case can name only a field of the record, never `post`, so every
+// new invoice and bill needs one. A discount on a line is given on invoices and credit notes only (sandbox,
+// 2026-12-20: a vendor credit with one answers "The document total does not equal the sum of the
+// lines"). The memo has no element, and where a credit is used is written through its own
+// endpoint, which this adapter does not write yet.
+const REQUIRED = { ...WRITE, create: 'required' } as const;
+const DOCUMENT_WRITES = {
+  number: upTo(255),
+  contactId: REQUIRED,
+  issueDate: REQUIRED,
+  currency: REQUIRED,
+  exchangeRate: WRITE,
+  taxMode: REQUIRED,
+  reference: upTo(255),
+  lines: REQUIRED,
+  'lines.description': upTo(4000),
+  'lines.itemId': WRITE,
+  'lines.accountId': WRITE,
+  'lines.quantity': WRITE,
+  'lines.unitPrice': WRITE,
+  'lines.discountPercent': WRITE,
+  'lines.amount': REQUIRED,
+  'lines.taxRateId': WRITE,
+  'lines.taxAmount': WRITE,
+  'lines.tracking': WRITE,
+  'lines.tracking.categoryId': REQUIRED,
+  'lines.tracking.optionId': REQUIRED,
+} as const;
+const NO_DISCOUNT = { 'lines.discountPercent': UNREAD } as const;
+const OWED_WRITES = { dueDate: REQUIRED } as const;
 
-/** The fields of one kind of document: the extra ones it reads and the ones it leaves unread. */
-const documentOf = (read: readonly string[], unread: readonly string[]) => ({
-  ...READS,
-  fields: {
-    ...readOnly(DOCUMENT, UNREAD_DOCUMENT),
-    ...readOnly(read, unread),
-  },
-});
+/** The fields of one kind of document: the extra ones it reads, and how it is written. */
+const documentOf = (
+  read: readonly string[],
+  writes: Readonly<Record<string, FieldCapability>>,
+) =>
+  ({
+    ...READS,
+    createModes: ['draft', 'posted'],
+    fields: {
+      ...readOnly(DOCUMENT, UNREAD_DOCUMENT),
+      ...readOnly(read, []),
+      ...DOCUMENT_WRITES,
+      ...writes,
+    },
+  }) as const;
 
-export const INVOICE = documentOf(['dueDate'], []);
-export const BILL = documentOf(['dueDate'], NO_DISCOUNT);
-export const CREDIT_NOTE = documentOf(ALLOCATION, []);
+export const INVOICE = documentOf([], OWED_WRITES);
+export const BILL = documentOf([], { ...OWED_WRITES, ...NO_DISCOUNT });
+export const CREDIT_NOTE = documentOf(ALLOCATION, {});
 export const VENDOR_CREDIT = documentOf(ALLOCATION, NO_DISCOUNT);
 
 const PAYMENT_FIELDS = [

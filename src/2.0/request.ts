@@ -55,20 +55,21 @@ export interface Write {
   readonly method: 'PUT' | 'POST';
   readonly path: string;
   readonly operation: string;
+  readonly query?: Readonly<Record<string, string>>;
   readonly body: JsonValue;
 }
 
 /** A write to the tenant of the call. Its key makes the same request safe to send again. */
 export function writeOf(
   ctx: CallContext,
-  { method, path, operation, body }: Write,
+  { method, body, ...read }: Write,
 ): HttpRequest {
-  const read = readOf(ctx, { path, operation });
+  const request = readOf(ctx, read);
   return {
-    ...read,
+    ...request,
     method,
     headers: {
-      ...read.headers,
+      ...request.headers,
       'content-type': 'application/json',
       'idempotency-key': randomUUID(),
     },
