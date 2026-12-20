@@ -1,0 +1,78 @@
+{
+  "source": "https://developer.xero.com/documentation/api/accounting/accounts",
+  "operation": "list",
+  "complete": true,
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d6e",
+      "Status": "OK",
+      "ProviderName": "Example App",
+      "DateTimeUTC": "/Date(1767225600000)/",
+      "Accounts": [
+        {
+          "AccountID": "a1000000-0000-4000-8000-000000000001",
+          "Code": "090",
+          "Name": "Operating Account",
+          "Status": "ACTIVE",
+          "Type": "BANK",
+          "BankAccountType": "BANK",
+          "CurrencyCode": "USD",
+          "TaxType": "NONE",
+          "Class": "ASSET",
+          "UpdatedDateUTC": "/Date(1767312000000+0000)/",
+          "CreatedDateUTC": "/Date(1767225600000+0000)/"
+        },
+        {
+          "AccountID": "a1000000-0000-4000-8000-000000000002",
+          "Code": "200",
+          "Name": "Sales",
+          "Status": "ACTIVE",
+          "Type": "REVENUE",
+          "TaxType": "OUTPUT",
+          "Class": "REVENUE",
+          "Description": "Income from sales of goods.",
+          "UpdatedDateUTC": "/Date(1767312000000+0000)/",
+          "CreatedDateUTC": "/Date(1767225600000+0000)/"
+        },
+        {
+          "AccountID": "a1000000-0000-4000-8000-000000000003",
+          "Code": "610",
+          "Name": "Accounts Receivable",
+          "Status": "ACTIVE",
+          "Type": "CURRENT",
+          "SystemAccount": "DEBTORS",
+          "TaxType": "NONE",
+          "Class": "ASSET",
+          "UpdatedDateUTC": "/Date(1767225600000+0000)/",
+          "CreatedDateUTC": "/Date(1767225600000+0000)/"
+        },
+        {
+          "AccountID": "a1000000-0000-4000-8000-000000000004",
+          "Code": "310",
+          "Name": "Cost of Goods Sold",
+          "Status": "ACTIVE",
+          "Type": "DIRECTCOSTS",
+          "TaxType": "INPUT",
+          "Class": "EXPENSE",
+          "UpdatedDateUTC": "/Date(1767225600000+0000)/",
+          "CreatedDateUTC": "/Date(1767225600000+0000)/"
+        },
+        {
+          "AccountID": "a1000000-0000-4000-8000-000000000005",
+          "Code": "429",
+          "Name": "Old Expenses",
+          "Status": "ARCHIVED",
+          "Type": "EXPENSE",
+          "TaxType": "INPUT",
+          "Class": "EXPENSE",
+          "UpdatedDateUTC": "/Date(1767312000000+0000)/",
+          "CreatedDateUTC": "/Date(1767225600000+0000)/"
+        }
+      ]
+    }
+  }
+}

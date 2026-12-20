@@ -1,0 +1,61 @@
+// The adapter for version 2.0 of the Accounting API.
+// Limits written from https://developer.xero.com/documentation/guides/oauth2/limits: per tenant
+// "Concurrent Limit: 5 calls in progress at one time", "Minute Limit: 60 calls per minute" and
+// "Daily Limit: 1,000 calls per day for free plans, 5,000 calls per day for paid plans"; per app
+// "App Minute Limit: 10,000 calls per minute". The daily quota given is the lower one.
+
+import { AdapterId } from 'billfold/connector';
+import type { Adapter } from 'billfold/connector';
+import { accounts } from './account';
+import {
+  ACCOUNT,
+  CONTACT,
+  ITEM,
+  TAX_RATE,
+  TRACKING_CATEGORY,
+  TRACKING_OPTION,
+} from './capabilities';
+import { classify } from './classify';
+import { companyOf } from './company';
+import { contacts } from './contact';
+import { items } from './item';
+import { taxRates } from './tax';
+import { categories, options } from './tracking';
+
+const MINUTE_MS = 60_000;
+
+export function adapterOf(): Adapter {
+  return {
+    id: AdapterId.parse('2.0'),
+    capabilities: {
+      // A contact is a customer, a supplier or both at once.
+      contactRoles: 'combined',
+      currencies: 'any',
+      objects: {
+        account: ACCOUNT,
+        contact: CONTACT,
+        item: ITEM,
+        tracking_category: TRACKING_CATEGORY,
+        tracking_option: TRACKING_OPTION,
+        tax_rate: TAX_RATE,
+      },
+      reports: {},
+    },
+    limits: [
+      { kind: 'rate', scope: 'tenant', limit: 60, windowMs: MINUTE_MS },
+      { kind: 'concurrency', scope: 'tenant', limit: 5 },
+      { kind: 'daily_quota', scope: 'tenant', limit: 1000 },
+      { kind: 'rate', scope: 'app', limit: 10_000, windowMs: MINUTE_MS },
+    ],
+    classify,
+    company: companyOf(),
+    objects: {
+      account: accounts,
+      contact: contacts,
+      item: items,
+      tracking_category: categories,
+      tracking_option: options,
+      tax_rate: taxRates,
+    },
+  };
+}

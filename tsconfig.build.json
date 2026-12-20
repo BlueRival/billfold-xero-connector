@@ -1,0 +1,17 @@
+{
+  // Builds the package that is published: JavaScript and type files in dist. Core is read from
+  // its own build, so run the root build first.
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "allowImportingTsExtensions": false,
+    "rootDir": "./src",
+    "outDir": "./dist",
+    "declaration": true,
+    "paths": {
+      "billfold": ["../../dist/index.d.ts"],
+      "billfold/connector": ["../../dist/connector.d.ts"]
+    }
+  },
+  "include": ["src/**/*.ts", "src/**/*.mts"]
+}
