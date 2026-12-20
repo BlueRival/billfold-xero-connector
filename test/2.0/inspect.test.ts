@@ -35,6 +35,20 @@ describe('what a Xero connection may read', () => {
     ]);
   });
 
+  it('keeps a report only with its own scope and the settings scope', () => {
+    const reportsOf = (scopes: readonly string[]) =>
+      Object.keys(granted(ALL, scopes).reports);
+    const trial = 'accounting.reports.trialbalance.read';
+    expect(reportsOf([trial])).toEqual([]);
+    expect(reportsOf([trial, 'accounting.settings.read'])).toEqual([
+      'trial_balance',
+    ]);
+    expect(Object.keys(granted(ALL, undefined).reports)).toEqual([
+      'trial_balance',
+      'profit_and_loss',
+    ]);
+  });
+
   it('keeps documents only with the settings scope as well', () => {
     const invoices = 'accounting.invoices.read';
     expect(typesOf([invoices])).toEqual([]);
