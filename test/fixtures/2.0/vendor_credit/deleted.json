@@ -1,0 +1,29 @@
+{
+  "source": "https://developer.xero.com/documentation/api/accounting/creditnotes",
+  "operation": "list_deleted",
+  "input": {
+    "since": "2026-01-01T00:00:00.000Z"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "CreditNotes": [
+        {
+          "CreditNoteID": "b4000000-0000-4000-8000-000000000001",
+          "Status": "DELETED",
+          "UpdatedDateUTC": "/Date(1767225600500+0000)/",
+          "Type": "ACCPAYCREDIT"
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "pageSize": 100,
+        "pageCount": 1,
+        "itemCount": 1
+      }
+    }
+  }
+}

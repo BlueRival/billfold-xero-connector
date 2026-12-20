@@ -1,0 +1,29 @@
+{
+  "source": "https://developer.xero.com/documentation/api/accounting/invoices",
+  "operation": "list_deleted",
+  "input": {
+    "since": "2026-01-01T00:00:00.000Z"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Invoices": [
+        {
+          "InvoiceID": "b1000000-0000-4000-8000-000000000001",
+          "Status": "DELETED",
+          "UpdatedDateUTC": "/Date(1767225600500+0000)/",
+          "Type": "ACCREC"
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "pageSize": 100,
+        "pageCount": 1,
+        "itemCount": 1
+      }
+    }
+  }
+}

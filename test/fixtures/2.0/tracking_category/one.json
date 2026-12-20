@@ -1,0 +1,53 @@
+{
+  "source": "https://developer.xero.com/documentation/api/accounting/trackingcategories",
+  "operation": "get",
+  "id": "d1000000-0000-4000-8000-000000000001",
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d6e",
+      "Status": "OK",
+      "ProviderName": "Example App",
+      "DateTimeUTC": "/Date(1767225600000)/",
+      "TrackingCategories": [
+        {
+          "TrackingCategoryID": "d1000000-0000-4000-8000-000000000001",
+          "Name": "Region",
+          "Status": "ACTIVE",
+          "Options": [
+            {
+              "TrackingOptionID": "d2000000-0000-4000-8000-000000000001",
+              "Name": "North",
+              "Status": "ACTIVE",
+              "HasValidationErrors": false,
+              "IsDeleted": false,
+              "IsArchived": false,
+              "IsActive": true
+            },
+            {
+              "TrackingOptionID": "d2000000-0000-4000-8000-000000000002",
+              "Name": "South",
+              "Status": "ACTIVE",
+              "HasValidationErrors": false,
+              "IsDeleted": false,
+              "IsArchived": false,
+              "IsActive": true
+            },
+            {
+              "TrackingOptionID": "d2000000-0000-4000-8000-000000000003",
+              "Name": "West",
+              "Status": "ARCHIVED",
+              "HasValidationErrors": false,
+              "IsDeleted": false,
+              "IsArchived": true,
+              "IsActive": false
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

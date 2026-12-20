@@ -1,0 +1,101 @@
+{
+  "source": "https://developer.xero.com/documentation/api/accounting/contacts",
+  "operation": "list",
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d6e",
+      "Status": "OK",
+      "ProviderName": "Example App",
+      "DateTimeUTC": "/Date(1767225600000)/",
+      "Contacts": [
+        {
+          "ContactID": "c1000000-0000-4000-8000-000000000001",
+          "ContactStatus": "ACTIVE",
+          "Name": "Harbor Lane Bakery",
+          "IsSupplier": true,
+          "IsCustomer": true,
+          "UpdatedDateUTC": "/Date(1767312000000+0000)/",
+          "Addresses": [
+            {
+              "AddressType": "POBOX",
+              "AddressLine1": "PO Box 12",
+              "AddressLine2": "Suite 4",
+              "AddressLine3": "Floor 2",
+              "City": "Springfield",
+              "Region": "OR",
+              "PostalCode": "97477",
+              "Country": "United States"
+            },
+            {
+              "AddressType": "STREET",
+              "AddressLine1": "",
+              "City": "",
+              "Region": "",
+              "PostalCode": "",
+              "Country": ""
+            },
+            {
+              "AddressType": "DELIVERY",
+              "AddressLine1": "8 Dock Road",
+              "City": "Springfield",
+              "Region": "OR",
+              "PostalCode": "97477",
+              "Country": "United States"
+            }
+          ],
+          "Phones": [
+            {
+              "PhoneType": "DEFAULT",
+              "PhoneNumber": "555 0100",
+              "PhoneAreaCode": "541",
+              "PhoneCountryCode": "1"
+            },
+            {
+              "PhoneType": "MOBILE",
+              "PhoneNumber": "",
+              "PhoneAreaCode": "",
+              "PhoneCountryCode": ""
+            }
+          ],
+          "FirstName": "Ada",
+          "LastName": "Moss",
+          "EmailAddress": "ada@example.com",
+          "Website": "https://example.com",
+          "TaxNumber": "12-3456789",
+          "AccountNumber": "HLB-1",
+          "DefaultCurrency": "USD"
+        },
+        {
+          "ContactID": "c1000000-0000-4000-8000-000000000002",
+          "ContactStatus": "ACTIVE",
+          "Name": "Northwind Supply",
+          "IsSupplier": true,
+          "IsCustomer": false,
+          "UpdatedDateUTC": "/Date(1767312000000+0000)/",
+          "Addresses": [],
+          "Phones": []
+        },
+        {
+          "ContactID": "c1000000-0000-4000-8000-000000000003",
+          "ContactStatus": "ARCHIVED",
+          "Name": "Former Client",
+          "IsSupplier": false,
+          "IsCustomer": true,
+          "UpdatedDateUTC": "/Date(1767312000000+0000)/",
+          "Addresses": [],
+          "Phones": []
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "pageSize": 100,
+        "pageCount": 1,
+        "itemCount": 3
+      }
+    }
+  }
+}

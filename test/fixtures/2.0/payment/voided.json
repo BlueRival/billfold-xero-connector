@@ -1,0 +1,102 @@
+{
+  "source": "https://developer.xero.com/documentation/api/accounting/payments",
+  "operation": "void",
+  "id": "f1000000-0000-4000-8000-000000000002",
+  "before": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d6e",
+        "Status": "OK",
+        "ProviderName": "Example App",
+        "DateTimeUTC": "/Date(1767225600000)/",
+        "Payments": [
+          {
+            "PaymentID": "f1000000-0000-4000-8000-000000000002",
+            "Date": "/Date(1767312000000+0000)/",
+            "BankAmount": 50.0,
+            "Amount": 50.0,
+            "Reference": "Transfer 8",
+            "CurrencyRate": 1.0,
+            "PaymentType": "ACCRECPAYMENT",
+            "Status": "AUTHORISED",
+            "UpdatedDateUTC": "/Date(1767312000000+0000)/",
+            "HasAccount": true,
+            "IsReconciled": false,
+            "Account": {
+              "AccountID": "a1000000-0000-4000-8000-000000000001",
+              "Code": "090",
+              "Name": "Checking Account"
+            },
+            "Invoice": {
+              "Type": "ACCREC",
+              "InvoiceID": "d1000000-0000-4000-8000-000000000002",
+              "InvoiceNumber": "INV-0002",
+              "Status": "AUTHORISED",
+              "Contact": {
+                "ContactID": "c1000000-0000-4000-8000-000000000001",
+                "Name": "Example Customer"
+              },
+              "CurrencyCode": "USD",
+              "Total": 118.8,
+              "AmountPaid": 50.0,
+              "AmountDue": 68.8
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "request": {
+    "Status": "DELETED"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d6e",
+      "Status": "OK",
+      "ProviderName": "Example App",
+      "DateTimeUTC": "/Date(1767225600000)/",
+      "Payments": [
+        {
+          "PaymentID": "f1000000-0000-4000-8000-000000000002",
+          "Date": "/Date(1767312000000+0000)/",
+          "BankAmount": 50.0,
+          "Amount": 50.0,
+          "Reference": "Transfer 8",
+          "CurrencyRate": 1.0,
+          "PaymentType": "ACCRECPAYMENT",
+          "Status": "DELETED",
+          "UpdatedDateUTC": "/Date(1767312000000+0000)/",
+          "HasAccount": true,
+          "IsReconciled": false,
+          "Account": {
+            "AccountID": "a1000000-0000-4000-8000-000000000001",
+            "Code": "090",
+            "Name": "Checking Account"
+          },
+          "Invoice": {
+            "Type": "ACCREC",
+            "InvoiceID": "d1000000-0000-4000-8000-000000000002",
+            "InvoiceNumber": "INV-0002",
+            "Status": "AUTHORISED",
+            "Contact": {
+              "ContactID": "c1000000-0000-4000-8000-000000000001",
+              "Name": "Example Customer"
+            },
+            "CurrencyCode": "USD",
+            "Total": 118.8,
+            "AmountPaid": 50.0,
+            "AmountDue": 68.8
+          }
+        }
+      ]
+    }
+  }
+}
