@@ -3,7 +3,7 @@
 // BaseCurrency is an ISO 4217 code, CountryCode an ISO 3166 code, and FinancialYearEndDay a
 // "Calendar day e.g. 0-31". The year starts the day after it ends; a day of 0, or past the end of
 // its month, is read as the last day of that month. Timezone is a name of Xero's own, such as
-// PACIFICSTANDARDTIME, not an IANA name, so it is not read yet.
+// PACIFICSTANDARDTIME, which time-zones.ts turns into an IANA name.
 
 import { CompanyInfo, CountryCode } from 'billfold';
 import { createError, err, ok } from 'billfold/connector';
@@ -11,6 +11,7 @@ import type { CompanyHandler } from 'billfold/connector';
 import { z } from 'zod';
 import { classify } from './classify';
 import { readOf } from './request';
+import { timeZoneOf } from './time-zones';
 
 const Organisation = z.object({
   Name: z.string(),
@@ -20,6 +21,7 @@ const Organisation = z.object({
   TaxNumber: z.string().nullish(),
   FinancialYearEndDay: z.int().min(0).max(31),
   FinancialYearEndMonth: z.int().min(1).max(12),
+  Timezone: z.string().nullish(),
 });
 type Organisation = z.infer<typeof Organisation>;
 
@@ -54,6 +56,7 @@ function companyFrom(tenantId: string, organisation: Organisation) {
     homeCurrency: organisation.BaseCurrency,
     ...(country.success ? { countryCode: country.data } : {}),
     ...optional('taxNumber', organisation.TaxNumber),
+    ...optional('timeZone', timeZoneOf(organisation.Timezone)),
     fiscalYearStartMonth: month,
     fiscalYearStartDay: day,
   });

@@ -50,11 +50,29 @@ describe('the company of a Xero connection', () => {
         homeCurrency: 'NZD',
         countryCode: 'NZ',
         taxNumber: '123-456-789',
+        timeZone: 'Pacific/Auckland',
         fiscalYearStartMonth: 4,
         fiscalYearStartDay: 1,
       },
     });
   });
+
+  it.each([
+    ['PACIFICSTANDARDTIME(MEXICO)', 'America/Tijuana'],
+    ['UTC+12', 'Etc/GMT-12'],
+    ['UTC11', 'Etc/GMT+11'],
+  ])('reads the time zone %s as %s', async (name, zone) => {
+    const { found } = await read(organisation({ Timezone: name }));
+    expect(found.ok && found.value.timeZone).toBe(zone);
+  });
+
+  it.each([['KAMCHATKASTANDARDTIME'], [null], ['']])(
+    'leaves out a time zone of %s, which has no IANA name',
+    async name => {
+      const { found } = await read(organisation({ Timezone: name }));
+      expect(found.ok && 'timeZone' in found.value).toBe(false);
+    },
+  );
 
   it.each([
     [31, 12, 1, 1],
@@ -82,7 +100,12 @@ describe('the company of a Xero connection', () => {
 
   it('leaves out what the organisation does not have', async () => {
     const { found } = await read(
-      organisation({ LegalName: null, TaxNumber: null, CountryCode: 'XX9' }),
+      organisation({
+        LegalName: null,
+        TaxNumber: null,
+        Timezone: null,
+        CountryCode: 'XX9',
+      }),
     );
     expect(found.ok && Object.keys(found.value)).toEqual([
       'tenantId',
