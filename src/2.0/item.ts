@@ -120,11 +120,9 @@ async function codesOf(ctx: CallContext): Promise<Result<Codes>> {
 }
 
 const itemsOf = (codes: Codes): z.ZodType<Listed<UnifiedItem>> =>
-  z
-    .object({ Items: z.array(Item) })
-    .transform(({ Items }) => ({
-      records: Items.map(one => itemFrom(one, codes)),
-    }));
+  z.object({ Items: z.array(Item) }).transform(({ Items }) => ({
+    records: Items.map(one => itemFrom(one, codes)),
+  }));
 
 export const items: HandlerOf<'item'> = {
   list: async (ctx, query) => {
