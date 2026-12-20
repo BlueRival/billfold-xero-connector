@@ -10,7 +10,6 @@
 // Sandbox calls, 2026-12-20: a time in the header finds the records changed at or after the start
 // of that second, so a record changed within the second is found.
 
-import { randomUUID } from 'node:crypto';
 import type { CallContext, HttpRequest, JsonValue } from 'billfold/connector';
 
 const BASE = 'https://api.xero.com/api.xro/2.0';
@@ -71,7 +70,7 @@ export function writeOf(
     headers: {
       ...request.headers,
       'content-type': 'application/json',
-      'idempotency-key': randomUUID(),
+      'idempotency-key': crypto.randomUUID(),
     },
     body: { kind: 'json', value: body },
   };
