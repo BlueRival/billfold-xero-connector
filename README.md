@@ -1,0 +1,53 @@
+# @billfold/xero
+
+The Xero connector for [Billfold](https://bluerival.com/oss/billfold). It is not finished: see "Known gaps".
+
+## Register an app at Xero
+
+1. Sign in at https://developer.xero.com/app/manage and create a web app.
+2. On the app's Configuration page, add your host's sign-in callback URL as a redirect URI.
+3. Generate a client secret and copy it with the client ID.
+
+## Settings
+
+| Key            | What it is                                       |
+| -------------- | ------------------------------------------------ |
+| `clientId`     | The client ID from the app's Configuration page. |
+| `clientSecret` | The client secret from the same page.            |
+
+## Scopes
+
+A sign-in for writing asks for `offline_access`, `accounting.settings`, `accounting.contacts`, `accounting.invoices`,
+`accounting.payments`, `accounting.manualjournals` and the four report scopes. A sign-in for reading asks for the
+`.read` form of each. A user may grant fewer; the connection then leaves out the record types it cannot read.
+
+One sign-in reaches every organisation the user connected.
+
+## Limits
+
+Billfold keeps each organisation under Xero's limits of 60 calls per minute and 5 at once, and 1,000 calls per day,
+the limit of the free plans.
+
+## Live tests
+
+The live tests run the client suite against a Xero demo company. They are never part of `npm test`.
+
+```sh
+npm run test:live -- test/live/xero
+```
+
+They need these environment variables:
+
+| Variable             | What it holds                                                                          |
+| -------------------- | -------------------------------------------------------------------------------------- |
+| `XERO_CLIENT_ID`     | The client ID of your app.                                                             |
+| `XERO_CLIENT_SECRET` | The client secret of your app.                                                         |
+| `XERO_TENANT_ID`     | The tenant ID of the demo company. Never a real organisation: the tests may write.     |
+| `XERO_TOKENS_FILE`   | The path of a JSON file with the token answer of a sign-in and `obtainedAt`.           |
+| `XERO_RECORD_TO`     | Optional. The path of a file to append each request and answer to, one JSON line each. |
+
+## Known gaps
+
+- Accounts, contacts, items, tax rates and tracking categories and options are read, not yet written.
+- Invoices, bills, credit notes, payments, journals and reports are not read yet.
+- Deleted records are not listed yet.
