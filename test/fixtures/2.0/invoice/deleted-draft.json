@@ -1,0 +1,126 @@
+{
+  "source": "https://developer.xero.com/documentation/api/accounting/invoices",
+  "operation": "delete",
+  "id": "d1000000-0000-4000-8000-000000000002",
+  "before": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d6e",
+        "Status": "OK",
+        "ProviderName": "Example App",
+        "DateTimeUTC": "/Date(1767225600000)/",
+        "Invoices": [
+          {
+            "Type": "ACCREC",
+            "Contact": {
+              "ContactID": "c1000000-0000-4000-8000-000000000001",
+              "Name": "Example Customer"
+            },
+            "Date": "/Date(1767225600000+0000)/",
+            "Status": "DRAFT",
+            "LineAmountTypes": "Exclusive",
+            "LineItems": [
+              {
+                "LineItemID": "f1000000-0000-4000-8000-000000000002",
+                "Description": "Two hours of design work",
+                "Quantity": 2.0,
+                "UnitAmount": 60.0,
+                "LineAmount": 108.0,
+                "AccountID": "a1000000-0000-4000-8000-000000000002",
+                "TaxType": "OUTPUT",
+                "TaxAmount": 10.8,
+                "Tracking": [
+                  {
+                    "TrackingCategoryID": "e1000000-0000-4000-8000-000000000001",
+                    "Name": "Region",
+                    "Option": "North",
+                    "TrackingOptionID": "e2000000-0000-4000-8000-000000000001"
+                  }
+                ],
+                "DiscountRate": 10.0
+              }
+            ],
+            "SubTotal": 108.0,
+            "TotalTax": 10.8,
+            "Total": 118.8,
+            "UpdatedDateUTC": "/Date(1767312000000+0000)/",
+            "CurrencyCode": "USD",
+            "Reference": "Order 101",
+            "InvoiceID": "d1000000-0000-4000-8000-000000000002",
+            "InvoiceNumber": "INV-0002",
+            "DueDate": "/Date(1769904000000+0000)/",
+            "AmountDue": 118.8,
+            "CurrencyRate": 0.8
+          }
+        ]
+      }
+    }
+  ],
+  "request": {
+    "Invoices": [
+      {
+        "Status": "DELETED"
+      }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d6e",
+      "Status": "OK",
+      "ProviderName": "Example App",
+      "DateTimeUTC": "/Date(1767225600000)/",
+      "Invoices": [
+        {
+          "Type": "ACCREC",
+          "Contact": {
+            "ContactID": "c1000000-0000-4000-8000-000000000001",
+            "Name": "Example Customer"
+          },
+          "Date": "/Date(1767225600000+0000)/",
+          "Status": "DELETED",
+          "LineAmountTypes": "Exclusive",
+          "LineItems": [
+            {
+              "LineItemID": "f1000000-0000-4000-8000-000000000002",
+              "Description": "Two hours of design work",
+              "Quantity": 2.0,
+              "UnitAmount": 60.0,
+              "LineAmount": 108.0,
+              "AccountID": "a1000000-0000-4000-8000-000000000002",
+              "TaxType": "OUTPUT",
+              "TaxAmount": 10.8,
+              "Tracking": [
+                {
+                  "TrackingCategoryID": "e1000000-0000-4000-8000-000000000001",
+                  "Name": "Region",
+                  "Option": "North",
+                  "TrackingOptionID": "e2000000-0000-4000-8000-000000000001"
+                }
+              ],
+              "DiscountRate": 10.0
+            }
+          ],
+          "SubTotal": 108.0,
+          "TotalTax": 10.8,
+          "Total": 118.8,
+          "UpdatedDateUTC": "/Date(1767312000000+0000)/",
+          "CurrencyCode": "USD",
+          "Reference": "Order 101",
+          "InvoiceID": "d1000000-0000-4000-8000-000000000002",
+          "InvoiceNumber": "INV-0002",
+          "DueDate": "/Date(1769904000000+0000)/",
+          "AmountDue": 118.8,
+          "CurrencyRate": 0.8
+        }
+      ]
+    }
+  }
+}

@@ -93,7 +93,7 @@ function getOf<S, R>(
 /** The list and the read of one kind of record. */
 export const readersOf = <S, R extends Read>(
   reader: Reader<S, R>,
-): ObjectHandler<R, never, never> => ({
+): Required<Pick<ObjectHandler<R, never, never>, 'list' | 'get'>> => ({
   list: listOf(reader),
   get: getOf(reader),
 });
