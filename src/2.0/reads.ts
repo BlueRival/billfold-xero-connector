@@ -13,8 +13,13 @@ import {
   err,
   ok,
 } from 'billfold/connector';
-import type { CallContext, ObjectHandler, Result } from 'billfold/connector';
-import type { ListQuery, Page, RecordStatus } from 'billfold';
+import type {
+  CallContext,
+  HttpRequest,
+  ObjectHandler,
+  Result,
+} from 'billfold/connector';
+import type { ListQuery, Page } from 'billfold';
 import { z } from 'zod';
 import { classify } from './classify';
 import { LEFT_OUT } from './map/common';
@@ -23,7 +28,7 @@ import { readOf } from './request';
 
 /** What a list needs of a record. */
 interface Kept {
-  readonly status: RecordStatus;
+  readonly status: string;
   readonly updatedAt?: string;
 }
 
@@ -37,16 +42,22 @@ export interface Listed<R> {
 export const Pagination = z.object({ pageCount: z.int().min(0) }).optional();
 
 /** One endpoint that lists records. */
-export interface Listing<R extends Kept> {
+export interface Endpoint {
   readonly path: string;
   readonly operation: string;
-  readonly schema: z.ZodType<Listed<R>>;
   /** Whether the endpoint takes page and pageSize. */
   readonly paged: boolean;
   /** Whether the endpoint takes includeArchived; without it, it answers archived records too. */
   readonly archived: boolean;
   /** Whether the endpoint takes If-Modified-Since. */
   readonly changes: boolean;
+  /** What every request to the endpoint asks for, for example a filter. */
+  readonly query?: Readonly<Record<string, string>>;
+}
+
+/** One endpoint that lists records, and how its answer maps to them. */
+export interface Listing<R extends Kept> extends Endpoint {
+  readonly schema: z.ZodType<Listed<R>>;
 }
 
 const Cursor = z.strictObject({ v: z.literal(1), page: z.int().min(1) });
@@ -54,12 +65,13 @@ const Cursor = z.strictObject({ v: z.literal(1), page: z.int().min(1) });
 // "The default page size is 100", which this keeps.
 const PAGE_SIZE = 100;
 
-function queryOf<R extends Kept>(
-  listing: Listing<R>,
+function queryOf(
+  listing: Endpoint,
   query: ListQuery,
   page: number,
 ): Readonly<Record<string, string>> {
   return {
+    ...listing.query,
     ...(listing.paged
       ? {
           page: String(page),
@@ -84,7 +96,7 @@ export function mapped<R>(
   );
 }
 
-/** The records the caller asked for: active ones unless archived are asked for, changed since a time. */
+/** The records the caller asked for: archived ones only when asked for, changed since a time. */
 function kept<R extends Kept>(
   records: readonly R[],
   { includeArchived, modifiedSince }: ListQuery,
@@ -92,12 +104,13 @@ function kept<R extends Kept>(
   const since = modifiedSince === undefined ? 0 : Date.parse(modifiedSince);
   return records.filter(
     ({ status, updatedAt }) =>
-      (includeArchived === true || status === 'active') &&
+      (includeArchived === true || status !== 'archived') &&
       (updatedAt === undefined || Date.parse(updatedAt) >= since),
   );
 }
 
-function pageOf(cursor: string | undefined): Result<number> {
+/** The page a cursor names, the first without one. */
+export function pageOf(cursor: string | undefined): Result<number> {
   if (cursor === undefined) {
     return ok(1);
   }
@@ -107,6 +120,40 @@ function pageOf(cursor: string | undefined): Result<number> {
 
 type List<R> = NonNullable<ObjectHandler<R, never, never>['list']>;
 
+/** The request for one page of an endpoint. */
+export function listRequest(
+  ctx: CallContext,
+  endpoint: Endpoint,
+  query: ListQuery,
+  page: number,
+): HttpRequest {
+  const since = endpoint.changes ? query.modifiedSince : undefined;
+  return readOf(ctx, {
+    path: endpoint.path,
+    operation: endpoint.operation,
+    query: queryOf(endpoint, query, page),
+    ...(since === undefined ? {} : { since }),
+  });
+}
+
+/** The records of one page the caller asked for, with a cursor to the next page if there is one. */
+export function pageFrom<R extends Kept>(
+  listed: Listed<R>,
+  page: number,
+  query: ListQuery,
+): Result<Page<R>> {
+  const items = mapped(listed.records);
+  if (items === undefined) {
+    return err(createError('response_invalid'));
+  }
+  const result: Page<R> = { items: kept(items, query) };
+  return ok(
+    page < (listed.pageCount ?? 0)
+      ? { ...result, nextCursor: encodeCursor({ v: 1, page: page + 1 }) }
+      : result,
+  );
+}
+
 /** Lists the records of one endpoint, page by page where it pages. */
 export function listOf<R extends Kept>(listing: Listing<R>): List<R> {
   return async (ctx: CallContext, query: ListQuery) => {
@@ -114,39 +161,18 @@ export function listOf<R extends Kept>(listing: Listing<R>): List<R> {
     if (!page.ok) {
       return page;
     }
-    const since = listing.changes ? query.modifiedSince : undefined;
-    const request = readOf(ctx, {
-      path: listing.path,
-      operation: listing.operation,
-      query: queryOf(listing, query, page.value),
-      ...(since === undefined ? {} : { since }),
-    });
+    const request = listRequest(ctx, listing, query, page.value);
     const found = await ctx.http.json(request, listing.schema, classify);
-    const items = found.ok ? mapped(found.value.value.records) : undefined;
-    if (!found.ok || items === undefined) {
-      return found.ok ? err(createError('response_invalid')) : found;
-    }
-    const more = page.value < (found.value.value.pageCount ?? 0);
-    const result: Page<R> = { items: kept(items, query) };
-    return ok(
-      more
-        ? {
-            ...result,
-            nextCursor: encodeCursor({ v: 1, page: page.value + 1 }),
-          }
-        : result,
-    );
+    return found.ok ? pageFrom(found.value.value, page.value, query) : found;
   };
 }
 
 /** The one record of an answer, refused when it holds none that is unified. */
-export function recordOf<R>(
-  found: Result<{ readonly value: Listed<R> }>,
-): Result<R> {
+export function recordOf<R>(found: Result<Listed<R>>): Result<R> {
   if (!found.ok) {
     return found;
   }
-  const [record] = found.value.value.records;
+  const [record] = found.value.records;
   if (record === LEFT_OUT) {
     return err(createError('not_found'));
   }
@@ -165,12 +191,16 @@ export async function readOne<R>(
   }: { readonly operation: string; readonly schema: z.ZodType<Listed<R>> },
 ): Promise<Result<R>> {
   const request = readOf(ctx, { path, operation });
-  return recordOf(await ctx.http.json(request, schema, classify));
+  const found = await ctx.http.json(request, schema, classify);
+  return recordOf(found.ok ? ok(found.value.value) : found);
 }
 
 // Xero ids are UUIDs (the Accounts, Contacts, Items and TrackingCategories pages).
 const XERO_ID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Whether a text can be a Xero id. */
+export const isXeroId = (id: string): boolean => XERO_ID.test(id);
 
 /**
  * Reads one record by its Xero id, for example `Contacts` and an id. Any other id names no record:
@@ -184,7 +214,7 @@ export async function readById<R>(
     readonly schema: z.ZodType<Listed<R>>;
   },
 ): Promise<Result<R>> {
-  return XERO_ID.test(id)
+  return isXeroId(id)
     ? await readOne(ctx, `${collection}/${id}`, options)
     : err(createError('not_found'));
 }
