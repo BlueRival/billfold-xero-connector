@@ -1,0 +1,68 @@
+import { Capabilities } from 'billfold';
+import { Credentials, capabilitiesOf } from 'billfold/connector';
+import { describe, expect, it } from 'vitest';
+import { xero } from '../../../../connectors/xero/src';
+import { adapterOf } from '../../../../connectors/xero/src/2.0';
+import { granted } from '../../../../connectors/xero/src/2.0/inspect';
+import { SETTINGS, callContext, mockHttp } from '../mock';
+
+const ALL = capabilitiesOf(adapterOf());
+const typesOf = (scopes: readonly string[] | undefined) =>
+  Object.keys(granted(ALL, scopes).objects).toSorted((a, b) =>
+    a.localeCompare(b),
+  );
+
+describe('what a Xero connection may read', () => {
+  it('keeps every type when the scopes are not known', () => {
+    expect(typesOf(undefined)).toEqual(
+      Object.keys(ALL.objects).toSorted((a, b) => a.localeCompare(b)),
+    );
+  });
+
+  it('keeps only contacts with the contacts scope', () => {
+    expect(typesOf(['offline_access', 'accounting.contacts.read'])).toEqual([
+      'contact',
+    ]);
+  });
+
+  it('keeps the settings types with the settings scope', () => {
+    expect(typesOf(['accounting.settings'])).toEqual([
+      'account',
+      'item',
+      'tax_rate',
+      'tracking_category',
+      'tracking_option',
+    ]);
+  });
+
+  it('keeps a type that needs no scope', () => {
+    const extra = {
+      ...ALL,
+      objects: { ...ALL.objects, invoice: ALL.objects.account },
+    };
+    expect(Object.keys(granted(Capabilities.parse(extra), []).objects)).toEqual(
+      ['invoice'],
+    );
+  });
+
+  it('inspects a connection by its granted scopes', async () => {
+    const connected = xero.configure(SETTINGS);
+    if (!connected.ok) {
+      throw new Error('The settings were refused.');
+    }
+    const ctx = {
+      ...callContext(mockHttp([]).http),
+      credentials: Credentials.parse({
+        accessToken: 'access-1',
+        accessTokenExpiresAt: '2026-01-01T01:00:00.000Z',
+        scopes: ['accounting.contacts'],
+        attributes: {},
+      }),
+    };
+    const found = await connected.value.inspect(ctx);
+    expect(found.ok && found.value.adapterId).toBe('2.0');
+    expect(found.ok && Object.keys(found.value.capabilities.objects)).toEqual([
+      'contact',
+    ]);
+  });
+});

@@ -6,8 +6,21 @@
 
 import { AdapterId } from 'billfold/connector';
 import type { Adapter } from 'billfold/connector';
+import { accounts } from './account';
+import {
+  ACCOUNT,
+  CONTACT,
+  ITEM,
+  TAX_RATE,
+  TRACKING_CATEGORY,
+  TRACKING_OPTION,
+} from './capabilities';
 import { classify } from './classify';
 import { companyOf } from './company';
+import { contacts } from './contact';
+import { items } from './item';
+import { taxRates } from './tax';
+import { categories, options } from './tracking';
 
 const MINUTE_MS = 60_000;
 
@@ -18,7 +31,14 @@ export function adapterOf(): Adapter {
       // A contact is a customer, a supplier or both at once.
       contactRoles: 'combined',
       currencies: 'any',
-      objects: {},
+      objects: {
+        account: ACCOUNT,
+        contact: CONTACT,
+        item: ITEM,
+        tracking_category: TRACKING_CATEGORY,
+        tracking_option: TRACKING_OPTION,
+        tax_rate: TAX_RATE,
+      },
       reports: {},
     },
     limits: [
@@ -29,6 +49,13 @@ export function adapterOf(): Adapter {
     ],
     classify,
     company: companyOf(),
-    objects: {},
+    objects: {
+      account: accounts,
+      contact: contacts,
+      item: items,
+      tracking_category: categories,
+      tracking_option: options,
+      tax_rate: taxRates,
+    },
   };
 }

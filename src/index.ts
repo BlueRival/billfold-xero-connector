@@ -1,8 +1,9 @@
 // The Xero connector for Billfold. This package exports this one value.
 
-import { ConnectorId, capabilitiesOf, ok } from 'billfold/connector';
+import { ConnectorId, ok } from 'billfold/connector';
 import type { Connector } from 'billfold/connector';
 import { adapterOf } from './2.0';
+import { inspect } from './2.0/inspect';
 import { authOf } from './auth';
 import { configFields, readSettings } from './options';
 
@@ -18,11 +19,7 @@ export const xero: Connector = {
     return ok({
       auth: authOf(settings.value),
       adapters: [adapter],
-      // One version serves every organisation.
-      inspect: async () =>
-        await Promise.resolve(
-          ok({ adapterId: adapter.id, capabilities: capabilitiesOf(adapter) }),
-        ),
+      inspect: async ctx => await inspect(adapter, ctx),
     });
   },
 };

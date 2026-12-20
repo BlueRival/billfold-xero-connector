@@ -1,0 +1,134 @@
+// What this adapter can do with each type of record, in the unified model's terms.
+// Records are read only for now. The reasons for each field are in the header of its handler.
+
+import type { FieldCapability } from 'billfold';
+
+const READ = {
+  read: true,
+  create: 'unsupported',
+  update: 'unsupported',
+} as const;
+
+const UNREAD = { ...READ, read: false } as const;
+
+/** Fields that are read and never written, apart from those that are never filled. */
+function readOnly(
+  read: readonly string[],
+  unread: readonly string[],
+): Readonly<Record<string, FieldCapability>> {
+  return Object.fromEntries([
+    ...read.map((name): [string, FieldCapability] => [name, READ]),
+    ...unread.map((name): [string, FieldCapability] => [name, UNREAD]),
+  ]);
+}
+
+// Xero records carry no version that a write can be checked against.
+const READS = {
+  createModes: [],
+  modifiedSince: 'reliable',
+  optimisticConcurrency: false,
+} as const;
+
+// Tax rates and tracking carry no times, so a list cannot ask for what changed since a time.
+const UNTIMED = { ...READS, modifiedSince: 'none' } as const;
+
+export const ACCOUNT = {
+  ...READS,
+  fields: readOnly(
+    [
+      'id',
+      'createdAt',
+      'updatedAt',
+      'status',
+      'code',
+      'name',
+      'description',
+      'type',
+      'currency',
+      'taxRateId',
+    ],
+    ['version', 'parentId'],
+  ),
+} as const;
+
+const ADDRESS = [
+  'kind',
+  'line1',
+  'line2',
+  'line3',
+  'city',
+  'region',
+  'postalCode',
+  'country',
+];
+
+export const CONTACT = {
+  ...READS,
+  fields: readOnly(
+    [
+      'id',
+      'updatedAt',
+      'status',
+      'name',
+      'isCustomer',
+      'isVendor',
+      'firstName',
+      'lastName',
+      'email',
+      'phone',
+      'website',
+      'taxNumber',
+      'currency',
+      'accountNumber',
+      'addresses',
+      ...ADDRESS.map(name => `addresses.${name}`),
+    ],
+    ['version', 'createdAt', 'companyName', 'addresses.countryCode'],
+  ),
+} as const;
+
+const SIDE = ['unitPrice', 'accountId', 'taxRateId', 'description'];
+
+export const ITEM = {
+  ...READS,
+  fields: readOnly(
+    [
+      'id',
+      'updatedAt',
+      'status',
+      'name',
+      'code',
+      'description',
+      'type',
+      'quantityOnHand',
+      'sales',
+      'purchase',
+      ...SIDE.map(name => `sales.${name}`),
+      ...SIDE.map(name => `purchase.${name}`),
+    ],
+    ['version', 'createdAt'],
+  ),
+} as const;
+
+const UNTIMED_RECORD = ['version', 'createdAt', 'updatedAt'];
+
+export const TAX_RATE = {
+  ...UNTIMED,
+  fields: readOnly(
+    ['id', 'status', 'name', 'code', 'ratePercent', 'appliesTo'],
+    UNTIMED_RECORD,
+  ),
+} as const;
+
+export const TRACKING_CATEGORY = {
+  ...UNTIMED,
+  fields: readOnly(['id', 'status', 'name', 'kind'], UNTIMED_RECORD),
+} as const;
+
+export const TRACKING_OPTION = {
+  ...UNTIMED,
+  fields: readOnly(
+    ['id', 'status', 'categoryId', 'name'],
+    [...UNTIMED_RECORD, 'parentId'],
+  ),
+} as const;

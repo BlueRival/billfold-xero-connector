@@ -63,7 +63,7 @@ export function companyOf(): CompanyHandler {
   return {
     get: async ctx => {
       const found = await ctx.http.json(
-        readOf(ctx, 'Organisation', 'company.get'),
+        readOf(ctx, { path: 'Organisation', operation: 'company.get' }),
         OrganisationResponse,
         classify,
       );
