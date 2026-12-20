@@ -191,6 +191,7 @@
       {
         "Narration": "Opening balances, corrected",
         "Date": "2026-01-02",
+        "LineAmountTypes": "Exclusive",
         "JournalLines": [
           {
             "Description": "Opening cash",
@@ -208,6 +209,7 @@
             "Description": "Opening balance",
             "LineAmount": -300,
             "AccountID": "a1000000-0000-4000-8000-000000000002",
+            "TaxType": "NONE",
             "Tracking": []
           }
         ]

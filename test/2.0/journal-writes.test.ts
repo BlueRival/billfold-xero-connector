@@ -1,7 +1,13 @@
-import { JournalEntryCreate, JournalEntryUpdate, RemoteId } from 'billfold';
+import {
+  CurrencyCode,
+  JournalEntryCreate,
+  JournalEntryUpdate,
+  RemoteId,
+} from 'billfold';
 import type { HttpResponse, JsonValue } from 'billfold/connector';
 import { describe, expect, it } from 'vitest';
 import { journalEntries } from '../../../../connectors/xero/src/2.0/journal';
+import { journalBody } from '../../../../connectors/xero/src/2.0/map/journal-body';
 import { callContext, mockHttp, reply } from '../mock';
 
 // Bodies and answers shaped as sandbox calls of 2026-12-20 (billfold#120), with invented values.
@@ -90,6 +96,7 @@ describe('writes of Xero manual journals', () => {
             Narration: 'Accrual',
             Date: '2026-01-01',
             Status: 'DRAFT',
+            LineAmountTypes: 'NoTax',
             JournalLines: [
               { LineAmount: 5, AccountID: CASH, Tracking: [] },
               { LineAmount: -5, AccountID: SALES, Tracking: [] },
@@ -209,5 +216,43 @@ describe('writes of Xero manual journals', () => {
       kind: 'json',
       value: { ManualJournals: [{ Status: 'DELETED' }] },
     });
+  });
+});
+
+const USD = CurrencyCode.parse('USD');
+
+describe('the body of a Xero manual journal', () => {
+  // Under the default, NoTax, Xero refused a taxed line and read OUTPUT back as NONE (#129).
+  it('posts taxed lines exclusive of tax, with the no-tax type on the others', () => {
+    const body = journalBody(
+      JournalEntryUpdate.parse({
+        lines: [
+          {
+            accountId: CASH,
+            side: 'debit',
+            amount: 1200,
+            taxRateId: 'OUTPUT',
+            tracking: [],
+          },
+          { accountId: SALES, side: 'credit', amount: 1200, tracking: [] },
+        ],
+      }),
+      USD,
+    );
+    expect(body).toEqual({
+      ok: true,
+      value: {
+        LineAmountTypes: 'Exclusive',
+        JournalLines: [
+          { LineAmount: 12, AccountID: CASH, TaxType: 'OUTPUT', Tracking: [] },
+          { LineAmount: -12, AccountID: SALES, TaxType: 'NONE', Tracking: [] },
+        ],
+      },
+    });
+  });
+
+  it('leaves the tax of the lines alone when the change names no lines', () => {
+    const body = journalBody(JournalEntryUpdate.parse({ memo: 'Fix' }), USD);
+    expect(body).toEqual({ ok: true, value: { Narration: 'Fix' } });
   });
 });
