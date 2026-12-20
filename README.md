@@ -49,8 +49,10 @@ They need these environment variables:
 
 ## Known gaps
 
-- Contacts are read and written. Accounts, items, tax rates, tracking categories and options, invoices, bills,
-  credit notes, vendor credits, payments, bill payments and manual journals are read, not yet written.
+- Contacts, invoices, bills, credit notes and vendor credits are read and written. Accounts, items, tax rates,
+  tracking categories and options, payments, bill payments and manual journals are read, not yet written.
+- A new invoice or bill needs a due date, drafts included. Bills and vendor credits take no line discount. A
+  document's memo is not read or written, and credit allocations are read, not written.
 - Xero gives a contact its customer and supplier roles from the documents it is on, so a new contact has neither
   role and a role cannot be changed. A contact's website and its delivery address are not written.
 - A deleted invoice, bill, credit or draft journal is left out of reads. A deleted payment is read as void.
