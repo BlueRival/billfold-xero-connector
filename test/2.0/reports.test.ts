@@ -325,3 +325,121 @@ describe('the Xero trial balance', () => {
     expect(found).toBe('response_invalid');
   });
 });
+
+async function sheetOf(
+  replies: Parameters<typeof mockHttp>[0],
+  { basis = 'accrual', fiscalYearStart = '2026-01-01' } = {},
+) {
+  const { http, sent } = mockHttp(replies);
+  const found = await reports.balance_sheet?.(callContext(http), {
+    kind: 'balance_sheet',
+    asOf: day('2026-11-30'),
+    fiscalYearStart: day(fiscalYearStart),
+    basis: basis === 'cash' ? 'cash' : 'accrual',
+  });
+  return { found: found?.ok === true ? found.value : found?.error.code, sent };
+}
+
+describe('the Xero balance sheet', () => {
+  it('splits the earnings of earlier years and of this year from the accounts', async () => {
+    const { found, sent } = await sheetOf([
+      ORGANISATION,
+      accounts(),
+      trial([
+        [SALES, '', '100.00'],
+        [RENT, '30.00', ''],
+        [CASH, '150.00', ''],
+        [RETAINED, '', '80.00'],
+      ]),
+      profit([[SALES, '80.00']]),
+    ]);
+    expect(found).toEqual({
+      balances: [balance(CASH, 15_000)],
+      retainedEarnings: 8000,
+      currentYearEarnings: 7000,
+    });
+    expect(sent.slice(2).map(({ query }) => query)).toEqual([
+      { date: '2026-11-30' },
+      { fromDate: '1970-01-01', toDate: '2025-12-31', standardLayout: 'true' },
+    ]);
+    expect(sent[2]?.url).toMatch(/\/Reports\/TrialBalance$/);
+    expect(sent.map(({ operation }) => operation)).toEqual(
+      Array.from({ length: 4 }, () => 'report.balance_sheet'),
+    );
+  });
+
+  it('keeps what was posted to retained earnings itself', async () => {
+    const posted = await sheetOf([
+      ORGANISATION,
+      accounts(),
+      trial([
+        [CASH, '100.00', ''],
+        [RETAINED, '', '100.00'],
+      ]),
+      profit([[SALES, '80.00']]),
+    ]);
+    const missing = await sheetOf([
+      ORGANISATION,
+      accounts(),
+      trial([[CASH, '20.00', '']]),
+      profit([[SALES, '20.00']]),
+    ]);
+    expect([posted.found, missing.found]).toEqual([
+      {
+        balances: [balance(CASH, 10_000), balance(RETAINED, -2000)],
+        retainedEarnings: 8000,
+        currentYearEarnings: 0,
+      },
+      {
+        balances: [balance(CASH, 2000), balance(RETAINED, 2000)],
+        retainedEarnings: 2000,
+        currentYearEarnings: 0,
+      },
+    ]);
+  });
+
+  it('reads both reports on the cash basis', async () => {
+    const { sent } = await sheetOf(
+      [ORGANISATION, accounts(), trial([]), profit([])],
+      { basis: 'cash' },
+    );
+    expect(sent.slice(2).map(({ query }) => query?.['paymentsOnly'])).toEqual([
+      'true',
+      'true',
+    ]);
+  });
+
+  it('reads no earlier years when the fiscal year starts on the first day', async () => {
+    const { found, sent } = await sheetOf(
+      [ORGANISATION, accounts(), trial([[RENT, '5.00', '']])],
+      { fiscalYearStart: '1970-01-01' },
+    );
+    expect(found).toEqual({
+      balances: [],
+      retainedEarnings: 0,
+      currentYearEarnings: -500,
+    });
+    expect(sent).toHaveLength(3);
+  });
+
+  it('refuses a chart without a retained earnings account', async () => {
+    const { found } = await sheetOf([
+      ORGANISATION,
+      accounts(CHART.slice(0, 3)),
+      trial([]),
+      profit([]),
+    ]);
+    expect(found).toBe('response_invalid');
+  });
+
+  it('passes on a refusal of any call', async () => {
+    const replies = [ORGANISATION, accounts(), trial([]), profit([])];
+    const found = await Promise.all(
+      replies.map(
+        async (_, at) =>
+          (await sheetOf([...replies.slice(0, at), reply({}, 401)])).found,
+      ),
+    );
+    expect(found).toEqual(Array.from(replies, () => 'auth_required'));
+  });
+});

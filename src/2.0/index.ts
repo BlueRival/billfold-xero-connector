@@ -59,7 +59,11 @@ export function adapterOf(): Adapter {
         bill_payment: PAYMENT,
         journal_entry: JOURNAL_ENTRY,
       },
-      reports: { trial_balance: BOTH_BASES, profit_and_loss: BOTH_BASES },
+      reports: {
+        trial_balance: BOTH_BASES,
+        profit_and_loss: BOTH_BASES,
+        balance_sheet: BOTH_BASES,
+      },
     },
     limits: [
       { kind: 'rate', scope: 'tenant', limit: 60, windowMs: MINUTE_MS },

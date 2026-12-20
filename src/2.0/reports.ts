@@ -1,4 +1,4 @@
-// Reads the trial balance and the profit and loss from Xero.
+// Reads the trial balance, the profit and loss and the balance sheet from Xero.
 // Written from:
 // - https://developer.xero.com/documentation/api/accounting/reports (TrialBalance with date and
 //   paymentsOnly; ProfitAndLoss with fromDate, toDate, standardLayout and paymentsOnly; "Set this to
@@ -12,12 +12,17 @@
 // - the profit and loss refuses a period of more than 365 days (400, ErrorNumber 10), which the
 //   page does not state. A period that starts on 1970-01-01 is the exception: it may end on any day
 //   and takes in every earlier transaction. A period that starts on 1900-01-01 gives only zeros;
-// - archived accounts are listed by Accounts, so the chart holds every account a report names.
+// - archived accounts are listed by Accounts, so the chart holds every account a report names;
+// - the BalanceSheet report is for the end of the month of the date given, as the page says, so the
+//   balance sheet is read from the trial balance of the day. At 2026-12-31 its asset, liability and
+//   equity rows were those of the BalanceSheet report, and its income and expense rows came to the
+//   Current Year Earnings row there.
 
 import { createError, err, ok } from 'billfold/connector';
 import type {
   CallContext,
   NativeBalances as Balances,
+  NativeBalanceSheet as Sheet,
   NativeRequests,
   ReportHandlers,
   Result,
@@ -45,6 +50,8 @@ const dayAfter = (date: string, days: number): string =>
 interface Chart {
   /** The accounts of the class REVENUE, which the profit and loss shows as positive for a credit. */
   readonly credits: ReadonlySet<RemoteId>;
+  /** The accounts of the classes REVENUE and EXPENSE, which a fiscal year closes. */
+  readonly incomes: ReadonlySet<RemoteId>;
   /** The one retained earnings account, or nothing when there is not exactly one. */
   readonly retainedId: RemoteId | undefined;
 }
@@ -63,12 +70,15 @@ const ChartAnswer = z
     const retained = Accounts.filter(
       ({ SystemAccount }) => SystemAccount === 'RETAINEDEARNINGS',
     );
-    return {
-      credits: new Set(
-        Accounts.filter(({ Class }) => Class === 'REVENUE').map(
+    const ofClass = (...classes: readonly string[]): Set<RemoteId> =>
+      new Set(
+        Accounts.filter(({ Class = '' }) => classes.includes(Class)).map(
           ({ AccountID }) => AccountID,
         ),
-      ),
+      );
+    return {
+      credits: ofClass('REVENUE'),
+      incomes: ofClass('REVENUE', 'EXPENSE'),
       retainedId: retained.length === 1 ? retained[0]?.AccountID : undefined,
     };
   });
@@ -200,28 +210,50 @@ interface Folded {
   readonly prior: readonly Balance[];
 }
 
+const sumOf = (balances: readonly Balance[]): number =>
+  balances.reduce((sum, { balance }) => sum + balance, 0);
+
 /** The trial balance with the earlier years moved out of retained earnings and back to their accounts. */
-function unfold(
+const unfold = (
   shown: readonly Balance[],
   { retainedId, prior }: Folded,
-): Balances {
-  const folded = prior.reduce((sum, { balance }) => sum + balance, 0);
-  const shownIds = new Set(shown.map(({ accountId }) => accountId));
-  const retained = shownIds.has(retainedId)
-    ? []
-    : [{ accountId: retainedId, balance: 0 }];
-  const moved = [...shown, ...retained].map(({ accountId, balance }) => ({
-    accountId,
-    balance: accountId === retainedId ? balance - folded : balance,
-  }));
-  return totalOf([moved, prior]);
+): Balances =>
+  totalOf([
+    shown,
+    [{ accountId: retainedId, balance: 0 - sumOf(prior) }],
+    prior,
+  ]);
+
+/** The accounts without the net income of any fiscal year, and that net income apart. */
+function split(
+  shown: readonly Balance[],
+  { retainedId, prior }: Folded,
+  incomes: ReadonlySet<RemoteId>,
+): Sheet {
+  // A net income is the credit balance of the income and expense accounts together.
+  const priorIncome = 0 - sumOf(prior);
+  const isIncome = ({ accountId }: Balance): boolean => incomes.has(accountId);
+  const accounts = totalOf([
+    shown.filter(entry => !isIncome(entry)),
+    [{ accountId: retainedId, balance: priorIncome }],
+  ]);
+  return {
+    ...accounts,
+    retainedEarnings: priorIncome,
+    currentYearEarnings: 0 - sumOf(shown.filter(isIncome)),
+  };
 }
+
+/** One report of one day, and the call it is read for. */
+type Day = NativeRequests['trial_balance' | 'balance_sheet'] & {
+  readonly operation: string;
+};
 
 /** What Xero folded into retained earnings before the fiscal year starts. */
 async function foldedOf(
   ctx: CallContext,
   basics: Basics,
-  { basis, fiscalYearStart }: NativeRequests['trial_balance'],
+  { basis, fiscalYearStart, operation }: Day,
 ): Promise<Result<Folded>> {
   const { retainedId } = basics.chart;
   if (retainedId === undefined) {
@@ -231,37 +263,70 @@ async function foldedOf(
     return ok({ retainedId, prior: [] });
   }
   const period = { from: FIRST_DAY, to: dayAfter(fiscalYearStart, -1), basis };
-  const prior = await balancesOf(
-    ctx,
-    profitAsked('report.trial_balance', basics, period),
-  );
+  const prior = await balancesOf(ctx, profitAsked(operation, basics, period));
   return prior.ok ? ok({ retainedId, prior: prior.value }) : prior;
+}
+
+/** What a report of one day is made from. */
+interface Closed {
+  readonly chart: Chart;
+  /** The trial balance of the day, as Xero shows it. */
+  readonly shown: readonly Balance[];
+  readonly folded: Folded;
+}
+
+/** The trial balance of the day and what Xero folded into retained earnings before it. */
+async function closedOf(ctx: CallContext, day: Day): Promise<Result<Closed>> {
+  const basics = await basicsOf(ctx, day.operation);
+  if (!basics.ok) {
+    return basics;
+  }
+  const { currency, chart } = basics.value;
+  const shown = await balancesOf(ctx, {
+    path: 'TrialBalance',
+    operation: day.operation,
+    query: { date: day.asOf, ...basisOf(day.basis) },
+    map: lines => trialBalanceOf(lines, currency),
+  });
+  if (!shown.ok) {
+    return shown;
+  }
+  const folded = await foldedOf(ctx, basics.value, day);
+  return folded.ok
+    ? ok({ chart, shown: shown.value, folded: folded.value })
+    : folded;
 }
 
 async function trialBalance(
   ctx: CallContext,
   request: NativeRequests['trial_balance'],
 ): Promise<Result<Balances>> {
-  const operation = 'report.trial_balance';
-  const basics = await basicsOf(ctx, operation);
-  if (!basics.ok) {
-    return basics;
-  }
-  const { currency } = basics.value;
-  const shown = await balancesOf(ctx, {
-    path: 'TrialBalance',
-    operation,
-    query: { date: request.asOf, ...basisOf(request.basis) },
-    map: lines => trialBalanceOf(lines, currency),
+  const closed = await closedOf(ctx, {
+    ...request,
+    operation: 'report.trial_balance',
   });
-  if (!shown.ok) {
-    return shown;
+  return closed.ok
+    ? ok(unfold(closed.value.shown, closed.value.folded))
+    : closed;
+}
+
+async function balanceSheet(
+  ctx: CallContext,
+  request: NativeRequests['balance_sheet'],
+): Promise<Result<Sheet>> {
+  const closed = await closedOf(ctx, {
+    ...request,
+    operation: 'report.balance_sheet',
+  });
+  if (!closed.ok) {
+    return closed;
   }
-  const folded = await foldedOf(ctx, basics.value, request);
-  return folded.ok ? ok(unfold(shown.value, folded.value)) : folded;
+  const { shown, folded, chart } = closed.value;
+  return ok(split(shown, folded, chart.incomes));
 }
 
 export const reports: ReportHandlers = {
   trial_balance: trialBalance,
   profit_and_loss: profitAndLoss,
+  balance_sheet: balanceSheet,
 };

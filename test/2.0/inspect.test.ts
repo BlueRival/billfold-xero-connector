@@ -47,10 +47,12 @@ describe('what a Xero connection may read', () => {
     expect(reportsOf([trial, profit, settings])).toEqual([
       'trial_balance',
       'profit_and_loss',
+      'balance_sheet',
     ]);
     expect(Object.keys(granted(ALL, undefined).reports)).toEqual([
       'trial_balance',
       'profit_and_loss',
+      'balance_sheet',
     ]);
   });
 
