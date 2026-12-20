@@ -48,6 +48,8 @@ They need these environment variables:
 
 ## Known gaps
 
-- Accounts, contacts, items, tax rates and tracking categories and options are read, not yet written.
-- Invoices, bills, credit notes, payments, journals and reports are not read yet.
+- Accounts, contacts, items, tax rates, tracking categories and options, invoices, bills, credit notes and vendor
+  credits are read, not yet written.
+- A deleted invoice, bill or credit is left out of reads.
+- Payments, journals and reports are not read yet.
 - Deleted records are not listed yet.

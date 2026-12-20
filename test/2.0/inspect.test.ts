@@ -38,10 +38,10 @@ describe('what a Xero connection may read', () => {
   it('keeps a type that needs no scope', () => {
     const extra = {
       ...ALL,
-      objects: { ...ALL.objects, invoice: ALL.objects.account },
+      objects: { ...ALL.objects, payment: ALL.objects.account },
     };
     expect(Object.keys(granted(Capabilities.parse(extra), []).objects)).toEqual(
-      ['invoice'],
+      ['payment'],
     );
   });
 

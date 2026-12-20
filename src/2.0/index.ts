@@ -9,15 +9,20 @@ import type { Adapter } from 'billfold/connector';
 import { accounts } from './account';
 import {
   ACCOUNT,
+  BILL,
   CONTACT,
+  CREDIT_NOTE,
+  INVOICE,
   ITEM,
   TAX_RATE,
   TRACKING_CATEGORY,
   TRACKING_OPTION,
+  VENDOR_CREDIT,
 } from './capabilities';
 import { classify } from './classify';
 import { companyOf } from './company';
 import { contacts } from './contact';
+import { bills, creditNotes, invoices, vendorCredits } from './document';
 import { items } from './item';
 import { taxRates } from './tax';
 import { categories, options } from './tracking';
@@ -38,6 +43,10 @@ export function adapterOf(): Adapter {
         tracking_category: TRACKING_CATEGORY,
         tracking_option: TRACKING_OPTION,
         tax_rate: TAX_RATE,
+        invoice: INVOICE,
+        bill: BILL,
+        credit_note: CREDIT_NOTE,
+        vendor_credit: VENDOR_CREDIT,
       },
       reports: {},
     },
@@ -56,6 +65,10 @@ export function adapterOf(): Adapter {
       tracking_category: categories,
       tracking_option: options,
       tax_rate: taxRates,
+      invoice: invoices,
+      bill: bills,
+      credit_note: creditNotes,
+      vendor_credit: vendorCredits,
     },
   };
 }

@@ -132,3 +132,64 @@ export const TRACKING_OPTION = {
     [...UNTIMED_RECORD, 'parentId'],
   ),
 } as const;
+
+const LINE = [
+  'id',
+  'description',
+  'itemId',
+  'accountId',
+  'quantity',
+  'unitPrice',
+  'discountPercent',
+  'amount',
+  'taxRateId',
+  'taxAmount',
+  'tracking',
+  'tracking.categoryId',
+  'tracking.optionId',
+];
+
+const DOCUMENT = [
+  'id',
+  'updatedAt',
+  'status',
+  'number',
+  'contactId',
+  'issueDate',
+  'currency',
+  'exchangeRate',
+  'taxMode',
+  'reference',
+  'subtotal',
+  'taxTotal',
+  'total',
+  'balance',
+  'lines',
+  ...LINE.map(name => `lines.${name}`),
+];
+
+const UNREAD_DOCUMENT = ['version', 'createdAt', 'memo'];
+
+const ALLOCATION = [
+  'allocations',
+  'allocations.documentId',
+  'allocations.amount',
+  'allocations.date',
+];
+
+// A discount on a line is given on sales only.
+const NO_DISCOUNT = ['lines.discountPercent'];
+
+/** The fields of one kind of document: the extra ones it reads and the ones it leaves unread. */
+const documentOf = (read: readonly string[], unread: readonly string[]) => ({
+  ...READS,
+  fields: {
+    ...readOnly(DOCUMENT, UNREAD_DOCUMENT),
+    ...readOnly(read, unread),
+  },
+});
+
+export const INVOICE = documentOf(['dueDate'], []);
+export const BILL = documentOf(['dueDate'], NO_DISCOUNT);
+export const CREDIT_NOTE = documentOf(ALLOCATION, []);
+export const VENDOR_CREDIT = documentOf(ALLOCATION, NO_DISCOUNT);
