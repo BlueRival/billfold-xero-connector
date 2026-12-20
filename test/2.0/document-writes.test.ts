@@ -262,7 +262,15 @@ describe('creating a document in a Xero organisation', () => {
           CurrencyCode: 'JPY',
           LineAmountTypes: 'NoTax',
           Status: 'DRAFT',
-          LineItems: [{ Description: 'Note', LineAmount: 0, Tracking: [] }],
+          // Under NoTax a line without a tax rate names the no-tax type (#128).
+          LineItems: [
+            {
+              Description: 'Note',
+              LineAmount: 0,
+              TaxType: 'NONE',
+              Tracking: [],
+            },
+          ],
         },
       ],
     });
@@ -330,6 +338,43 @@ describe('changing a document in a Xero organisation', () => {
         {
           Status: 'AUTHORISED',
           LineItems: [{ Description: 'Fee', LineAmount: 500, Tracking: [] }],
+        },
+      ],
+    });
+  });
+
+  it('names the no-tax type on untaxed lines of a document that has no tax', async () => {
+    const there = answer('DRAFT', { LineAmountTypes: 'NoTax' });
+    const { sent } = await changeInvoice([there, there], {
+      lines: [{ description: 'Fee', amount: 500, tracking: [] }],
+    });
+    expect(bodyOf(sent[1])).toEqual({
+      Invoices: [
+        {
+          LineItems: [
+            {
+              Description: 'Fee',
+              LineAmount: 5,
+              TaxType: 'NONE',
+              Tracking: [],
+            },
+          ],
+        },
+      ],
+    });
+  });
+
+  it('follows the tax mode of the change over the one there', async () => {
+    const there = answer('DRAFT', { LineAmountTypes: 'NoTax' });
+    const { sent } = await changeInvoice([there, there], {
+      taxMode: 'exclusive',
+      lines: [{ description: 'Fee', amount: 500, tracking: [] }],
+    });
+    expect(bodyOf(sent[1])).toEqual({
+      Invoices: [
+        {
+          LineAmountTypes: 'Exclusive',
+          LineItems: [{ Description: 'Fee', LineAmount: 5, Tracking: [] }],
         },
       ],
     });

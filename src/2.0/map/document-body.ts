@@ -4,14 +4,19 @@
 //   elements, "LineAmount = Quantity * Unit Amount * ((100 - DiscountRate)/100)", and the line
 //   items sent on an update replace those there)
 // - https://developer.xero.com/documentation/api/accounting/creditnotes
-// - https://developer.xero.com/documentation/api/accounting/types (line amount types)
+// - https://developer.xero.com/documentation/api/accounting/types (line amount types; NONE is the
+//   system defined no-tax type, "Tax Exempt", "No GST" or "No VAT", in the Global, US, NZ and UK
+//   versions)
 // - https://developer.xero.com/documentation/best-practices/data-integrity/multicurrency
 //   (CurrencyRate is foreign currency per base currency, the inverse of the unified rate)
 // - https://github.com/XeroAPI/Xero-OpenAPI, xero_accounting.yaml: LineItem.AccountID and
 //   LineItemTracking.TrackingCategoryID and TrackingOptionID
 // Sandbox calls, 2026-12-20: a line's tracking named only by its category and option ids is kept,
 // with the names filled in. A line's Item named by its ItemID is dropped without an error, while
-// ItemCode is kept, so an item is sent by its code. An element left out keeps its value.
+// ItemCode is kept, so an item is sent by its code. An element left out keeps its value. Under
+// NoTax a line without a TaxType gets the default of its account or item and is refused ("The
+// TaxType code TAX002 cannot be used when Line Amount Types is set to NoTax"), so such a line names
+// NONE, which was accepted (billfold#128). The Australian version has no NONE: unsettled.
 
 import { fromMinorUnits } from 'billfold';
 import type {
@@ -38,6 +43,8 @@ export interface Known {
   readonly currency: CurrencyCode;
   /** The code of each item a line names, by its id. */
   readonly codes: ReadonlyMap<string, string>;
+  /** The tax mode in effect: that of the fields, or of the document there. */
+  readonly taxMode: TaxMode;
 }
 
 const LINE_AMOUNT_TYPES: Readonly<Record<TaxMode, string>> = {
@@ -53,6 +60,9 @@ const given = (pairs: Readonly<Record<string, JsonValue | undefined>>): Body =>
       value === undefined ? [] : [[name, value]],
     ),
   );
+
+/** The tax type of a line that names no tax rate, where the tax mode needs one. */
+const NO_TAX = 'NONE';
 
 const numberOf = (value: string | undefined): number | undefined =>
   value === undefined ? undefined : Number(value);
@@ -72,7 +82,7 @@ function moneyIn(currency: CurrencyCode): Result<Money> {
 
 function lineTo(
   line: DocumentLineWrite,
-  codes: Known['codes'],
+  { codes, taxMode }: Known,
   money: Money,
 ): Body {
   return {
@@ -84,7 +94,7 @@ function lineTo(
       UnitAmount: numberOf(line.unitPrice),
       DiscountRate: numberOf(line.discountPercent),
       LineAmount: money(line.amount),
-      TaxType: line.taxRateId,
+      TaxType: line.taxRateId ?? (taxMode === 'none' ? NO_TAX : undefined),
       TaxAmount: money(line.taxAmount),
     }),
     Tracking: line.tracking.map(({ categoryId, optionId }) => ({
@@ -128,7 +138,7 @@ export function documentBody(
     ...(lines === undefined
       ? {}
       : {
-          LineItems: lines.map(line => lineTo(line, known.codes, money.value)),
+          LineItems: lines.map(line => lineTo(line, known, money.value)),
         }),
   });
 }
