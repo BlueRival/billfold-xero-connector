@@ -1,5 +1,5 @@
 // What this adapter can do with each type of record, in the unified model's terms.
-// Contacts and documents are written; every other record is read only for now. The reasons for each field are in the header of its handler.
+// Contacts, documents and payments are written; every other record is read only for now. The reasons for each field are in the header of its handler.
 
 import type { FieldCapability } from 'billfold';
 
@@ -275,11 +275,42 @@ const PAYMENT_FIELDS = [
   'allocations.amount',
 ];
 
-// A payment from a customer and one to a vendor have the same fields.
-export const PAYMENT = {
-  ...READS,
-  fields: readOnly(PAYMENT_FIELDS, ['version', 'createdAt', 'memo']),
-};
+// A payment is created and voided, never changed (payment.ts says why). It pays one invoice or bill
+// with its whole amount, from or into an account it must name. Xero takes the contact and the
+// currency from the document. A Reference holds 4000 characters (sandbox, 2026-12-20).
+const CREATE = {
+  read: true,
+  create: 'optional',
+  update: 'unsupported',
+} as const;
+const CREATE_REQUIRED = { ...CREATE, create: 'required' } as const;
+const PAYMENT_WRITES = {
+  contactId: CREATE_REQUIRED,
+  date: CREATE_REQUIRED,
+  currency: CREATE_REQUIRED,
+  exchangeRate: CREATE,
+  amount: CREATE_REQUIRED,
+  accountId: CREATE_REQUIRED,
+  reference: { ...CREATE, maxLength: 4000 },
+  allocations: { ...CREATE_REQUIRED, maxItems: 1 },
+  'allocations.documentId': CREATE_REQUIRED,
+  'allocations.amount': { ...CREATE_REQUIRED, equals: 'amount' },
+} as const;
+
+/** A payment of documents of one kind. */
+const paidOf = (document: 'invoice' | 'bill') =>
+  ({
+    ...READS,
+    createModes: ['posted'],
+    fields: {
+      ...readOnly(PAYMENT_FIELDS, ['version', 'createdAt', 'memo']),
+      ...PAYMENT_WRITES,
+      'allocations.documentType': { ...CREATE_REQUIRED, values: [document] },
+    },
+  }) as const;
+
+export const PAYMENT = paidOf('invoice');
+export const BILL_PAYMENT = paidOf('bill');
 
 // A manual journal names no number and no rate, and its lines no id or contact.
 export const JOURNAL_ENTRY = {

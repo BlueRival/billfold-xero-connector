@@ -18,6 +18,7 @@ import {
   TRACKING_CATEGORY,
   TRACKING_OPTION,
   PAYMENT,
+  BILL_PAYMENT,
   JOURNAL_ENTRY,
   VENDOR_CREDIT,
 } from './capabilities';
@@ -56,7 +57,7 @@ export function adapterOf(): Adapter {
         credit_note: CREDIT_NOTE,
         vendor_credit: VENDOR_CREDIT,
         payment: PAYMENT,
-        bill_payment: PAYMENT,
+        bill_payment: BILL_PAYMENT,
         journal_entry: JOURNAL_ENTRY,
       },
       reports: {
