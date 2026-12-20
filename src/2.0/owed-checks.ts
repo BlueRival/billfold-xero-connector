@@ -7,11 +7,12 @@
 // refuses more than the document still owes (sandbox, 2026-12-20), so each document is read first
 // and a mismatch is refused in unified terms.
 
+import { toMinorUnits } from 'billfold';
 import type { BillfoldError, CurrencyCode } from 'billfold';
 import { createError, err, ok } from 'billfold/connector';
 import type { CallContext, Result } from 'billfold/connector';
 import { z } from 'zod';
-import { LEFT_OUT, moneyIn } from './map/common';
+import { LEFT_OUT } from './map/common';
 import { readById } from './reads';
 import type { Listed } from './reads';
 
@@ -61,8 +62,10 @@ const refused = (
 ) => err(createError('rejected', { reason, issues }));
 
 /** What a document still owes, in minor units. One that cannot be exact is NaN, which nothing is over. */
-const dueOf = (owing: Owing, currency: CurrencyCode) =>
-  moneyIn(currency)(owing.AmountDue) ?? Number.NaN;
+const dueOf = (owing: Owing, currency: CurrencyCode): number => {
+  const due = toMinorUnits(String(owing.AmountDue), currency);
+  return due.ok ? due.value : Number.NaN;
+};
 
 /** The issues of a document that is not of the contact or the currency. */
 const mismatchOf = (putting: Putting, owing: Owing): readonly Issue[] => [

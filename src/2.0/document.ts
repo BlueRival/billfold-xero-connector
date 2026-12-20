@@ -11,7 +11,7 @@
 // Writes: PUT creates; POST to the document changes it, and with Status VOIDED or DELETED voids
 // or deletes it (the Invoices and CreditNotes pages, "Updating", "Voiding", "Deleting"). A
 // change, void or delete reads the document first, so one that is not there, or is deleted,
-// answers not_found and nothing is written. Sandbox, 2026-12-20: voiding a draft answers 400
+// answers not_found and nothing is written. A new credit is used on documents by allocations.ts. Sandbox, 2026-12-20: voiding a draft answers 400
 // "Invoice not of valid status for modification", which classify answers as rejected.
 
 import { createError, err, ok } from 'billfold/connector';
@@ -39,10 +39,12 @@ import { Credit, Invoice, documentFrom, needsOptions } from './map/document';
 import type { Kind, Source } from './map/document';
 import { Pagination, recordOf } from './reads';
 import { writeOf } from './request';
+import { allocate, planOf, unallocate } from './allocations';
 import { deletedOf } from './deleted';
 import type { DeletedPath } from './deleted';
 import { readersOf } from './reads-then';
 import type { Sources } from './reads-then';
+import type { Owed } from './owed-checks';
 import { optionsFor } from './tracking-options';
 
 const Invoices: z.ZodType<Sources<Source>> = z
@@ -67,6 +69,8 @@ interface DocumentKind<R> extends Kind<R> {
   /** The element that holds the number of a document of this kind. */
   readonly numberName: string;
   readonly answer: z.ZodType<Sources<Source>>;
+  /** For a credit, the kind of document it is used on. */
+  readonly owed?: Owed;
 }
 
 /** The documents of one answer, mapped. */
@@ -90,8 +94,10 @@ const VOIDED: Body = { Status: 'VOIDED' };
 
 /** What a document must have to be written: what a write needs of the record. */
 interface Written {
+  readonly id: RemoteId;
   readonly status: string;
   readonly currency: CurrencyCode;
+  readonly total: number;
 }
 
 /** The code of each item the lines name, read once each. */
@@ -154,13 +160,15 @@ async function bodyOf<R>(
   return documentBody(fields, known);
 }
 
-type Writers<R> = Pick<
+type Writers<R> = Required<
+  Pick<
   ObjectHandler<
     R,
     DocumentFields & { readonly currency: CurrencyCode },
     DocumentFields
   >,
-  'create' | 'update' | 'void' | 'delete'
+    'create' | 'update' | 'void' | 'delete'
+  >
 >;
 
 function writersOf<R extends Written>(
@@ -214,6 +222,45 @@ function writersOf<R extends Written>(
   };
 }
 
+/**
+ * The create of a credit that is used on documents: the allocations are checked, the credit is
+ * created, then used. When an allocation fails, the allocations made are deleted and the credit is
+ * voided, and the failure is answered.
+ */
+function creditCreateOf<R extends Written>(
+  [kind, owed]: readonly [DocumentKind<R>, Owed],
+  writers: Writers<R>,
+  get: (ctx: CallContext, id: RemoteId) => Promise<Result<R>>,
+): Writers<R>['create'] {
+  const credit = { object: kind.object, owed };
+  return async (ctx, input) => {
+    const allocations = 'allocations' in input ? input.allocations : undefined;
+    const plan = await planOf(ctx, credit, { ...input, allocations });
+    if (!plan.ok) {
+      return plan;
+    }
+    const created = await writers.create(ctx, input);
+    if (!created.ok || plan.value.bodies.length === 0) {
+      return created;
+    }
+    const { id, total } = created.value;
+    const allocated = await allocate(ctx, credit, [id, total], plan.value);
+    if (allocated.result.ok) {
+      return await get(ctx, id);
+    }
+    const undone =
+      (await unallocate(ctx, credit, [id, allocated.made])) &&
+      (await writers.void(ctx, id, {})).ok;
+    if (!undone) {
+      ctx.logger.warn('credit_not_undone', {
+        operation: `${kind.object}.create`,
+        id,
+      });
+    }
+    return allocated.result;
+  };
+}
+
 const handlerOf = <R extends Written>(kind: DocumentKind<R>) => {
   const type = `Type=="${kind.type}"`;
   const readers = readersOf({
@@ -224,9 +271,13 @@ const handlerOf = <R extends Written>(kind: DocumentKind<R>) => {
     answer: kind.answer,
     mapAll: async (ctx, sources) => await mappedFrom(ctx, kind, sources),
   });
+  const writers = writersOf(kind, readers.get);
   return {
     ...readers,
-    ...writersOf(kind, readers.get),
+    ...writers,
+    ...(kind.owed === undefined
+      ? {}
+      : { create: creditCreateOf([kind, kind.owed], writers, readers.get) }),
     listDeleted: deletedOf({
       object: kind.object,
       path: kind.path,
@@ -259,6 +310,7 @@ export const creditNotes: HandlerOf<'credit_note'> = handlerOf({
   numberName: 'CreditNoteNumber',
   type: 'ACCRECCREDIT',
   answer: Credits,
+  owed: 'invoice',
   schema: CreditNote,
 });
 
@@ -268,5 +320,6 @@ export const vendorCredits: HandlerOf<'vendor_credit'> = handlerOf({
   numberName: 'CreditNoteNumber',
   type: 'ACCPAYCREDIT',
   answer: Credits,
+  owed: 'bill',
   schema: VendorCredit,
 });

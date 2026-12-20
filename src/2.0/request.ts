@@ -76,3 +76,11 @@ export function writeOf(
     body: { kind: 'json', value: body },
   };
 }
+
+/**
+ * A delete from the tenant of the call. The idempotency key covers POST and PUT only, and a
+ * second delete of a deleted record is refused, so it is never sent again.
+ */
+export function deleteOf(ctx: CallContext, read: Read): HttpRequest {
+  return { ...readOf(ctx, read), method: 'DELETE', retrySafe: false };
+}
