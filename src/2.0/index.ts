@@ -18,12 +18,14 @@ import {
   TRACKING_CATEGORY,
   TRACKING_OPTION,
   PAYMENT,
+  JOURNAL_ENTRY,
   VENDOR_CREDIT,
 } from './capabilities';
 import { classify } from './classify';
 import { companyOf } from './company';
 import { contacts } from './contact';
 import { bills, creditNotes, invoices, vendorCredits } from './document';
+import { journalEntries } from './journal';
 import { billPayments, payments } from './payment';
 import { items } from './item';
 import { taxRates } from './tax';
@@ -51,6 +53,7 @@ export function adapterOf(): Adapter {
         vendor_credit: VENDOR_CREDIT,
         payment: PAYMENT,
         bill_payment: PAYMENT,
+        journal_entry: JOURNAL_ENTRY,
       },
       reports: {},
     },
@@ -75,6 +78,7 @@ export function adapterOf(): Adapter {
       vendor_credit: vendorCredits,
       payment: payments,
       bill_payment: billPayments,
+      journal_entry: journalEntries,
     },
   };
 }

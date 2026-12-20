@@ -217,3 +217,35 @@ export const PAYMENT = {
   ...READS,
   fields: readOnly(PAYMENT_FIELDS, ['version', 'createdAt', 'memo']),
 };
+
+// A manual journal names no number and no rate, and its lines no id or contact.
+export const JOURNAL_ENTRY = {
+  ...READS,
+  fields: readOnly(
+    [
+      'id',
+      'updatedAt',
+      'date',
+      'currency',
+      'memo',
+      'status',
+      'lines',
+      'lines.accountId',
+      'lines.side',
+      'lines.amount',
+      'lines.description',
+      'lines.taxRateId',
+      'lines.tracking',
+      'lines.tracking.categoryId',
+      'lines.tracking.optionId',
+    ],
+    [
+      'version',
+      'createdAt',
+      'number',
+      'exchangeRate',
+      'lines.id',
+      'lines.contactId',
+    ],
+  ),
+};
