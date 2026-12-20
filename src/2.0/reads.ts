@@ -146,12 +146,18 @@ export function pageFrom<R extends Kept>(
   if (items === undefined) {
     return err(createError('response_invalid'));
   }
-  const result: Page<R> = { items: kept(items, query) };
-  return ok(
-    page < (listed.pageCount ?? 0)
-      ? { ...result, nextCursor: encodeCursor({ v: 1, page: page + 1 }) }
-      : result,
-  );
+  return ok(nextOf({ items: kept(items, query) }, page, listed.pageCount));
+}
+
+/** The page with a cursor to the page after it, when there is one. */
+export function nextOf<T>(
+  result: Page<T>,
+  page: number,
+  pageCount: number | undefined,
+): Page<T> {
+  return page < (pageCount ?? 0)
+    ? { ...result, nextCursor: encodeCursor({ v: 1, page: page + 1 }) }
+    : result;
 }
 
 /** Lists the records of one endpoint, page by page where it pages. */

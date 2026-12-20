@@ -22,6 +22,8 @@ import type { Mapped } from './map/common';
 import { Credit, Invoice, documentFrom, needsOptions } from './map/document';
 import type { Kind, Source } from './map/document';
 import { Pagination } from './reads';
+import { deletedOf } from './deleted';
+import type { DeletedPath } from './deleted';
 import { readersOf } from './reads-then';
 import type { Sources } from './reads-then';
 import { optionsFor } from './tracking-options';
@@ -44,7 +46,7 @@ const Credits: z.ZodType<Sources<Source>> = z
 interface DocumentKind<R> extends Kind<R> {
   /** The unified type, which names the operations. */
   readonly object: string;
-  readonly path: string;
+  readonly path: DeletedPath;
   readonly answer: z.ZodType<Sources<Source>>;
 }
 
@@ -66,15 +68,24 @@ async function mappedFrom<R>(
 
 const handlerOf = <R extends { readonly status: string }>(
   kind: DocumentKind<R>,
-) =>
-  readersOf({
-    object: kind.object,
-    path: kind.path,
-    query: { unitdp: '4' },
-    listQuery: { where: `Type=="${kind.type}"` },
-    answer: kind.answer,
-    mapAll: async (ctx, sources) => await mappedFrom(ctx, kind, sources),
-  });
+) => {
+  const type = `Type=="${kind.type}"`;
+  return {
+    ...readersOf({
+      object: kind.object,
+      path: kind.path,
+      query: { unitdp: '4' },
+      listQuery: { where: type },
+      answer: kind.answer,
+      mapAll: async (ctx, sources) => await mappedFrom(ctx, kind, sources),
+    }),
+    listDeleted: deletedOf({
+      object: kind.object,
+      path: kind.path,
+      kind: type,
+    }),
+  };
+};
 
 export const invoices: HandlerOf<'invoice'> = handlerOf({
   object: 'invoice',
