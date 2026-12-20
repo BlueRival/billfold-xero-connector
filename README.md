@@ -53,7 +53,8 @@ They need these environment variables:
 - A deleted invoice, bill, credit or draft journal is left out of reads. A deleted payment is read as void.
 - Refunds of credits, overpayments and prepayments are not read.
 - Ledger lines are not read yet. The trial balance, the profit and loss and the balance sheet are read from Xero,
-  on the accrual and the cash basis. The aged reports are not read yet.
+  on the accrual and the cash basis. Billfold computes the aged receivables and payables from the invoices, bills,
+  credits and payments it reads, on the accrual basis.
 - Outside the US, a profit and loss whose standard layout groups the multi-currency system accounts into one line
   is refused as an invalid answer.
 - Deleted invoices, bills, credits and draft journals are listed with the time of the delete.

@@ -12,9 +12,9 @@ const WRITABLE = [
   'accounting.manualjournals',
 ] as const;
 
+// The reports the connector reads. The balance sheet is read from the trial balance, and core
+// computes the aged reports, so their scopes are not asked for.
 const REPORTS = [
-  'accounting.reports.aged.read',
-  'accounting.reports.balancesheet.read',
   'accounting.reports.profitandloss.read',
   'accounting.reports.trialbalance.read',
 ] as const;
