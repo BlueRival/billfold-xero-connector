@@ -22,16 +22,10 @@ import {
   timesOf,
 } from './common';
 import type { Mapped, Money } from './common';
+import { Tracking, namesOnly, trackingFrom } from './tracking';
+import type { OptionOf } from './tracking';
 
 const Text = z.string().nullish();
-
-const Tracking = z.object({
-  TrackingCategoryID: z.string(),
-  TrackingOptionID: z.string().optional(),
-  Option: z.string().optional(),
-});
-/** A line's tracking, which a list gives with the option's name and no option id. */
-export type Tracking = z.infer<typeof Tracking>;
 
 const Line = z.object({
   LineItemID: Text,
@@ -139,9 +133,6 @@ const TAX_MODES: Readonly<Record<string, TaxMode>> = {
   NoTax: 'none',
 };
 
-/** The id of a tracking option, from its category and the name a list gives it. */
-export type OptionOf = (tracking: Tracking) => string | undefined;
-
 /** How a document of one kind is mapped. */
 export interface Kind<R> {
   /** The Type that marks the kind, for example ACCREC. */
@@ -167,10 +158,7 @@ function lineFrom(line: Line, { money, optionOf }: Mapping): object {
     amount: money(line.LineAmount),
     taxRateId: line.TaxType,
     taxAmount: money(line.TaxAmount),
-    tracking: (line.Tracking ?? []).map(tracking => ({
-      categoryId: tracking.TrackingCategoryID,
-      optionId: tracking.TrackingOptionID ?? optionOf?.(tracking),
-    })),
+    tracking: trackingFrom(line.Tracking, optionOf),
   });
 }
 
@@ -234,9 +222,5 @@ export function documentFrom<R>(
 /** Whether a line of a document names a tracking option only by its name. */
 export const needsOptions = (sources: readonly Source[]): boolean =>
   sources.some(({ LineItems }) =>
-    (LineItems ?? []).some(({ Tracking: tracking }) =>
-      (tracking ?? []).some(
-        ({ TrackingOptionID }) => TrackingOptionID === undefined,
-      ),
-    ),
+    namesOnly((LineItems ?? []).map(({ Tracking: tracking }) => tracking)),
   );
