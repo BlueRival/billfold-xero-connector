@@ -15,7 +15,7 @@
         "description": "Two hours of design work",
         "accountId": "a1000000-0000-4000-8000-000000000002",
         "quantity": "2",
-        "unitPrice": "60",
+        "unitPrice": "54",
         "amount": 10800,
         "taxRateId": "OUTPUT",
         "taxAmount": 1080,
@@ -24,8 +24,7 @@
             "categoryId": "e1000000-0000-4000-8000-000000000001",
             "optionId": "e2000000-0000-4000-8000-000000000001"
           }
-        ],
-        "discountPercent": "10"
+        ]
       },
       {
         "description": "Design work",
@@ -61,7 +60,7 @@
                 "LineItemID": "f1000000-0000-4000-8000-000000000002",
                 "Description": "Two hours of design work",
                 "Quantity": 2.0,
-                "UnitAmount": 60.0,
+                "UnitAmount": 54.0,
                 "LineAmount": 108.0,
                 "AccountID": "a1000000-0000-4000-8000-000000000002",
                 "TaxType": "OUTPUT",
@@ -73,8 +72,7 @@
                     "Option": "North",
                     "TrackingOptionID": "e2000000-0000-4000-8000-000000000001"
                   }
-                ],
-                "DiscountRate": 10.0
+                ]
               }
             ],
             "SubTotal": 108.0,
@@ -212,8 +210,7 @@
             "Description": "Two hours of design work",
             "AccountID": "a1000000-0000-4000-8000-000000000002",
             "Quantity": 2,
-            "UnitAmount": 60,
-            "DiscountRate": 10,
+            "UnitAmount": 54,
             "LineAmount": 108.0,
             "TaxType": "OUTPUT",
             "TaxAmount": 10.8,
@@ -259,7 +256,7 @@
               "LineItemID": "f1000000-0000-4000-8000-000000000002",
               "Description": "Two hours of design work",
               "Quantity": 2.0,
-              "UnitAmount": 60.0,
+              "UnitAmount": 54.0,
               "LineAmount": 108.0,
               "AccountID": "a1000000-0000-4000-8000-000000000002",
               "TaxType": "OUTPUT",
@@ -271,8 +268,7 @@
                   "Option": "North",
                   "TrackingOptionID": "e2000000-0000-4000-8000-000000000001"
                 }
-              ],
-              "DiscountRate": 10.0
+              ]
             }
           ],
           "SubTotal": 108.0,

@@ -209,9 +209,10 @@ const ALLOCATION = [
 // Documents are created, changed, voided and deleted (`document.ts` and `map/document-body.ts`
 // say how). A posted invoice or bill needs a due date (sandbox, 2026-12-20: "The document DueDate
 // field must be specified"). A case can name only a field of the record, never `post`, so every
-// new invoice and bill needs one. A discount on a line is given on invoices and credit notes only (sandbox,
+// new invoice and bill needs one. A discount on a line is written on invoices only (sandbox,
 // 2026-12-20: a vendor credit with one answers "The document total does not equal the sum of the
-// lines"). The memo has no element. A new posted credit is used on documents through its own
+// lines", and so does a posted credit note, though a draft keeps it, billfold#130). A credit note
+// still reads the discount of a draft. The memo has no element. A new posted credit is used on documents through its own
 // endpoint (allocations.ts); Xero sets the date of an allocation, and allocations are not changed.
 const REQUIRED = { ...WRITE, create: 'required' } as const;
 const DOCUMENT_WRITES = {
@@ -237,6 +238,7 @@ const DOCUMENT_WRITES = {
   'lines.tracking.optionId': REQUIRED,
 } as const;
 const NO_DISCOUNT = { 'lines.discountPercent': UNREAD } as const;
+const DISCOUNT_READ = { 'lines.discountPercent': READ } as const;
 const OWED_WRITES = { dueDate: REQUIRED } as const;
 const ALLOCATION_WRITES = {
   allocations: CREATE,
@@ -262,7 +264,10 @@ const documentOf = (
 
 export const INVOICE = documentOf([], OWED_WRITES);
 export const BILL = documentOf([], { ...OWED_WRITES, ...NO_DISCOUNT });
-export const CREDIT_NOTE = documentOf(ALLOCATION, ALLOCATION_WRITES);
+export const CREDIT_NOTE = documentOf(ALLOCATION, {
+  ...ALLOCATION_WRITES,
+  ...DISCOUNT_READ,
+});
 export const VENDOR_CREDIT = documentOf(ALLOCATION, {
   ...ALLOCATION_WRITES,
   ...NO_DISCOUNT,
