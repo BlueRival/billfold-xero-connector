@@ -1,0 +1,239 @@
+{
+  "source": "https://developer.xero.com/documentation/api/accounting/invoices",
+  "operation": "create",
+  "input": {
+    "number": "INV-0002",
+    "contactId": "c1000000-0000-4000-8000-000000000001",
+    "issueDate": "2026-01-01",
+    "currency": "USD",
+    "exchangeRate": "1.25",
+    "taxMode": "exclusive",
+    "reference": "Order 101",
+    "lines": [
+      {
+        "description": "Two hours of design work",
+        "accountId": "a1000000-0000-4000-8000-000000000003",
+        "quantity": "2",
+        "unitPrice": "60",
+        "amount": 12000,
+        "taxRateId": "INPUT",
+        "taxAmount": 1200,
+        "tracking": [
+          {
+            "categoryId": "e1000000-0000-4000-8000-000000000001",
+            "optionId": "e2000000-0000-4000-8000-000000000001"
+          }
+        ]
+      },
+      {
+        "description": "Design work",
+        "itemId": "b1000000-0000-4000-8000-000000000001",
+        "amount": 0,
+        "tracking": []
+      }
+    ],
+    "post": true,
+    "dueDate": "2026-02-01"
+  },
+  "before": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d6e",
+        "Status": "OK",
+        "ProviderName": "Example App",
+        "DateTimeUTC": "/Date(1767225600000)/",
+        "Contacts": [
+          {
+            "ContactID": "c1000000-0000-4000-8000-000000000001",
+            "Name": "Example Customer",
+            "ContactStatus": "ACTIVE"
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d6e",
+        "Status": "OK",
+        "ProviderName": "Example App",
+        "DateTimeUTC": "/Date(1767225600000)/",
+        "Accounts": [
+          {
+            "AccountID": "a1000000-0000-4000-8000-000000000003",
+            "Code": "200",
+            "Name": "Sales",
+            "Status": "ACTIVE"
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d6e",
+        "Status": "OK",
+        "ProviderName": "Example App",
+        "DateTimeUTC": "/Date(1767225600000)/",
+        "TaxRates": [
+          {
+            "Name": "Tax on Sales",
+            "TaxType": "INPUT",
+            "Status": "ACTIVE"
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d6e",
+        "Status": "OK",
+        "ProviderName": "Example App",
+        "DateTimeUTC": "/Date(1767225600000)/",
+        "TrackingCategories": [
+          {
+            "TrackingCategoryID": "e1000000-0000-4000-8000-000000000001",
+            "Name": "Region",
+            "Status": "ACTIVE",
+            "Options": [
+              {
+                "TrackingOptionID": "e2000000-0000-4000-8000-000000000001",
+                "Name": "North",
+                "Status": "ACTIVE"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d6e",
+        "Status": "OK",
+        "ProviderName": "Example App",
+        "DateTimeUTC": "/Date(1767225600000)/",
+        "Items": [
+          {
+            "ItemID": "b1000000-0000-4000-8000-000000000001",
+            "Code": "DESIGN",
+            "Name": "Design work"
+          }
+        ]
+      }
+    }
+  ],
+  "request": {
+    "Invoices": [
+      {
+        "Type": "ACCPAY",
+        "InvoiceNumber": "INV-0002",
+        "Contact": {
+          "ContactID": "c1000000-0000-4000-8000-000000000001"
+        },
+        "Date": "2026-01-01",
+        "DueDate": "2026-02-01",
+        "CurrencyCode": "USD",
+        "CurrencyRate": 0.8,
+        "LineAmountTypes": "Exclusive",
+        "Reference": "Order 101",
+        "Status": "AUTHORISED",
+        "LineItems": [
+          {
+            "Description": "Two hours of design work",
+            "AccountID": "a1000000-0000-4000-8000-000000000003",
+            "Quantity": 2,
+            "UnitAmount": 60,
+            "LineAmount": 120.0,
+            "TaxType": "INPUT",
+            "TaxAmount": 12.0,
+            "Tracking": [
+              {
+                "TrackingCategoryID": "e1000000-0000-4000-8000-000000000001",
+                "TrackingOptionID": "e2000000-0000-4000-8000-000000000001"
+              }
+            ]
+          },
+          {
+            "Description": "Design work",
+            "ItemCode": "DESIGN",
+            "LineAmount": 0,
+            "Tracking": []
+          }
+        ]
+      }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d6e",
+      "Status": "OK",
+      "ProviderName": "Example App",
+      "DateTimeUTC": "/Date(1767225600000)/",
+      "Invoices": [
+        {
+          "Type": "ACCPAY",
+          "Contact": {
+            "ContactID": "c1000000-0000-4000-8000-000000000001",
+            "Name": "Example Customer"
+          },
+          "Date": "/Date(1767225600000+0000)/",
+          "Status": "AUTHORISED",
+          "LineAmountTypes": "Exclusive",
+          "LineItems": [
+            {
+              "LineItemID": "f1000000-0000-4000-8000-000000000002",
+              "Description": "Two hours of design work",
+              "Quantity": 2.0,
+              "UnitAmount": 60.0,
+              "LineAmount": 120.0,
+              "AccountID": "a1000000-0000-4000-8000-000000000003",
+              "TaxType": "INPUT",
+              "TaxAmount": 12.0,
+              "Tracking": [
+                {
+                  "TrackingCategoryID": "e1000000-0000-4000-8000-000000000001",
+                  "Name": "Region",
+                  "Option": "North",
+                  "TrackingOptionID": "e2000000-0000-4000-8000-000000000001"
+                }
+              ]
+            }
+          ],
+          "SubTotal": 120.0,
+          "TotalTax": 12.0,
+          "Total": 132.0,
+          "UpdatedDateUTC": "/Date(1767312000000+0000)/",
+          "CurrencyCode": "USD",
+          "Reference": "Order 101",
+          "InvoiceID": "d2000000-0000-4000-8000-000000000002",
+          "InvoiceNumber": "INV-0002",
+          "DueDate": "/Date(1769904000000+0000)/",
+          "AmountDue": 132.0,
+          "CurrencyRate": 0.8
+        }
+      ]
+    }
+  }
+}

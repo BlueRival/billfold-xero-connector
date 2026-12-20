@@ -1,0 +1,130 @@
+{
+  "source": "https://developer.xero.com/documentation/api/accounting/contacts",
+  "operation": "create",
+  "input": {
+    "name": "Juniper Tile Works",
+    "isCustomer": false,
+    "isVendor": false,
+    "firstName": "Rosa",
+    "lastName": "Vale",
+    "email": "rosa@example.com",
+    "phone": "555 0142",
+    "taxNumber": "12-3456789",
+    "currency": "USD",
+    "accountNumber": "JT-100",
+    "addresses": [
+      {
+        "kind": "billing",
+        "line1": "PO Box 77",
+        "city": "Springfield",
+        "region": "OR",
+        "postalCode": "97477",
+        "country": "United States",
+        "line2": "Unit 2",
+        "line3": "Rear gate"
+      },
+      {
+        "kind": "other",
+        "line1": "3 Kiln Road",
+        "city": "Springfield"
+      }
+    ]
+  },
+  "request": {
+    "Name": "Juniper Tile Works",
+    "FirstName": "Rosa",
+    "LastName": "Vale",
+    "EmailAddress": "rosa@example.com",
+    "TaxNumber": "12-3456789",
+    "DefaultCurrency": "USD",
+    "AccountNumber": "JT-100",
+    "Phones": [
+      {
+        "PhoneType": "DEFAULT",
+        "PhoneNumber": "555 0142",
+        "PhoneAreaCode": "",
+        "PhoneCountryCode": ""
+      }
+    ],
+    "Addresses": [
+      {
+        "AddressType": "POBOX",
+        "AddressLine1": "PO Box 77",
+        "AddressLine2": "Unit 2",
+        "AddressLine3": "Rear gate",
+        "City": "Springfield",
+        "Region": "OR",
+        "PostalCode": "97477",
+        "Country": "United States"
+      },
+      {
+        "AddressType": "STREET",
+        "AddressLine1": "3 Kiln Road",
+        "AddressLine2": "",
+        "AddressLine3": "",
+        "City": "Springfield",
+        "Region": "",
+        "PostalCode": "",
+        "Country": ""
+      }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d70",
+      "Status": "OK",
+      "ProviderName": "Example App",
+      "DateTimeUTC": "/Date(1767398400000)/",
+      "Contacts": [
+        {
+          "Name": "Juniper Tile Works",
+          "FirstName": "Rosa",
+          "LastName": "Vale",
+          "EmailAddress": "rosa@example.com",
+          "TaxNumber": "12-3456789",
+          "DefaultCurrency": "USD",
+          "AccountNumber": "JT-100",
+          "Phones": [
+            {
+              "PhoneType": "DEFAULT",
+              "PhoneNumber": "555 0142",
+              "PhoneAreaCode": "",
+              "PhoneCountryCode": ""
+            }
+          ],
+          "Addresses": [
+            {
+              "AddressType": "POBOX",
+              "AddressLine1": "PO Box 77",
+              "AddressLine2": "Unit 2",
+              "AddressLine3": "Rear gate",
+              "City": "Springfield",
+              "Region": "OR",
+              "PostalCode": "97477",
+              "Country": "United States"
+            },
+            {
+              "AddressType": "STREET",
+              "AddressLine1": "3 Kiln Road",
+              "AddressLine2": "",
+              "AddressLine3": "",
+              "City": "Springfield",
+              "Region": "",
+              "PostalCode": "",
+              "Country": ""
+            }
+          ],
+          "ContactID": "c1000000-0000-4000-8000-000000000009",
+          "ContactStatus": "ACTIVE",
+          "IsCustomer": false,
+          "IsSupplier": false,
+          "UpdatedDateUTC": "/Date(1767398400000+0000)/"
+        }
+      ]
+    }
+  }
+}
