@@ -30,6 +30,9 @@ import { ok } from 'billfold/connector';
 import type { JsonValue, Result } from 'billfold/connector';
 import { currencyRateOf } from './common';
 
+/** The tax type of a line that names no tax rate, where the tax mode needs one. */
+export const NO_TAX = 'NONE';
+
 export type Body = { readonly [key: string]: JsonValue };
 
 /** The fields of a create or an update of any kind of document. */
@@ -60,9 +63,6 @@ const given = (pairs: Readonly<Record<string, JsonValue | undefined>>): Body =>
       value === undefined ? [] : [[name, value]],
     ),
   );
-
-/** The tax type of a line that names no tax rate, where the tax mode needs one. */
-const NO_TAX = 'NONE';
 
 const numberOf = (value: string | undefined): number | undefined =>
   value === undefined ? undefined : Number(value);
