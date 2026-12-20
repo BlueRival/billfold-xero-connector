@@ -35,6 +35,19 @@ describe('what a Xero connection may read', () => {
     ]);
   });
 
+  it('keeps documents only with the settings scope as well', () => {
+    const invoices = 'accounting.invoices.read';
+    expect(typesOf([invoices])).toEqual([]);
+    expect(typesOf([invoices, 'accounting.settings.read'])).toEqual(
+      expect.arrayContaining([
+        'bill',
+        'credit_note',
+        'invoice',
+        'vendor_credit',
+      ]),
+    );
+  });
+
   it('keeps manual journals only with the settings scope as well', () => {
     const journals = 'accounting.manualjournals.read';
     expect(typesOf([journals])).toEqual([]);
