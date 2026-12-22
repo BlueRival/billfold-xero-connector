@@ -1,7 +1,7 @@
 import { Credentials } from 'billfold/connector';
 import { describe, expect, it } from 'vitest';
 import { authOf, classifyOAuth } from '../../../connectors/xero/src/auth';
-import { authContext, mockHttp, reply, SETTINGS } from './mock';
+import { authContext, mockAuthHttp, reply, SETTINGS } from './mock';
 
 const auth = authOf(SETTINGS);
 const BASIC = { kind: 'basic', user: 'client-1', password: 'secret-1' };
@@ -58,7 +58,7 @@ describe('the sign-in of the Xero connector', () => {
   it('turns the code into credentials and finds the organisations they reach', async () => {
     const practice = { ...ORG, tenantId: 't-2', tenantType: 'PRACTICEMANAGER' };
     const unnamed = { ...ORG, tenantId: 't-3', tenantName: null };
-    const { http, sent } = mockHttp([
+    const { http, sent } = mockAuthHttp([
       reply(TOKEN),
       reply([ORG, practice, unnamed]),
     ]);
@@ -104,7 +104,7 @@ describe('the sign-in of the Xero connector', () => {
 
   it('leaves the scopes out when the token answer does not name them', async () => {
     const { scope: _left, ...bare } = TOKEN;
-    const { http } = mockHttp([reply(bare), reply([])]);
+    const { http } = mockAuthHttp([reply(bare), reply([])]);
     const grant = await auth.exchange(authContext(http), {
       redirectUri: BACK,
       callbackParams: CALLBACK,
@@ -113,7 +113,7 @@ describe('the sign-in of the Xero connector', () => {
   });
 
   it('sends nothing when the callback has no code', async () => {
-    const { http, sent } = mockHttp([]);
+    const { http, sent } = mockAuthHttp([]);
     const denied = await auth.exchange(authContext(http), {
       redirectUri: BACK,
       callbackParams: { error: 'access_denied', state: 's' },
@@ -123,8 +123,8 @@ describe('the sign-in of the Xero connector', () => {
   });
 
   it('hands on a refused exchange and a refused list of organisations', async () => {
-    const refused = mockHttp([reply({ error: 'invalid_grant' }, 400)]);
-    const noList = mockHttp([
+    const refused = mockAuthHttp([reply({ error: 'invalid_grant' }, 400)]);
+    const noList = mockAuthHttp([
       reply(TOKEN),
       reply({ Title: 'Unauthorized' }, 401),
     ]);
@@ -138,7 +138,7 @@ describe('the sign-in of the Xero connector', () => {
   });
 
   it('refreshes with the refresh token, and asks for a sign-in without one', async () => {
-    const { http, sent } = mockHttp([reply(TOKEN)]);
+    const { http, sent } = mockAuthHttp([reply(TOKEN)]);
     const ctx = authContext(http);
     const refreshed = await auth.refresh(
       ctx,
@@ -154,7 +154,7 @@ describe('the sign-in of the Xero connector', () => {
   });
 
   it('revokes the refresh token, or the access token when there is none', async () => {
-    const { http, sent } = mockHttp([reply(''), reply('', 400)]);
+    const { http, sent } = mockAuthHttp([reply(''), reply('', 400)]);
     const ctx = authContext(http);
     const done = await auth.revoke?.(
       ctx,

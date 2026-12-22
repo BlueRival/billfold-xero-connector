@@ -14,7 +14,6 @@ import type { CallContext, ObjectHandler, Result } from 'billfold/connector';
 import { DeletedRecord } from 'billfold';
 import type { Page } from 'billfold';
 import { z } from 'zod';
-import { classify } from './classify';
 import { instantFrom } from './dates';
 import type { Sources } from './reads-then';
 import { Pagination, listRequest, nextOf, pageOf } from './reads';
@@ -132,7 +131,7 @@ export function deletedOf({ object, path, kind }: Deleted): ListDeleted {
       { modifiedSince: since },
       page.value,
     );
-    const found = await ctx.http.json(request, ANSWERS[path], classify);
+    const found = await ctx.http.json(request, ANSWERS[path]);
     if (!found.ok) {
       return found;
     }

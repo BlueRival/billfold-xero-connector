@@ -21,7 +21,6 @@ import type {
   Result,
 } from 'billfold/connector';
 import { z } from 'zod';
-import { classify } from './classify';
 import type { Body } from './map/document-body';
 import { PaymentSource, paymentFrom } from './map/payment';
 import type { Kind } from './map/payment';
@@ -60,7 +59,7 @@ function handlerOf<R extends { readonly status: string }>(
       operation,
       body,
     });
-    const found = await ctx.http.json(request, schema, classify);
+    const found = await ctx.http.json(request, schema);
     return recordOf(found.ok ? ok(found.value.value) : found);
   };
 

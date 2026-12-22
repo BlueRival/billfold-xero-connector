@@ -19,7 +19,6 @@ import type { CurrencyCode, JournalEntry, RemoteId } from 'billfold';
 import { createError, err, ok } from 'billfold/connector';
 import type { CallContext, HandlerOf, Result } from 'billfold/connector';
 import { z } from 'zod';
-import { classify } from './classify';
 import { currencyOf } from './currency';
 import type { Mapped } from './map/common';
 import type { Body } from './map/document-body';
@@ -82,7 +81,7 @@ async function sent(
     operation: `journal_entry.${id === undefined ? 'create' : 'update'}`,
     body: { [PATH]: [body] },
   });
-  const found = await ctx.http.json(request, Journals, classify);
+  const found = await ctx.http.json(request, Journals);
   if (!found.ok) {
     return found;
   }

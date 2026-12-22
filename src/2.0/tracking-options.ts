@@ -8,7 +8,6 @@
 import { ok } from 'billfold/connector';
 import type { CallContext, Result } from 'billfold/connector';
 import { z } from 'zod';
-import { classify } from './classify';
 import type { OptionOf } from './map/tracking';
 import { readOf } from './request';
 
@@ -55,6 +54,6 @@ export async function optionsFor(
     operation,
     query: { includeArchived: 'true' },
   });
-  const found = await ctx.http.json(request, Options, classify);
+  const found = await ctx.http.json(request, Options);
   return found.ok ? ok(found.value.value) : found;
 }

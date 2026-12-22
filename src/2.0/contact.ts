@@ -24,7 +24,6 @@ import { Pagination, listOf, readById, recordOf } from './reads';
 import type { Listed } from './reads';
 import { writeOf } from './request';
 import type { Write } from './request';
-import { classify } from './classify';
 
 const Text = z.string().nullish();
 
@@ -163,7 +162,7 @@ async function saved(
   ctx: CallContext,
   write: Write,
 ): Promise<Result<UnifiedContact>> {
-  const found = await ctx.http.json(writeOf(ctx, write), Saved, classify);
+  const found = await ctx.http.json(writeOf(ctx, write), Saved);
   return recordOf(found.ok ? ok(found.value.value) : found);
 }
 

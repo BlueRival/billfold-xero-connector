@@ -30,7 +30,6 @@ import {
   VendorCredit,
 } from 'billfold';
 import { z } from 'zod';
-import { classify } from './classify';
 import { codeOf } from './item';
 import { checkReferences } from './references';
 import type { Mapped } from './map/common';
@@ -140,7 +139,7 @@ async function sent<R>(
     query: QUERY,
     body: { [kind.path]: [body] } satisfies JsonValue,
   });
-  const found = await ctx.http.json(request, kind.answer, classify);
+  const found = await ctx.http.json(request, kind.answer);
   if (!found.ok) {
     return found;
   }

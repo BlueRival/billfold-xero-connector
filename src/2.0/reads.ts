@@ -21,7 +21,6 @@ import type {
 } from 'billfold/connector';
 import type { ListQuery, Page } from 'billfold';
 import { z } from 'zod';
-import { classify } from './classify';
 import { LEFT_OUT } from './map/common';
 import type { Mapped } from './map/common';
 import { readOf } from './request';
@@ -168,7 +167,7 @@ export function listOf<R extends Kept>(listing: Listing<R>): List<R> {
       return page;
     }
     const request = listRequest(ctx, listing, query, page.value);
-    const found = await ctx.http.json(request, listing.schema, classify);
+    const found = await ctx.http.json(request, listing.schema);
     return found.ok ? pageFrom(found.value.value, page.value, query) : found;
   };
 }
@@ -197,7 +196,7 @@ export async function readOne<R>(
   }: { readonly operation: string; readonly schema: z.ZodType<Listed<R>> },
 ): Promise<Result<R>> {
   const request = readOf(ctx, { path, operation });
-  const found = await ctx.http.json(request, schema, classify);
+  const found = await ctx.http.json(request, schema);
   return recordOf(found.ok ? ok(found.value.value) : found);
 }
 
