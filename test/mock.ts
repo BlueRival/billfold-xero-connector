@@ -88,7 +88,6 @@ export const callContext = (http: HttpClient): CallContext => ({
     tenantId: '0e8a5d40-2c3d-4b7a-9f1e-6a2b3c4d5e6f',
     attributes: {},
   }),
-  access: 'read',
   credentials: Credentials.parse({
     accessToken: 'access-1',
     accessTokenExpiresAt: '2026-01-01T01:00:00.000Z',
