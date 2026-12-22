@@ -13,7 +13,6 @@ import { Item as UnifiedItem } from 'billfold';
 import type { CallContext, HandlerOf, Result } from 'billfold/connector';
 import { ok } from 'billfold/connector';
 import { z } from 'zod';
-import { classify } from './classify';
 import { decimal, present, timesOf } from './map/common';
 import type { Mapped } from './map/common';
 import { listOf, readById } from './reads';
@@ -115,7 +114,7 @@ const AccountCodes = z
 
 async function codesOf(ctx: CallContext): Promise<Result<Codes>> {
   const request = readOf(ctx, { path: 'Accounts', operation: 'item.accounts' });
-  const found = await ctx.http.json(request, AccountCodes, classify);
+  const found = await ctx.http.json(request, AccountCodes);
   return found.ok ? ok(found.value.value) : found;
 }
 

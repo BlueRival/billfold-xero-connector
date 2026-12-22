@@ -5,6 +5,7 @@ import type { BillfoldError } from 'billfold';
 import type {
   AuthContext,
   Classification,
+  Classifier,
   CallContext,
   HttpClient,
   HttpRequest,
@@ -14,6 +15,8 @@ import type {
 import { Credentials, Tenant, createError, err, ok } from 'billfold/connector';
 import { FakeClock } from '../../../src/testkit/clock';
 import { mockLogger } from '../../../src/testkit/logger';
+import { classifyOAuth } from '../../../connectors/xero/src/auth';
+import { classify } from '../../../connectors/xero/src/2.0/classify';
 
 export interface MockHttp {
   readonly http: HttpClient;
@@ -41,7 +44,11 @@ function failure(meaning: Classification): BillfoldError {
       });
 }
 
-export function mockHttp(replies: readonly HttpResponse[]): MockHttp {
+/** A mock that reads a response with the adapter's classifier unless the request brings one. */
+export function mockHttp(
+  replies: readonly HttpResponse[],
+  fallback: Classifier = classify,
+): MockHttp {
   const sent: HttpRequest[] = [];
   const next = (request: HttpRequest): HttpResponse => {
     sent.push(request);
@@ -50,9 +57,9 @@ export function mockHttp(replies: readonly HttpResponse[]): MockHttp {
   return {
     sent,
     http: {
-      json: async (request, schema, classify) => {
+      json: async (request, schema, own = fallback) => {
         const response = next(request);
-        const meaning = classify(response);
+        const meaning = own(response);
         if (meaning.kind !== 'ok') {
           return err(failure(meaning));
         }
@@ -63,9 +70,9 @@ export function mockHttp(replies: readonly HttpResponse[]): MockHttp {
             : err(createError('response_invalid')),
         );
       },
-      text: async (request, classify) => {
+      text: async (request, own = fallback) => {
         const response = next(request);
-        const meaning = classify(response);
+        const meaning = own(response);
         return await Promise.resolve(
           meaning.kind === 'ok' ? ok(response) : err(failure(meaning)),
         );
@@ -73,6 +80,10 @@ export function mockHttp(replies: readonly HttpResponse[]): MockHttp {
     },
   };
 }
+
+/** A mock for the requests of sign-in, which the sign-in classifier reads. */
+export const mockAuthHttp = (replies: readonly HttpResponse[]): MockHttp =>
+  mockHttp(replies, classifyOAuth);
 
 export const START = '2026-01-01T00:00:00.000Z';
 

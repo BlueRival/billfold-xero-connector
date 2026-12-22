@@ -5,7 +5,6 @@ import { CurrencyCode } from 'billfold';
 import { createError, err, ok } from 'billfold/connector';
 import type { CallContext, Result } from 'billfold/connector';
 import { z } from 'zod';
-import { classify } from './classify';
 import { readOf } from './request';
 
 const BaseCurrency = z
@@ -20,7 +19,7 @@ export async function currencyOf(
   operation: string,
 ): Promise<Result<CurrencyCode>> {
   const request = readOf(ctx, { path: 'Organisation', operation });
-  const found = await ctx.http.json(request, BaseCurrency, classify);
+  const found = await ctx.http.json(request, BaseCurrency);
   if (!found.ok) {
     return found;
   }

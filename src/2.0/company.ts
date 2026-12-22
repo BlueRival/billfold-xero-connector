@@ -9,7 +9,6 @@ import { CompanyInfo, CountryCode } from 'billfold';
 import { createError, err, ok } from 'billfold/connector';
 import type { CompanyHandler } from 'billfold/connector';
 import { z } from 'zod';
-import { classify } from './classify';
 import { readOf } from './request';
 import { timeZoneOf } from './time-zones';
 
@@ -68,7 +67,6 @@ export function companyOf(): CompanyHandler {
       const found = await ctx.http.json(
         readOf(ctx, { path: 'Organisation', operation: 'company.get' }),
         OrganisationResponse,
-        classify,
       );
       if (!found.ok) {
         return found;

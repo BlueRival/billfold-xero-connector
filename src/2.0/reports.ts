@@ -32,7 +32,6 @@ import type {
 import { RemoteId } from 'billfold';
 import type { CurrencyCode, ReportBasis } from 'billfold';
 import { z } from 'zod';
-import { classify } from './classify';
 import { currencyOf } from './currency';
 import { profitAndLossOf, ReportLines, trialBalanceOf } from './map/report';
 import type { Balance, Line } from './map/report';
@@ -100,7 +99,7 @@ async function basicsOf(
     return currency;
   }
   const request = readOf(ctx, { path: 'Accounts', operation });
-  const chart = await ctx.http.json(request, ChartAnswer, classify);
+  const chart = await ctx.http.json(request, ChartAnswer);
   return chart.ok
     ? ok({ currency: currency.value, chart: chart.value.value })
     : chart;
@@ -120,7 +119,7 @@ async function balancesOf(
   { path, operation, query, map }: Asked,
 ): Promise<Result<readonly Balance[]>> {
   const request = readOf(ctx, { path: `Reports/${path}`, operation, query });
-  const found = await ctx.http.json(request, ReportLines, classify);
+  const found = await ctx.http.json(request, ReportLines);
   if (!found.ok) {
     return found;
   }

@@ -96,7 +96,7 @@ async function readToken(
     retrySafe: false,
     auth,
   };
-  const answer = await http.json(request, Token, classifyOAuth);
+  const answer = await http.json(request, Token);
   return answer.ok ? ok(fromToken(answer.value.value, clock.now())) : answer;
 }
 
@@ -116,7 +116,7 @@ async function tenantsOf(
     retrySafe: true,
     auth: 'none',
   };
-  const answer = await http.json(request, Connections, classifyOAuth);
+  const answer = await http.json(request, Connections);
   return answer.ok
     ? ok(
         answer.value.value
@@ -144,6 +144,7 @@ export function authOf({ clientId, clientSecret }: Settings): ConnectorAuth {
     password: clientSecret,
   };
   return {
+    classify: classifyOAuth,
     signInUrl: ({ redirectUri, state, access }) =>
       `${SIGN_IN}?${new URLSearchParams({
         response_type: 'code',
@@ -189,7 +190,7 @@ export function authOf({ clientId, clientSecret }: Settings): ConnectorAuth {
         retrySafe: true,
         auth: basic,
       };
-      const answer = await http.text(request, classifyOAuth);
+      const answer = await http.text(request);
       return answer.ok ? ok(undefined) : answer;
     },
   };

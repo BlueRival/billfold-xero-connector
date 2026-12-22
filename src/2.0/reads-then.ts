@@ -5,7 +5,6 @@ import { createError, err, ok } from 'billfold/connector';
 import type { CallContext, ObjectHandler, Result } from 'billfold/connector';
 import type { ListQuery, RemoteId } from 'billfold';
 import { z } from 'zod';
-import { classify } from './classify';
 import type { Mapped } from './map/common';
 import { isXeroId, listRequest, pageFrom, pageOf, recordOf } from './reads';
 import { readOf } from './request';
@@ -56,7 +55,7 @@ function listOf<S, R extends Read>(
       return page;
     }
     const request = listRequest(ctx, endpoint, query, page.value);
-    const found = await ctx.http.json(request, reader.answer, classify);
+    const found = await ctx.http.json(request, reader.answer);
     if (!found.ok) {
       return found;
     }
@@ -81,7 +80,7 @@ function getOf<S, R>(
       operation: `${reader.object}.get`,
       query: reader.query,
     });
-    const found = await ctx.http.json(request, reader.answer, classify);
+    const found = await ctx.http.json(request, reader.answer);
     if (!found.ok) {
       return found;
     }

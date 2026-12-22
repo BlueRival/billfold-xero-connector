@@ -13,7 +13,6 @@ import type { CurrencyCode } from 'billfold';
 import { createError, err, ok } from 'billfold/connector';
 import type { CallContext, Result } from 'billfold/connector';
 import { z } from 'zod';
-import { classify } from './classify';
 import type { Body } from './map/document-body';
 import { checkOwed } from './owed-checks';
 import type { Owed } from './owed-checks';
@@ -122,7 +121,7 @@ export async function allocate(
       operation: `${kind.object}.create`,
       body: { Allocations: [body] },
     });
-    const answer = await ctx.http.json(request, Made, classify);
+    const answer = await ctx.http.json(request, Made);
     if (!answer.ok) {
       return { made, result: answer };
     }
@@ -143,7 +142,7 @@ export async function unallocate(
       path: `CreditNotes/${creditId}/Allocations/${allocationId}`,
       operation: `${kind.object}.create`,
     });
-    const answer = await ctx.http.text(request, classify);
+    const answer = await ctx.http.text(request);
     done &&= answer.ok;
   }
   return done;
