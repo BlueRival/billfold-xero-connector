@@ -31,7 +31,7 @@ the limit of the free plans.
 ## Live tests
 
 The live tests run the client suite against a Xero demo company, and check that a profit and loss from
-1970-01-01 gives the same earlier years as periods of 365 days. They are never part of `npm test`.
+1970-01-01 gives the same earlier years as periods of 365 days. They do not run with the unit tests.
 
 ```sh
 npm run test:live -- test/live/xero
