@@ -39,13 +39,13 @@ npm run test:live -- test/live/xero
 
 They need these environment variables:
 
-| Variable             | What it holds                                                                          |
-| -------------------- | -------------------------------------------------------------------------------------- |
-| `XERO_CLIENT_ID`     | The client ID of your app.                                                             |
-| `XERO_CLIENT_SECRET` | The client secret of your app.                                                         |
-| `XERO_TENANT_ID`     | The tenant ID of the demo company. Never a real organisation: the tests may write.     |
-| `XERO_TOKENS_FILE`   | The path of a JSON file with the token answer of a sign-in and `obtainedAt`.           |
-| `XERO_RECORD_TO`     | Optional. The path of a file to append each request and answer to, one JSON line each. |
+| Variable             | What it holds                                                                                            |
+| -------------------- | -------------------------------------------------------------------------------------------------------- |
+| `XERO_CLIENT_ID`     | The client ID of your app.                                                                               |
+| `XERO_CLIENT_SECRET` | The client secret of your app.                                                                           |
+| `XERO_TENANT_ID`     | The tenant ID of the demo company. Never a real organisation: the tests may write.                       |
+| `XERO_TOKENS_FILE`   | The path of a JSON file with the token answer of a sign-in and `obtainedAt`.                             |
+| `XERO_RECORD_TO`     | Optional. The path of a file to append each request and answer to, with their times, one JSON line each. |
 
 ## Known gaps
 
