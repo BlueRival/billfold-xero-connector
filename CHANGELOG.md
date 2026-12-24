@@ -1,5 +1,10 @@
 # Change log
 
+## 0.0.5 - 2026-12-24
+
+- Journal lines have `taxAmount`, and journal entries with tax balance.
+- Xero: a journal entry made with tax included shows amounts without tax.
+
 ## 0.0.4 - 2026-12-24
 
 - Xero: the profit and loss and the trial balance work for organisations outside the US that have currency gains.

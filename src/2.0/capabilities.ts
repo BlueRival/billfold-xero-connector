@@ -351,6 +351,7 @@ export const JOURNAL_ENTRY = {
     'lines.amount': REQUIRED,
     'lines.description': upTo(3999),
     'lines.taxRateId': WRITE,
+    'lines.taxAmount': WRITE,
     'lines.tracking': { ...WRITE, maxItems: 2 },
     'lines.tracking.categoryId': REQUIRED,
     'lines.tracking.optionId': REQUIRED,

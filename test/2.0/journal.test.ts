@@ -159,6 +159,33 @@ describe('the manual journals of a Xero organisation', () => {
     ]);
   });
 
+  // Sandbox, 2026-12-23: the same entry made with each line amount type. TaxAmount has the sign of
+  // its line.
+  it.each([
+    ['Exclusive', 100, 'debit'],
+    ['Inclusive', 120, 'debit'],
+    ['Exclusive', -100, 'credit'],
+    ['Inclusive', -120, 'credit'],
+  ])(
+    'reads the tax of a line next to its amount without tax: %s %s',
+    async (LineAmountTypes, amount, side) => {
+      const taxed = { TaxType: 'INPUT2', TaxAmount: 20 * Math.sign(amount) };
+      const JournalLines = [
+        line(amount, taxed),
+        line(-120 * Math.sign(amount)),
+      ];
+      const { items } = await listJournals([
+        reply(page([journal({ LineAmountTypes, JournalLines })])),
+        reply(ORGANISATION),
+      ]);
+      expect(items[0]?.lines).toMatchObject([
+        { side, amount: 10000, taxRateId: 'INPUT2', taxAmount: 2000 },
+        { amount: 12000 },
+      ]);
+      expect(items[0]?.lines[1]).not.toHaveProperty('taxAmount');
+    },
+  );
+
   it('leaves out a line that moves no money', async () => {
     const blank = line(0, { IsBlank: true, AccountID: null });
     const { items } = await listJournals([
@@ -182,14 +209,21 @@ describe('the manual journals of a Xero organisation', () => {
       reply(page([journal({ JournalLines: [line(1.234), line(-1.234)] })])),
       reply(ORGANISATION),
     ]);
+    const inexactTax = await listJournals([
+      reply(
+        page([
+          journal({ JournalLines: [line(1, { TaxAmount: 0.234 }), line(-1)] }),
+        ]),
+      ),
+      reply(ORGANISATION),
+    ]);
     const noCode = await listJournals([
       reply(page([journal()])),
       reply({ Organisations: [{ BaseCurrency: 'Dollars' }] }),
     ]);
-    expect([codeOf(inexact.found), codeOf(noCode.found)]).toEqual([
-      'response_invalid',
-      'response_invalid',
-    ]);
+    expect(
+      [inexact, inexactTax, noCode].map(({ found }) => codeOf(found)),
+    ).toEqual(['response_invalid', 'response_invalid', 'response_invalid']);
   });
 
   it('passes on a refused read of the organisation or of tracking', async () => {

@@ -5,18 +5,20 @@
 // - https://developer.xero.com/documentation/api/accounting/types (Manual Journal Status Codes:
 //   DRAFT, POSTED, "DELETED: A Deleted Draft ManualJournal", "VOIDED: A Voided Posted ManualJournal")
 // A manual journal names no currency, so it is in the base currency of the organisation, which the
-// caller passes. A line that moves no money, such as a blank line, has no unified equivalent.
+// caller passes. TaxAmount has the sign of its line; LineAmount holds it when LineAmountTypes is
+// Inclusive, and else not (demo company, 2026-12-23). A line that moves no money, such as a blank line, has no unified equivalent.
 
 import { JournalEntry } from '@billfold/server';
 import type { CurrencyCode } from '@billfold/server';
 import { z } from 'zod';
-import { LEFT_OUT, dateOf, moneyIn, present, timesOf } from './common';
-import type { Mapped, Money } from './common';
+import { LEFT_OUT, dateOf, minorOf, present, timesOf } from './common';
+import type { Mapped } from './common';
 import { Tracking, namesOnly, trackingFrom } from './tracking';
 import type { OptionOf } from './tracking';
 
 const Line = z.object({
   LineAmount: z.number(),
+  TaxAmount: z.number().nullish(),
   AccountID: z.string().nullish(),
   Description: z.string().nullish(),
   TaxType: z.string().nullish(),
@@ -29,6 +31,7 @@ export const JournalSource = z.object({
   Date: z.string(),
   Status: z.string(),
   Narration: z.string().nullish(),
+  LineAmountTypes: z.string().nullish(),
   UpdatedDateUTC: z.string().optional(),
   JournalLines: z.array(Line).readonly().optional(),
 });
@@ -41,19 +44,29 @@ const STATUSES: Readonly<Record<string, JournalEntry['status']>> = {
   VOIDED: 'void',
 };
 
-const lineFrom = (
+/** What every line of one journal shares. */
+interface LineContext {
+  readonly currency: CurrencyCode;
+  readonly inclusive: boolean;
+  readonly optionOf: OptionOf | undefined;
+}
+
+function lineFrom(
   line: Line,
-  money: Money,
-  optionOf: OptionOf | undefined,
-): object =>
-  present({
+  { currency, inclusive, optionOf }: LineContext,
+): object {
+  const given = minorOf(Math.abs(line.LineAmount), currency);
+  const tax = minorOf(Math.abs(line.TaxAmount ?? 0), currency);
+  return present({
     accountId: line.AccountID,
     side: line.LineAmount < 0 ? 'credit' : 'debit',
-    amount: money(Math.abs(line.LineAmount)),
+    amount: inclusive ? given - tax : given,
     description: line.Description,
     taxRateId: line.TaxType,
+    taxAmount: tax === 0 ? undefined : tax,
     tracking: trackingFrom(line.Tracking, optionOf),
   });
+}
 
 /** The unified journal entry, left out when it is a deleted draft. */
 export function journalFrom(
@@ -65,10 +78,14 @@ export function journalFrom(
   if (status === undefined) {
     return LEFT_OUT;
   }
-  const money = moneyIn(currency);
+  const context = {
+    currency,
+    inclusive: source.LineAmountTypes === 'Inclusive',
+    optionOf,
+  };
   const lines = (source.JournalLines ?? [])
     .filter(({ LineAmount }) => LineAmount !== 0)
-    .map(line => lineFrom(line, money, optionOf));
+    .map(line => lineFrom(line, context));
   return JournalEntry.safeParse({
     ...present({
       id: source.ManualJournalID,

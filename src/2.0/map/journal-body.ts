@@ -14,64 +14,52 @@
 // billfold#129). With lines, the journal is sent Exclusive when a line names a tax rate: a draft
 // sent so was accepted and kept each LineAmount, the amount posted to the account (sandbox call).
 // Then a line without a tax rate names NONE, so the default of its account adds no tax. Otherwise
-// it is sent NoTax.
+// it is sent NoTax. A TaxAmount that is sent is kept, with the sign of its line; without one Xero
+// works it out from the rate. The lines with their tax must come to 0, for a draft too (demo
+// company, 2026-12-23).
 
-import { fromMinorUnits } from '@billfold/server';
 import type {
   CurrencyCode,
   JournalEntryUpdate,
   JournalLineWrite,
 } from '@billfold/server';
 import { ok } from '@billfold/server/connector';
-import type { JsonValue, Result } from '@billfold/server/connector';
-import { NO_TAX } from './document-body';
-import type { Body } from './document-body';
+import type { Result } from '@billfold/server/connector';
+import { given, moneyIn, NO_TAX } from './document-body';
+import type { Body, Money } from './document-body';
 
-/** The TaxType element, when there is a tax type to name. */
-const given = (taxType: string | undefined): Body =>
-  taxType === undefined ? {} : { TaxType: taxType };
-
-/** The elements of one line, or the refusal of a currency with no known minor unit. */
-function lineTo(
-  line: JournalLineWrite,
-  [currency, taxed]: readonly [CurrencyCode, boolean],
-): Result<Body> {
-  const amount = fromMinorUnits(line.amount, currency);
-  if (!amount.ok) {
-    return amount;
-  }
-  const value = Number(amount.value);
-  return ok({
-    ...(line.description === undefined
-      ? {}
-      : { Description: line.description }),
-    LineAmount: line.side === 'debit' ? value : -value,
-    AccountID: line.accountId,
-    ...given(line.taxRateId ?? (taxed ? NO_TAX : undefined)),
+/** The elements of one line. Debits are positive and credits negative, and so is their tax. */
+function lineTo(line: JournalLineWrite, money: Money, taxed: boolean): Body {
+  const sign = line.side === 'debit' ? 1 : -1;
+  return {
+    ...given({
+      Description: line.description,
+      LineAmount: money(sign * line.amount),
+      AccountID: line.accountId,
+      TaxType: line.taxRateId ?? (taxed ? NO_TAX : undefined),
+      TaxAmount:
+        line.taxAmount === undefined ? undefined : money(sign * line.taxAmount),
+    }),
     Tracking: line.tracking.map(({ categoryId, optionId }) => ({
       TrackingCategoryID: categoryId,
       TrackingOptionID: optionId,
     })),
-  });
+  };
 }
 
-/** The lines of a write with their line amount type, or the first refusal. */
+/** The lines of a write with their line amount type, or the refusal of a currency with no known minor unit. */
 function linesTo(
   lines: readonly JournalLineWrite[],
   currency: CurrencyCode,
 ): Result<Body> {
-  const taxed = lines.some(line => line.taxRateId !== undefined);
-  const body: JsonValue[] = [];
-  for (const line of lines) {
-    const one = lineTo(line, [currency, taxed]);
-    if (!one.ok) {
-      return one;
-    }
-    body.push(one.value);
+  const money = moneyIn(currency);
+  if (!money.ok) {
+    return money;
   }
+  const taxed = lines.some(line => line.taxRateId !== undefined);
   return ok({
     LineAmountTypes: taxed ? 'Exclusive' : 'NoTax',
-    JournalLines: body,
+    JournalLines: lines.map(line => lineTo(line, money.value, taxed)),
   });
 }
 
