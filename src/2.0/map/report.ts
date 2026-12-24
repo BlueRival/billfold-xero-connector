@@ -10,9 +10,10 @@
 //   decimal text or empty. The YTD columns hold the balance on the day; the others cover the month;
 // - the profit and loss, without periods, has the cells Account and the amount, positive for a
 //   credit on an account of the class REVENUE and for a debit on any other;
-// - in most regions the standard layout groups the multi-currency system accounts into one row
-//   whose Value is FXGROUPID in place of an AccountID ("Multi-Currency System Accounts" on the
-//   page). That is no account of the chart, so core refuses such a report as response_invalid.
+// - in most regions the profit and loss has one row for all currency gains, "Foreign Currency Gains
+//   and Losses", whose Value is FXGROUPID in place of an AccountID ("Multi-Currency System Accounts"
+//   on the page), with a gain shown as negative. currency-gains.ts splits it. The trial balance
+//   has a row for each of those accounts (UK demo company, 2026-12-23).
 
 import { RemoteId, toMinorUnits } from '@billfold/server';
 import type { CurrencyCode } from '@billfold/server';
@@ -51,8 +52,15 @@ const Section = z
   .object({ Rows: z.array(Row).readonly().default([]) })
   .readonly();
 
+/** Stands in place of an account id on the row that holds every currency gain. */
+export const GAINS_ROW = RemoteId.parse('FXGROUPID');
+
 /** The balance of one account, positive for a debit. */
 export type Balance = NativeBalance;
+
+/** What the balances come to together. */
+export const sumOf = (balances: readonly Balance[]): number =>
+  balances.reduce((sum, { balance }) => sum + balance, 0);
 
 /** The row of one account: its id and the texts of the cells after the first. */
 export interface Line {
