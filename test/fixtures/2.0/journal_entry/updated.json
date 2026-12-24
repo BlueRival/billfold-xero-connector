@@ -11,18 +11,19 @@
         "side": "debit",
         "amount": 30000,
         "description": "Opening cash",
-        "taxRateId": "NONE",
+        "taxRateId": "INPUT2",
         "tracking": [
           {
             "categoryId": "e1000000-0000-4000-8000-000000000001",
             "optionId": "e2000000-0000-4000-8000-000000000001"
           }
-        ]
+        ],
+        "taxAmount": 6000
       },
       {
         "accountId": "a1000000-0000-4000-8000-000000000002",
         "side": "credit",
-        "amount": 30000,
+        "amount": 36000,
         "description": "Opening balance",
         "tracking": []
       }
@@ -132,8 +133,8 @@
         "DateTimeUTC": "/Date(1767225600000)/",
         "TaxRates": [
           {
-            "Name": "No Tax",
-            "TaxType": "NONE",
+            "Name": "20% (VAT on Expenses)",
+            "TaxType": "INPUT2",
             "Status": "ACTIVE"
           }
         ]
@@ -197,17 +198,18 @@
             "Description": "Opening cash",
             "LineAmount": 300,
             "AccountID": "a1000000-0000-4000-8000-000000000001",
-            "TaxType": "NONE",
+            "TaxType": "INPUT2",
             "Tracking": [
               {
                 "TrackingCategoryID": "e1000000-0000-4000-8000-000000000001",
                 "TrackingOptionID": "e2000000-0000-4000-8000-000000000001"
               }
-            ]
+            ],
+            "TaxAmount": 60
           },
           {
             "Description": "Opening balance",
-            "LineAmount": -300,
+            "LineAmount": -360,
             "AccountID": "a1000000-0000-4000-8000-000000000002",
             "TaxType": "NONE",
             "Tracking": []
@@ -230,15 +232,15 @@
         {
           "Date": "/Date(1767312000000+0000)/",
           "Status": "POSTED",
-          "LineAmountTypes": "NoTax",
+          "LineAmountTypes": "Exclusive",
           "UpdatedDateUTC": "/Date(1767225600000+0000)/",
           "ManualJournalID": "91000000-0000-4000-8000-000000000001",
           "Narration": "Opening balances, corrected",
           "JournalLines": [
             {
               "Description": "Opening cash",
-              "TaxType": "NONE",
-              "TaxAmount": 0.0,
+              "TaxType": "INPUT2",
+              "TaxAmount": 60.0,
               "LineAmount": 300.0,
               "AccountCode": "090",
               "Tracking": [
@@ -256,7 +258,7 @@
               "Description": "Opening balance",
               "TaxType": "NONE",
               "TaxAmount": 0.0,
-              "LineAmount": -300.0,
+              "LineAmount": -360.0,
               "AccountCode": "090",
               "Tracking": [],
               "AccountID": "a1000000-0000-4000-8000-000000000002",

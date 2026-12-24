@@ -57,7 +57,9 @@ const LINE_AMOUNT_TYPES: Readonly<Record<TaxMode, string>> = {
 };
 
 /** The elements that have a value: one left out keeps the value there. */
-const given = (pairs: Readonly<Record<string, JsonValue | undefined>>): Body =>
+export const given = (
+  pairs: Readonly<Record<string, JsonValue | undefined>>,
+): Body =>
   Object.fromEntries(
     Object.entries(pairs).flatMap(([name, value]): [string, JsonValue][] =>
       value === undefined ? [] : [[name, value]],
@@ -68,10 +70,10 @@ const numberOf = (value: string | undefined): number | undefined =>
   value === undefined ? undefined : Number(value);
 
 /** Minor units to major units of one currency, as a number. */
-type Money = (amount: number | undefined) => number | undefined;
+export type Money = (amount: number | undefined) => number | undefined;
 
 /** Refused when the currency has no known minor unit. */
-function moneyIn(currency: CurrencyCode): Result<Money> {
+export function moneyIn(currency: CurrencyCode): Result<Money> {
   const unit = fromMinorUnits(1, currency);
   if (!unit.ok) {
     return unit;

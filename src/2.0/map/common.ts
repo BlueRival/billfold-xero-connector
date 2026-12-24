@@ -63,14 +63,15 @@ export const currencyRateOf = (rate: string | undefined): number | undefined =>
   rate === undefined ? undefined : 1 / Number(rate);
 
 /** An amount in minor units. One that cannot be exact is NaN, which the unified schema refuses. */
+export function minorOf(value: number, currency: CurrencyCode): number {
+  const minor = toMinorUnits(String(value), currency);
+  return minor.ok ? minor.value : Number.NaN;
+}
+
+/** The same for an amount that may be left out. */
 export type Money = (value: number | undefined) => number | undefined;
 
 export const moneyIn =
   (currency: CurrencyCode): Money =>
-  value => {
-    if (value === undefined) {
-      return undefined;
-    }
-    const minor = toMinorUnits(String(value), currency);
-    return minor.ok ? minor.value : Number.NaN;
-  };
+  value =>
+    value === undefined ? undefined : minorOf(value, currency);
