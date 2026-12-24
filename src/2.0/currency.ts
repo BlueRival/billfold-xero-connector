@@ -1,9 +1,9 @@
 // The base currency of the organisation.
 // Written from https://developer.xero.com/documentation/api/accounting/organisation (BaseCurrency).
 
-import { CurrencyCode } from 'billfold';
-import { createError, err, ok } from 'billfold/connector';
-import type { CallContext, Result } from 'billfold/connector';
+import { CurrencyCode } from '@billfold/server';
+import { createError, err, ok } from '@billfold/server/connector';
+import type { CallContext, Result } from '@billfold/server/connector';
 import { z } from 'zod';
 import { readOf } from './request';
 

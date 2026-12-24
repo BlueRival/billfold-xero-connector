@@ -14,9 +14,9 @@
 //   whose Value is FXGROUPID in place of an AccountID ("Multi-Currency System Accounts" on the
 //   page). That is no account of the chart, so core refuses such a report as response_invalid.
 
-import { RemoteId, toMinorUnits } from 'billfold';
-import type { CurrencyCode } from 'billfold';
-import type { NativeBalance } from 'billfold/connector';
+import { RemoteId, toMinorUnits } from '@billfold/server';
+import type { CurrencyCode } from '@billfold/server';
+import type { NativeBalance } from '@billfold/server/connector';
 import { z } from 'zod';
 
 // The account attribute, read as the one id it holds, or another attribute, read as nothing.

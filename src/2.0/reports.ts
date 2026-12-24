@@ -20,7 +20,7 @@
 // - AgedReceivablesByContact and AgedPayablesByContact require contactID, as the page says, so a
 //   native aged report would be one call per contact. Core computes them instead.
 
-import { createError, err, ok } from 'billfold/connector';
+import { createError, err, ok } from '@billfold/server/connector';
 import type {
   CallContext,
   NativeBalances as Balances,
@@ -28,9 +28,9 @@ import type {
   NativeRequests,
   ReportHandlers,
   Result,
-} from 'billfold/connector';
-import { RemoteId } from 'billfold';
-import type { CurrencyCode, ReportBasis } from 'billfold';
+} from '@billfold/server/connector';
+import { RemoteId } from '@billfold/server';
+import type { CurrencyCode, ReportBasis } from '@billfold/server';
 import { z } from 'zod';
 import { currencyOf } from './currency';
 import { profitAndLossOf, ReportLines, trialBalanceOf } from './map/report';

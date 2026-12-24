@@ -6,9 +6,9 @@
 // The type map was decided on billfold#8. A tax rate's id is its TaxType, so an account's TaxType
 // is its taxRateId. CurrencyCode is given for bank accounts only.
 
-import { Account as UnifiedAccount } from 'billfold';
-import type { AccountType } from 'billfold';
-import type { HandlerOf } from 'billfold/connector';
+import { Account as UnifiedAccount } from '@billfold/server';
+import type { AccountType } from '@billfold/server';
+import type { HandlerOf } from '@billfold/server/connector';
 import { z } from 'zod';
 import { LEFT_OUT, present, statusOf, timesOf } from './map/common';
 import type { Mapped } from './map/common';

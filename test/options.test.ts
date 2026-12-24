@@ -1,4 +1,4 @@
-import { checkConnector } from 'billfold/connector';
+import { checkConnector } from '@billfold/server/connector';
 import { describe, expect, it } from 'vitest';
 import { xero } from '../../../connectors/xero/src';
 import { SETTINGS } from './mock';

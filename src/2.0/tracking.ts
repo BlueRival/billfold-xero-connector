@@ -7,10 +7,10 @@
 import {
   TrackingCategory as UnifiedCategory,
   TrackingOption as UnifiedOption,
-} from 'billfold';
-import type { RecordStatus } from 'billfold';
-import { createError, err, ok } from 'billfold/connector';
-import type { HandlerOf } from 'billfold/connector';
+} from '@billfold/server';
+import type { RecordStatus } from '@billfold/server';
+import { createError, err, ok } from '@billfold/server/connector';
+import type { HandlerOf } from '@billfold/server/connector';
 import { z } from 'zod';
 import { LEFT_OUT, statusOf } from './map/common';
 import type { Mapped } from './map/common';

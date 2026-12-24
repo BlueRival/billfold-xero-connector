@@ -3,8 +3,8 @@
 // reads the net income of the earlier fiscal years in one such call; the profit and loss reads the
 // same years in periods of at most 365 days. Only reads.
 
-import { LocalDate } from 'billfold';
-import type { Connection, StatementRow } from 'billfold';
+import { LocalDate } from '@billfold/server';
+import type { Connection, StatementRow } from '@billfold/server';
 import { beforeAll, expect, test } from 'vitest';
 import { fiscalYearStart } from '../../../src/reports/ledger';
 import { Env, open } from './open';

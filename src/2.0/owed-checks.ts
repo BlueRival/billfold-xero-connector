@@ -7,10 +7,10 @@
 // refuses more than the document still owes (sandbox, 2026-12-20), so each document is read first
 // and a mismatch is refused in unified terms.
 
-import { toMinorUnits } from 'billfold';
-import type { BillfoldError, CurrencyCode } from 'billfold';
-import { createError, err, ok } from 'billfold/connector';
-import type { CallContext, Result } from 'billfold/connector';
+import { toMinorUnits } from '@billfold/server';
+import type { BillfoldError, CurrencyCode } from '@billfold/server';
+import { createError, err, ok } from '@billfold/server/connector';
+import type { CallContext, Result } from '@billfold/server/connector';
 import { z } from 'zod';
 import { LEFT_OUT } from './map/common';
 import { readById } from './reads';

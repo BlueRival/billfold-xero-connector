@@ -1,6 +1,6 @@
-import { ListQuery, RemoteId } from 'billfold';
-import { encodeCursor } from 'billfold/connector';
-import type { JsonValue } from 'billfold/connector';
+import { ListQuery, RemoteId } from '@billfold/server';
+import { encodeCursor } from '@billfold/server/connector';
+import type { JsonValue } from '@billfold/server/connector';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { LEFT_OUT } from '../../../../connectors/xero/src/2.0/map/common';

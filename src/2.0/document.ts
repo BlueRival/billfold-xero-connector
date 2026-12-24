@@ -14,21 +14,21 @@
 // answers not_found and nothing is written. A new credit is used on documents by allocations.ts. Sandbox, 2026-12-20: voiding a draft answers 400
 // "Invoice not of valid status for modification", which classify answers as rejected.
 
-import { createError, err, ok } from 'billfold/connector';
+import { createError, err, ok } from '@billfold/server/connector';
 import type {
   CallContext,
   HandlerOf,
   JsonValue,
   ObjectHandler,
   Result,
-} from 'billfold/connector';
-import type { CurrencyCode, RemoteId, TaxMode } from 'billfold';
+} from '@billfold/server/connector';
+import type { CurrencyCode, RemoteId, TaxMode } from '@billfold/server';
 import {
   Bill,
   CreditNote,
   Invoice as UnifiedInvoice,
   VendorCredit,
-} from 'billfold';
+} from '@billfold/server';
 import { z } from 'zod';
 import { codeOf } from './item';
 import { checkReferences } from './references';

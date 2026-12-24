@@ -12,14 +12,14 @@ import {
   encodeCursor,
   err,
   ok,
-} from 'billfold/connector';
+} from '@billfold/server/connector';
 import type {
   CallContext,
   HttpRequest,
   ObjectHandler,
   Result,
-} from 'billfold/connector';
-import type { ListQuery, Page } from 'billfold';
+} from '@billfold/server/connector';
+import type { ListQuery, Page } from '@billfold/server';
 import { z } from 'zod';
 import { LEFT_OUT } from './map/common';
 import type { Mapped } from './map/common';

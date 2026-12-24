@@ -1,4 +1,4 @@
-import type { JsonValue } from 'billfold/connector';
+import type { JsonValue } from '@billfold/server/connector';
 import { describe, expect, it } from 'vitest';
 import { companyOf } from '../../../../connectors/xero/src/2.0/company';
 import { instantFrom } from '../../../../connectors/xero/src/2.0/dates';

@@ -5,9 +5,9 @@
 // its month, is read as the last day of that month. Timezone is a name of Xero's own, such as
 // PACIFICSTANDARDTIME, which time-zones.ts turns into an IANA name.
 
-import { CompanyInfo, CountryCode } from 'billfold';
-import { createError, err, ok } from 'billfold/connector';
-import type { CompanyHandler } from 'billfold/connector';
+import { CompanyInfo, CountryCode } from '@billfold/server';
+import { createError, err, ok } from '@billfold/server/connector';
+import type { CompanyHandler } from '@billfold/server/connector';
 import { z } from 'zod';
 import { readOf } from './request';
 import { timeZoneOf } from './time-zones';

@@ -3,8 +3,8 @@ import {
   JournalEntryCreate,
   JournalEntryUpdate,
   RemoteId,
-} from 'billfold';
-import type { HttpResponse, JsonValue } from 'billfold/connector';
+} from '@billfold/server';
+import type { HttpResponse, JsonValue } from '@billfold/server/connector';
 import { describe, expect, it } from 'vitest';
 import { journalEntries } from '../../../../connectors/xero/src/2.0/journal';
 import { journalBody } from '../../../../connectors/xero/src/2.0/map/journal-body';

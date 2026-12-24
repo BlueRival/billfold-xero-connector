@@ -1,6 +1,6 @@
 {
   "name": "@billfold/xero",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "description": "Xero connector for Billfold.",
   "keywords": [
     "accounting",
@@ -44,10 +44,10 @@
     "zod": "4.6.7"
   },
   "peerDependencies": {
-    "billfold": "0.0.x"
+    "@billfold/server": "0.0.x"
   },
   "peerDependenciesMeta": {
-    "billfold": {
+    "@billfold/server": {
       "optional": true
     }
   }

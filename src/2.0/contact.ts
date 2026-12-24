@@ -11,10 +11,10 @@
 // has the id (sandbox call, 2026-12-20), so a change reads the contact first: Xero never deletes a
 // contact, so one that is read is still there when it is changed. Both answer the whole contact.
 
-import { Address, Contact as UnifiedContact } from 'billfold';
-import type { Result } from 'billfold';
-import { createError, err, ok } from 'billfold/connector';
-import type { CallContext, HandlerOf } from 'billfold/connector';
+import { Address, Contact as UnifiedContact } from '@billfold/server';
+import type { Result } from '@billfold/server';
+import { createError, err, ok } from '@billfold/server/connector';
+import type { CallContext, HandlerOf } from '@billfold/server/connector';
 import { z } from 'zod';
 import { LEFT_OUT, present, statusOf, timesOf } from './map/common';
 import type { Mapped } from './map/common';

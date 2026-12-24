@@ -5,7 +5,7 @@
 
 import { readFile, rename, writeFile } from 'node:fs/promises';
 import { z } from 'zod';
-import type { SavedCredentials } from 'billfold';
+import type { SavedCredentials } from '@billfold/server';
 import { CredentialsPayload } from '../../../src/model/credentials';
 import {
   packCredentials,

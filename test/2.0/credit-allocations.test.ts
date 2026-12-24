@@ -1,5 +1,9 @@
-import { CreditNoteCreate, VendorCreditCreate } from 'billfold';
-import type { HttpRequest, JsonValue, LogFields } from 'billfold/connector';
+import { CreditNoteCreate, VendorCreditCreate } from '@billfold/server';
+import type {
+  HttpRequest,
+  JsonValue,
+  LogFields,
+} from '@billfold/server/connector';
 import { describe, expect, it } from 'vitest';
 import {
   creditNotes,

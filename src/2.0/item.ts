@@ -9,9 +9,13 @@
 // the sales description and PurchaseDescription the purchase description. A tax rate's id is its
 // TaxType.
 
-import { Item as UnifiedItem } from 'billfold';
-import type { CallContext, HandlerOf, Result } from 'billfold/connector';
-import { ok } from 'billfold/connector';
+import { Item as UnifiedItem } from '@billfold/server';
+import type {
+  CallContext,
+  HandlerOf,
+  Result,
+} from '@billfold/server/connector';
+import { ok } from '@billfold/server/connector';
 import { z } from 'zod';
 import { decimal, present, timesOf } from './map/common';
 import type { Mapped } from './map/common';

@@ -1,9 +1,13 @@
 // Lists and reads records whose mapping needs other reads first, such as the names of tracking
 // options or the currency of the organisation. Paging is that of reads.ts.
 
-import { createError, err, ok } from 'billfold/connector';
-import type { CallContext, ObjectHandler, Result } from 'billfold/connector';
-import type { ListQuery, RemoteId } from 'billfold';
+import { createError, err, ok } from '@billfold/server/connector';
+import type {
+  CallContext,
+  ObjectHandler,
+  Result,
+} from '@billfold/server/connector';
+import type { ListQuery, RemoteId } from '@billfold/server';
 import { z } from 'zod';
 import type { Mapped } from './map/common';
 import { isXeroId, listRequest, pageFrom, pageOf, recordOf } from './reads';

@@ -6,8 +6,8 @@
 // that applies to expenses applies to purchases. Tax rates have no times, and the endpoint answers
 // archived rates without being asked.
 
-import { TaxRate as UnifiedTaxRate } from 'billfold';
-import type { HandlerOf } from 'billfold/connector';
+import { TaxRate as UnifiedTaxRate } from '@billfold/server';
+import type { HandlerOf } from '@billfold/server/connector';
 import { z } from 'zod';
 import { LEFT_OUT, decimal, present, statusOf } from './map/common';
 import type { Mapped } from './map/common';
