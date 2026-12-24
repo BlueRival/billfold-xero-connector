@@ -1,0 +1,8 @@
+node_modules
+coverage
+dist
+# The tables of the notes are laid out by hand.
+.agents
+AGENTS.md
+# Written by the release bot only.
+CHANGELOG.md

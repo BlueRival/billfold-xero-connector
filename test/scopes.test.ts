@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canRead } from '../../../connectors/xero/src/scopes';
+import { canRead } from '../src/scopes';
 
 describe('what the granted scopes let the connector read', () => {
   it.each([

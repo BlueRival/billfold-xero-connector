@@ -7,10 +7,7 @@ import {
 } from '@billfold/server';
 import type { HttpRequest, JsonValue } from '@billfold/server/connector';
 import { describe, expect, it } from 'vitest';
-import {
-  creditNotes,
-  invoices,
-} from '../../../../connectors/xero/src/2.0/document';
+import { creditNotes, invoices } from '../../src/2.0/document';
 import { callContext, mockHttp, reply } from '../mock';
 
 // Bodies and answers shaped as sandbox calls of 2026-12-20, with invented values.
@@ -262,7 +259,7 @@ describe('creating a document in a Xero organisation', () => {
           CurrencyCode: 'JPY',
           LineAmountTypes: 'NoTax',
           Status: 'DRAFT',
-          // Under NoTax a line without a tax rate names the no-tax type (#128).
+          // Under NoTax a line without a tax rate names the no-tax type (BlueRival/billfold#128).
           LineItems: [
             {
               Description: 'Note',

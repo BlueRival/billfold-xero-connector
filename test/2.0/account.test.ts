@@ -1,6 +1,6 @@
 import type { JsonValue } from '@billfold/server/connector';
 import { describe, expect, it } from 'vitest';
-import { accounts } from '../../../../connectors/xero/src/2.0/account';
+import { accounts } from '../../src/2.0/account';
 import { callContext, mockHttp, reply } from '../mock';
 
 // Shaped as the Accounts answer of a sandbox call, 2026-12-20, with invented values.

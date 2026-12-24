@@ -6,7 +6,7 @@ import {
 } from '@billfold/server';
 import type { HttpResponse } from '@billfold/server/connector';
 import { describe, expect, it } from 'vitest';
-import { invoices } from '../../../../connectors/xero/src/2.0/document';
+import { invoices } from '../../src/2.0/document';
 import { callContext, mockHttp, reply } from '../mock';
 
 // Answers shaped as sandbox calls of 2026-12-20 (billfold#117), with invented values.

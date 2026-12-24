@@ -1,0 +1,33 @@
+name: Bug report
+description: A function of @billfold/xero does something it should not.
+type: Bug
+body:
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: The version of @billfold/xero and of Node.js.
+      placeholder: '@billfold/server 0.0.14, @billfold/xero 0.0.4, Node.js 26.1.0'
+    validations:
+      required: true
+  - type: textarea
+    id: code
+    attributes:
+      label: Code
+      description: The shortest program that shows the problem.
+      render: javascript
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened
+      description: The output, or the error with its stack trace.
+    validations:
+      required: true

@@ -1,0 +1,53 @@
+name: Release
+
+# Everything from a pull request to a published version. The steps are in the shared workflow;
+# what is different in this project is in .github/pipeline.json.
+#
+# By hand, for a pull request that should enter the release queue, or for a version tag that
+# has no release yet:
+#   gh workflow run release.yml -f pull_request=12
+#   gh workflow run release.yml -f tag=v1.2.3
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize, ready_for_review]
+  # An approval, or the label "release": see approval.yml.
+  workflow_run:
+    workflows: [Approval]
+    types: [completed]
+  push:
+    branches: [main, 'main_v[0-9]+']
+    tags: ['v*']
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+    inputs:
+      pull_request:
+        description: The number of a pull request for the release queue
+        type: string
+      tag:
+        description: A version tag to release, for example v1.2.3
+        type: string
+      retry:
+        description: The id of a run whose failed jobs run again
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  oss:
+    name: OSS
+    # The most that a stage may have. Each job inside takes only what it needs.
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      statuses: write
+      checks: read
+      actions: write
+      id-token: write
+      attestations: write
+      security-events: write
+    uses: BlueRival/.github-oss/.github/workflows/oss.yml@99e90748904b10b205515606a30e3413af2479c9 # main
+    secrets:
+      RELEASE_BOT_PRIVATE_KEY: ${{ secrets.RELEASE_BOT_PRIVATE_KEY }}

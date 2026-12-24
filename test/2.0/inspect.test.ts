@@ -1,9 +1,9 @@
 import { Capabilities } from '@billfold/server';
 import { Credentials, capabilitiesOf } from '@billfold/server/connector';
 import { describe, expect, it } from 'vitest';
-import { xero } from '../../../../connectors/xero/src';
-import { adapterOf } from '../../../../connectors/xero/src/2.0';
-import { granted } from '../../../../connectors/xero/src/2.0/inspect';
+import { xero } from '../../src';
+import { adapterOf } from '../../src/2.0';
+import { granted } from '../../src/2.0/inspect';
 import { SETTINGS, callContext, mockHttp } from '../mock';
 
 const ALL = capabilitiesOf(adapterOf());

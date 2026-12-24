@@ -1,11 +1,8 @@
 import { BillPaymentCreate, PaymentCreate, RemoteId } from '@billfold/server';
 import type { JsonValue } from '@billfold/server/connector';
 import { describe, expect, it } from 'vitest';
-import { paymentBody } from '../../../../connectors/xero/src/2.0/map/payment-body';
-import {
-  billPayments,
-  payments,
-} from '../../../../connectors/xero/src/2.0/payment';
+import { paymentBody } from '../../src/2.0/map/payment-body';
+import { billPayments, payments } from '../../src/2.0/payment';
 import { callContext, mockHttp, reply } from '../mock';
 
 // Bodies and answers shaped as sandbox calls of 2026-12-20, with invented values.

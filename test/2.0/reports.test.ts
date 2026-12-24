@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { reports } from '../../../../connectors/xero/src/2.0/reports';
+import { reports } from '../../src/2.0/reports';
 import { callContext, mockHttp, reply } from '../mock';
 import {
   CASH,

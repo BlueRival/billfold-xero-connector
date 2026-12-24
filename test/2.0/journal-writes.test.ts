@@ -6,8 +6,8 @@ import {
 } from '@billfold/server';
 import type { HttpResponse, JsonValue } from '@billfold/server/connector';
 import { describe, expect, it } from 'vitest';
-import { journalEntries } from '../../../../connectors/xero/src/2.0/journal';
-import { journalBody } from '../../../../connectors/xero/src/2.0/map/journal-body';
+import { journalEntries } from '../../src/2.0/journal';
+import { journalBody } from '../../src/2.0/map/journal-body';
 import { callContext, mockHttp, reply } from '../mock';
 
 // Bodies and answers shaped as sandbox calls of 2026-12-20 (billfold#120), with invented values.
@@ -222,7 +222,7 @@ describe('writes of Xero manual journals', () => {
 const USD = CurrencyCode.parse('USD');
 
 describe('the body of a Xero manual journal', () => {
-  // Under the default, NoTax, Xero refused a taxed line and read OUTPUT back as NONE (#129).
+  // Under the default, NoTax, Xero refused a taxed line and read OUTPUT back as NONE (BlueRival/billfold#129).
   it('posts taxed lines exclusive of tax, with the no-tax type on the others', () => {
     const body = journalBody(
       JournalEntryUpdate.parse({

@@ -19,10 +19,10 @@ import {
   err,
   ok,
 } from '@billfold/server/connector';
-import { FakeClock } from '../../../src/testkit/clock';
-import { mockLogger } from '../../../src/testkit/logger';
-import { classifyOAuth } from '../../../connectors/xero/src/auth';
-import { classify } from '../../../connectors/xero/src/2.0/classify';
+import { FakeClock, mockLogger } from '@billfold/server/testkit';
+
+import { classifyOAuth } from '../src/auth';
+import { classify } from '../src/2.0/classify';
 
 export interface MockHttp {
   readonly http: HttpClient;

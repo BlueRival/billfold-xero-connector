@@ -6,10 +6,18 @@
 import { LocalDate } from '@billfold/server';
 import type { Connection, StatementRow } from '@billfold/server';
 import { beforeAll, expect, test } from 'vitest';
-import { fiscalYearStart } from '../../../src/reports/ledger';
 import { Env, open } from './open';
 
 const FIRST_DAY = LocalDate.parse('1970-01-01');
+
+/** The first day of the financial year that a day is in. */
+const yearStart = (day: LocalDate, month: number, date: number): LocalDate => {
+  const monthDay = [month, date]
+    .map(part => String(part).padStart(2, '0'))
+    .join('-');
+  const year = Number(day.slice(0, 4)) - (day.slice(5) < monthDay ? 1 : 0);
+  return LocalDate.parse(`${String(year)}-${monthDay}`);
+};
 
 const dayBefore = (date: LocalDate): LocalDate =>
   LocalDate.parse(
@@ -36,11 +44,7 @@ test('a profit and loss from 1970-01-01 gives what periods of 365 days add up to
   }
   const today = LocalDate.parse(new Date().toISOString().slice(0, 10));
   const { fiscalYearStartMonth, fiscalYearStartDay } = company.value;
-  const start = fiscalYearStart(
-    today,
-    fiscalYearStartMonth,
-    fiscalYearStartDay,
-  );
+  const start = yearStart(today, fiscalYearStartMonth, fiscalYearStartDay);
   const sheet = await connection.reports.balanceSheet({
     asOf: today,
     basis: 'accrual',

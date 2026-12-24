@@ -1,8 +1,8 @@
 // Runs the client suite against a Xero demo company. The variables it needs are listed in
-// connectors/xero/README.md.
+// README.md.
 
 import { expect, test } from 'vitest';
-import { runClientSuite } from '../../../src/testkit/client/suite';
+import { runClientSuite } from '@billfold/server/testkit';
 import { Env, open } from './open';
 
 test('a Xero demo company passes the client suite', async () => {

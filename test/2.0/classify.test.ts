@@ -1,6 +1,6 @@
 import type { Classification } from '@billfold/server/connector';
 import { describe, expect, it } from 'vitest';
-import { classify } from '../../../../connectors/xero/src/2.0/classify';
+import { classify } from '../../src/2.0/classify';
 
 // The body of a 400, as on the Accounting API's response codes page.
 const VALIDATION = JSON.stringify({

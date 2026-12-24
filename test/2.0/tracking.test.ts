@@ -1,10 +1,7 @@
 import { RemoteId } from '@billfold/server';
 import type { JsonValue } from '@billfold/server/connector';
 import { describe, expect, it } from 'vitest';
-import {
-  categories,
-  options,
-} from '../../../../connectors/xero/src/2.0/tracking';
+import { categories, options } from '../../src/2.0/tracking';
 import { callContext, mockHttp, reply } from '../mock';
 
 // Shaped as the TrackingCategories answer of a sandbox call, 2026-12-20, with invented values.

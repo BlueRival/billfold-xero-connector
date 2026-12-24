@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import * as xeroModule from '../../../connectors/xero/src';
-import { runConnectorContract } from '../../../src/testkit/contract/run';
+import * as xeroModule from '../src';
+import { runConnectorContract } from '@billfold/server/testkit';
 import { SETTINGS } from './mock';
 
 describe('the Xero connector', () => {
@@ -8,7 +8,7 @@ describe('the Xero connector', () => {
     const faults = await runConnectorContract({
       module: xeroModule,
       options: SETTINGS,
-      fixtures: 'test/connectors/xero/fixtures',
+      fixtures: 'test/fixtures',
     });
     expect(faults).toEqual([]);
   });

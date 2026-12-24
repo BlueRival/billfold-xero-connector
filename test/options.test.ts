@@ -1,6 +1,6 @@
 import { checkConnector } from '@billfold/server/connector';
 import { describe, expect, it } from 'vitest';
-import { xero } from '../../../connectors/xero/src';
+import { xero } from '../src';
 import { SETTINGS } from './mock';
 
 describe('the options of the Xero connector', () => {

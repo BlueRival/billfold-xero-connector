@@ -12,11 +12,10 @@
   "homepage": "https://bluerival.com/oss/billfold/xero",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/BlueRival/billfold.git",
-    "directory": "connectors/xero"
+    "url": "git+https://github.com/BlueRival/billfold-xero-connector.git"
   },
   "bugs": {
-    "url": "https://github.com/BlueRival/billfold/issues"
+    "url": "https://github.com/BlueRival/billfold-xero-connector/issues"
   },
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -46,9 +45,32 @@
   "peerDependencies": {
     "@billfold/server": "0.0.x"
   },
-  "peerDependenciesMeta": {
-    "@billfold/server": {
-      "optional": true
-    }
+  "publishConfig": {
+    "access": "public"
+  },
+  "devDependencies": {
+    "@billfold/server": "0.0.25",
+    "@types/node": "26.6.12",
+    "@vitest/coverage-v8": "5.1.2",
+    "husky": "9.1.7",
+    "oxlint": "1.98.0",
+    "oxlint-tsgolint": "7.1.2000",
+    "prettier": "3.10.3",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  },
+  "scripts": {
+    "build": "node bin/build.mts",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "npm run build && oxlint && node lint/suppressions.mts && node lint/ascii.mts",
+    "typecheck": "tsc -p tsconfig.json",
+    "typecheck:package": "npm run build && tsc -p test/consumer/tsconfig.json && node lint/must-not-compile.mts",
+    "test": "vitest run --coverage",
+    "test:live": "vitest run --config vitest.live.config.mts",
+    "test:real": "node bin/real-run.mts",
+    "metrics": "npm test && (oxlint -f json > coverage/lint.json || true) && (npm audit --json > coverage/audit.json || true) && node .github/scripts/metrics.mts write",
+    "prepack": "npm run build",
+    "prepare": "husky"
   }
 }

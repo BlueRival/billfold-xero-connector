@@ -1,7 +1,7 @@
 import { RemoteId } from '@billfold/server';
 import type { JsonValue } from '@billfold/server/connector';
 import { describe, expect, it } from 'vitest';
-import { items } from '../../../../connectors/xero/src/2.0/item';
+import { items } from '../../src/2.0/item';
 import { callContext, mockHttp, reply } from '../mock';
 
 // Shaped as the Accounts and Items answers of a sandbox call, 2026-12-20, with invented values.

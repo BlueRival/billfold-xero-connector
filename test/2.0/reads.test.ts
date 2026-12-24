@@ -3,13 +3,9 @@ import { encodeCursor } from '@billfold/server/connector';
 import type { JsonValue } from '@billfold/server/connector';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { LEFT_OUT } from '../../../../connectors/xero/src/2.0/map/common';
-import {
-  Pagination,
-  listOf,
-  readById,
-} from '../../../../connectors/xero/src/2.0/reads';
-import type { Listing } from '../../../../connectors/xero/src/2.0/reads';
+import { LEFT_OUT } from '../../src/2.0/map/common';
+import { Pagination, listOf, readById } from '../../src/2.0/reads';
+import type { Listing } from '../../src/2.0/reads';
 import { callContext, mockHttp, reply } from '../mock';
 
 interface Row {

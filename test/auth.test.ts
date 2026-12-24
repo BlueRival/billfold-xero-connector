@@ -1,6 +1,6 @@
 import { Credentials } from '@billfold/server/connector';
 import { describe, expect, it } from 'vitest';
-import { authOf, classifyOAuth } from '../../../connectors/xero/src/auth';
+import { authOf, classifyOAuth } from '../src/auth';
 import { authContext, mockAuthHttp, reply, SETTINGS } from './mock';
 
 const auth = authOf(SETTINGS);

@@ -7,7 +7,7 @@ import {
   creditNotes,
   invoices,
   vendorCredits,
-} from '../../../../connectors/xero/src/2.0/document';
+} from '../../src/2.0/document';
 import { callContext, mockHttp, reply } from '../mock';
 
 // Shaped as the Invoices, CreditNotes and TrackingCategories answers of a demo company call,
@@ -364,7 +364,7 @@ const getOne = async (
 };
 
 describe('one document of a Xero organisation', () => {
-  // Xero gave a voided invoice AmountDue 0 in a list and its total when read by id (#132).
+  // Xero gave a voided invoice AmountDue 0 in a list and its total when read by id (BlueRival/billfold#132).
   it('reads a void document with nothing due or left to use', async () => {
     const voided = { Status: 'VOIDED', AmountDue: 30.6, RemainingCredit: 4.3 };
     const one = await getOne(invoices, ID, { Invoices: [invoice(voided)] });

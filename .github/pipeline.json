@@ -1,0 +1,70 @@
+{
+  "version": "package.json",
+  "setup": "npm ci --ignore-scripts",
+  "check": [
+    "npm run format:check",
+    "npm run lint",
+    "npm run typecheck",
+    "npm run typecheck:package"
+  ],
+  "test": {
+    "run": "npm test",
+    "on": [
+      {
+        "node": "26",
+        "run": "npm test && node .github/scripts/metrics.mts check"
+      },
+      {
+        "node": "26.0.0"
+      },
+      {
+        "node": "24"
+      },
+      {
+        "node": "24.3.0"
+      },
+      {
+        "node": "22"
+      },
+      {
+        "node": "22.18.0"
+      }
+    ]
+  },
+  "coverage": "coverage/lcov.info",
+  "build": {
+    "run": "npm pack",
+    "files": "billfold-xero-*.tgz"
+  },
+  "real": [
+    {
+      "name": "Real run",
+      "run": "node bin/real-run.mts billfold-xero-*.tgz",
+      "on": [
+        {
+          "node": "22.18.0"
+        },
+        {
+          "node": "22"
+        },
+        {
+          "node": "24.3.0"
+        },
+        {
+          "node": "24"
+        },
+        {
+          "node": "26.0.0"
+        },
+        {
+          "node": "26"
+        }
+      ]
+    }
+  ],
+  "publish": ["npm", "github-release"],
+  "codeql": ["javascript-typescript"],
+  "outside": ["socket"],
+  "testTimeMinutes": 6,
+  "releaseTimeMinutes": 6
+}

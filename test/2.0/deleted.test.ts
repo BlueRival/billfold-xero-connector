@@ -6,8 +6,8 @@ import {
   creditNotes,
   invoices,
   vendorCredits,
-} from '../../../../connectors/xero/src/2.0/document';
-import { journalEntries } from '../../../../connectors/xero/src/2.0/journal';
+} from '../../src/2.0/document';
+import { journalEntries } from '../../src/2.0/journal';
 import { callContext, mockHttp, reply } from '../mock';
 
 // Shaped as the answers of a demo company on 2026-12-20, after a draft invoice, a draft vendor

@@ -1,6 +1,49 @@
 # @billfold/xero
 
-The Xero connector for [Billfold](https://bluerival.com/oss/billfold). It is not finished: see "Known gaps".
+<img src="https://bluerival.com/oss/billfold/_assets/_mascot/icon_center_300.png" alt="The Billfold emperor penguin" width="180" align="right">
+
+[![Release](https://github.com/BlueRival/billfold-xero-connector/actions/workflows/release.yml/badge.svg)](https://github.com/BlueRival/billfold-xero-connector/actions/workflows/release.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/BlueRival/billfold-xero-connector/badge)](https://scorecard.dev/viewer/?uri=github.com/BlueRival/billfold-xero-connector)
+[![Socket Badge](https://badge.socket.dev/npm/package/@billfold/xero)](https://badge.socket.dev/npm/package/@billfold/xero)
+
+**Reads and writes the books of a Xero organisation through the one interface of Billfold.**
+
+[Documentation](https://bluerival.com/oss/billfold/xero) | [Change log](https://github.com/BlueRival/billfold-xero-connector/blob/main/CHANGELOG.md)
+
+This is the Xero connector for [Billfold](https://bluerival.com/oss/billfold). It is a test release: see "Known gaps".
+Billfold is not affiliated with or endorsed by Xero.
+
+- **One export:** the package gives you `xero`, which you pass to the functions of `@billfold/server`.
+- **Several organisations:** one sign-in reaches every organisation the user connected.
+- **Typed:** ships its types, for `import` and for `require`.
+
+<br clear="right">
+
+## Install
+
+```sh
+npm install @billfold/server @billfold/xero
+```
+
+Node.js 22.18.0 or newer. The first two numbers of the version must match those of `@billfold/server`.
+
+## Quick start
+
+```ts
+import { startSignIn } from '@billfold/server';
+import { xero } from '@billfold/xero';
+
+const started = await startSignIn({
+  connector: xero,
+  options: { clientId: 'your client ID', clientSecret: 'your client secret' },
+  access: 'read',
+  redirectUri: 'https://app.test/callback',
+  state: 'a value that ties the answer to this user',
+});
+if (started.ok) {
+  console.log(started.value.url); // Send the user to this address.
+}
+```
 
 ## Register an app at Xero
 
@@ -28,25 +71,6 @@ One sign-in reaches every organisation the user connected.
 Billfold keeps each organisation under Xero's limits of 60 calls per minute and 5 at once, and 1,000 calls per day,
 the limit of the free plans.
 
-## Live tests
-
-The live tests run the client suite against a Xero demo company, and check that a profit and loss from
-1970-01-01 gives the same earlier years as periods of 365 days. They do not run with the unit tests.
-
-```sh
-npm run test:live -- test/live/xero
-```
-
-They need these environment variables:
-
-| Variable             | What it holds                                                                                            |
-| -------------------- | -------------------------------------------------------------------------------------------------------- |
-| `XERO_CLIENT_ID`     | The client ID of your app.                                                                               |
-| `XERO_CLIENT_SECRET` | The client secret of your app.                                                                           |
-| `XERO_TENANT_ID`     | The tenant ID of the demo company. Never a real organisation: the tests may write.                       |
-| `XERO_TOKENS_FILE`   | The path of a JSON file with the token answer of a sign-in and `obtainedAt`.                             |
-| `XERO_RECORD_TO`     | Optional. The path of a file to append each request and answer to, with their times, one JSON line each. |
-
 ## Known gaps
 
 - Contacts, invoices, bills, credit notes and vendor credits are read and written. Payments and bill payments are
@@ -64,6 +88,45 @@ They need these environment variables:
 - Ledger lines are not read yet. The trial balance, the profit and loss and the balance sheet are read from Xero,
   on the accrual and the cash basis. Billfold computes the aged receivables and payables from the invoices, bills,
   credits and payments it reads, on the accrual basis.
-- Outside the US, a profit and loss whose standard layout groups the multi-currency system accounts into one line
-  is refused as an invalid answer.
+- Outside the US, a profit and loss with currency gains takes one more call for each financial year it touches, and
+  needs the scope `accounting.reports.trialbalance` too.
 - Deleted invoices, bills, credits and draft journals are listed with the time of the delete.
+
+## Live tests
+
+The live tests run the client suite against a Xero demo company, and check that a profit and loss from
+1970-01-01 gives the same earlier years as periods of 365 days. They do not run with the unit tests.
+
+```sh
+npm run test:live
+```
+
+They need these environment variables:
+
+| Variable                | What it holds                                                                                            |
+| ----------------------- | -------------------------------------------------------------------------------------------------------- |
+| `XERO_CLIENT_ID`        | The client ID of your app.                                                                               |
+| `XERO_CLIENT_SECRET`    | The client secret of your app.                                                                           |
+| `XERO_TENANT_ID`        | The tenant ID of the demo company. Never a real organisation: the tests may write.                       |
+| `XERO_CREDENTIALS_FILE` | The path of a file that holds the `credentials` that `finishSignIn` gave. Each refresh writes it again.  |
+| `XERO_RECORD_TO`        | Optional. The path of a file to append each request and answer to, with their times, one JSON line each. |
+
+## Versions and Support
+
+| Version | Branch | What to expect                                  |
+| ------- | ------ | ----------------------------------------------- |
+| `0.x`   | `main` | Any release may change how you use the package. |
+
+## Contribute
+
+[CONTRIBUTING.md](https://github.com/BlueRival/billfold-xero-connector/blob/main/CONTRIBUTING.md) covers how to build
+and test the connector, how to open a pull request, who may merge it and how a change is released.
+
+## Security
+
+Report a vulnerability privately as described in
+[SECURITY.md](https://github.com/BlueRival/billfold-xero-connector/blob/main/SECURITY.md).
+
+## License
+
+MIT. See [LICENSE](https://github.com/BlueRival/billfold-xero-connector/blob/main/LICENSE).

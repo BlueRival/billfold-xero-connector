@@ -5,10 +5,7 @@ import type {
   LogFields,
 } from '@billfold/server/connector';
 import { describe, expect, it } from 'vitest';
-import {
-  creditNotes,
-  vendorCredits,
-} from '../../../../connectors/xero/src/2.0/document';
+import { creditNotes, vendorCredits } from '../../src/2.0/document';
 import { callContext, mockHttp, reply } from '../mock';
 
 // Bodies and answers shaped as sandbox calls of 2026-12-20, with invented values.

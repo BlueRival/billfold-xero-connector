@@ -2,7 +2,7 @@ import { RemoteId } from '@billfold/server';
 import type { ListQuery } from '@billfold/server';
 import type { HttpResponse, JsonValue } from '@billfold/server/connector';
 import { describe, expect, it } from 'vitest';
-import { journalEntries } from '../../../../connectors/xero/src/2.0/journal';
+import { journalEntries } from '../../src/2.0/journal';
 import { callContext, mockHttp, reply } from '../mock';
 
 // Shaped as the ManualJournals, Organisation and TrackingCategories answers of a demo company

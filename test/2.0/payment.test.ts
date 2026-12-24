@@ -1,10 +1,7 @@
 import { RemoteId } from '@billfold/server';
 import type { JsonValue } from '@billfold/server/connector';
 import { describe, expect, it } from 'vitest';
-import {
-  billPayments,
-  payments,
-} from '../../../../connectors/xero/src/2.0/payment';
+import { billPayments, payments } from '../../src/2.0/payment';
 import { callContext, mockHttp, reply } from '../mock';
 
 // Shaped as the Payments answers of a demo company call, 2026-12-20, with invented values.

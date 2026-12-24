@@ -1,7 +1,7 @@
 import type { JsonValue } from '@billfold/server/connector';
 import { describe, expect, it } from 'vitest';
-import { companyOf } from '../../../../connectors/xero/src/2.0/company';
-import { instantFrom } from '../../../../connectors/xero/src/2.0/dates';
+import { companyOf } from '../../src/2.0/company';
+import { instantFrom } from '../../src/2.0/dates';
 import { callContext, mockHttp, reply } from '../mock';
 
 const TENANT = '0e8a5d40-2c3d-4b7a-9f1e-6a2b3c4d5e6f';

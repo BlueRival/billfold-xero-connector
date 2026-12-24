@@ -1,6 +1,6 @@
 import { LocalDate } from '@billfold/server';
 import type { JsonValue } from '@billfold/server/connector';
-import { reports } from '../../../../connectors/xero/src/2.0/reports';
+import { reports } from '../../src/2.0/reports';
 import { callContext, mockHttp, reply } from '../mock';
 
 // Shaped as the Organisation, Accounts, TrialBalance and ProfitAndLoss answers of a demo company

@@ -1,29 +1,25 @@
 // Opens a Xero demo company for the live tests. The variables it needs are listed in
-// connectors/xero/README.md.
+// README.md.
 
 import { connect } from '@billfold/server';
-import type {
-  Connection,
-  Logger,
-  SavedCredentials,
-  UpdateCredentials,
-} from '@billfold/server';
+import type { Connection, Logger, UpdateCredentials } from '@billfold/server';
 import { z } from 'zod';
-import { xero } from '../../../connectors/xero/src/index';
-import { recordingFetch } from '../record';
-import { readTokens, savedFrom, writeTokens } from './tokens';
+import { xero } from '../../src/index';
+import { recordingFetch } from './record';
+import { readSaved, writeSaved } from './saved';
 
 export const Env = z.object({
   XERO_CLIENT_ID: z.string().min(1),
   XERO_CLIENT_SECRET: z.string().min(1),
   // Live tests may write records, so they run against the demo company only.
   XERO_TENANT_ID: z.string().min(1),
-  XERO_TOKENS_FILE: z.string().min(1),
-  // Optional: a file to append each exchange to. See ../record.ts.
+  // The file with the saved credentials of a sign-in. Each refresh writes it again.
+  XERO_CREDENTIALS_FILE: z.string().min(1),
+  // Optional: a file to append each exchange to. See record.ts.
   XERO_RECORD_TO: z.string().min(1).optional(),
 });
 
-// The token and revoke endpoints that connectors/xero/src/auth.ts calls. Both carry tokens.
+// The token and revoke endpoints that src/auth.ts calls. Both carry tokens.
 const isSignIn = (url: string): boolean =>
   url.startsWith('https://identity.xero.com/');
 
@@ -40,17 +36,14 @@ const fetchFor = (record: string | undefined) =>
   record === undefined ? {} : { fetch: recordingFetch(record, isSignIn) };
 
 export async function open(env: z.infer<typeof Env>): Promise<Connection> {
-  const path = env.XERO_TOKENS_FILE;
-  let saved: SavedCredentials = savedFrom(
-    await readTokens(path),
-    env.XERO_TENANT_ID,
-  );
+  const path = env.XERO_CREDENTIALS_FILE;
+  let saved = await readSaved(path);
   // One process holds the file, so a chain of promises is the lock.
-  let turn: Promise<SavedCredentials> = Promise.resolve(saved);
+  let turn = Promise.resolve(saved);
   const updateCredentials: UpdateCredentials = async refresh => {
     turn = turn.then(async () => {
       saved = await refresh(saved);
-      await writeTokens(path, saved);
+      await writeSaved(path, saved);
       return saved;
     });
     return await turn;
