@@ -47,7 +47,7 @@ describe('what a Xero connection may read', () => {
     const profit = 'accounting.reports.profitandloss.read';
     expect(reportsOf([trial, profit])).toEqual([]);
     expect(reportsOf([trial, settings])).toEqual([]);
-    expect(reportsOf([profit, settings])).toEqual(['profit_and_loss']);
+    expect(reportsOf([profit, settings])).toEqual([]);
     expect(reportsOf([trial, profit, settings])).toEqual([
       'trial_balance',
       'profit_and_loss',

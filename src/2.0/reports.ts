@@ -3,16 +3,12 @@
 // - https://developer.xero.com/documentation/api/accounting/reports (TrialBalance with date and
 //   paymentsOnly; ProfitAndLoss with fromDate, toDate, standardLayout and paymentsOnly; "Set this to
 //   true to get cash transactions only")
-// - https://developer.xero.com/documentation/api/accounting/accounts (Class, and the SystemAccount
-//   RETAINEDEARNINGS)
-// - https://developer.xero.com/documentation/api/accounting/organisation (BaseCurrency)
 // Settled with demo company calls on 2026-12-20:
 // - the trial balance folds the net income of every earlier fiscal year into the retained earnings
 //   account, and shows the income and expense accounts for the current fiscal year only;
 // - the profit and loss refuses a period of more than 365 days (400, ErrorNumber 10), which the
 //   page does not state. A period that starts on 1970-01-01 is the exception: it may end on any day
 //   and takes in every earlier transaction. A period that starts on 1900-01-01 gives only zeros;
-// - archived accounts are listed by Accounts, so the chart holds every account a report names;
 // - the BalanceSheet report is for the end of the month of the date given, as the page says, so the
 //   balance sheet is read from the trial balance of the day. At 2026-12-31 its asset, liability and
 //   equity rows were those of the BalanceSheet report, and its income and expense rows came to the
@@ -29,108 +25,22 @@ import type {
   ReportHandlers,
   Result,
 } from '@billfold/server/connector';
-import { RemoteId } from '@billfold/server';
-import type { CurrencyCode, ReportBasis } from '@billfold/server';
-import { z } from 'zod';
-import { currencyOf } from './currency';
-import { profitAndLossOf, ReportLines, trialBalanceOf } from './map/report';
-import type { Balance, Line } from './map/report';
-import { readOf } from './request';
+import type { RemoteId, ReportBasis } from '@billfold/server';
+import { gainsSplit } from './currency-gains';
+import { profitAndLossOf, sumOf } from './map/report';
+import type { Balance } from './map/report';
+import {
+  balancesOf,
+  basicsOf,
+  basisOf,
+  dayAfter,
+  trialBalanceOn,
+} from './report-calls';
+import type { Asked, Basics } from './report-calls';
 
 /** The first day of a profit and loss that takes in every earlier transaction. */
 const FIRST_DAY = '1970-01-01';
 const LONGEST_DAYS = 365;
-const DAY_MS = 86_400_000;
-
-const dayAfter = (date: string, days: number): string =>
-  new Date(new Date(`${date}T00:00:00Z`).getTime() + days * DAY_MS)
-    .toISOString()
-    .slice(0, 10);
-
-/** The accounts of the chart that a report needs to know about. */
-interface Chart {
-  /** The accounts of the class REVENUE, which the profit and loss shows as positive for a credit. */
-  readonly credits: ReadonlySet<RemoteId>;
-  /** The accounts of the classes REVENUE and EXPENSE, which a fiscal year closes. */
-  readonly incomes: ReadonlySet<RemoteId>;
-  /** The one retained earnings account, or nothing when there is not exactly one. */
-  readonly retainedId: RemoteId | undefined;
-}
-
-const ChartAnswer = z
-  .object({
-    Accounts: z.array(
-      z.object({
-        AccountID: RemoteId,
-        Class: z.string().optional(),
-        SystemAccount: z.string().optional(),
-      }),
-    ),
-  })
-  .transform(({ Accounts }): Chart => {
-    const retained = Accounts.filter(
-      ({ SystemAccount }) => SystemAccount === 'RETAINEDEARNINGS',
-    );
-    const ofClass = (...classes: readonly string[]): Set<RemoteId> =>
-      new Set(
-        Accounts.filter(({ Class = '' }) => classes.includes(Class)).map(
-          ({ AccountID }) => AccountID,
-        ),
-      );
-    return {
-      credits: ofClass('REVENUE'),
-      incomes: ofClass('REVENUE', 'EXPENSE'),
-      retainedId: retained.length === 1 ? retained[0]?.AccountID : undefined,
-    };
-  });
-
-/** What every report reads before the report itself. */
-interface Basics {
-  readonly currency: CurrencyCode;
-  readonly chart: Chart;
-}
-
-async function basicsOf(
-  ctx: CallContext,
-  operation: string,
-): Promise<Result<Basics>> {
-  const currency = await currencyOf(ctx, operation);
-  if (!currency.ok) {
-    return currency;
-  }
-  const request = readOf(ctx, { path: 'Accounts', operation });
-  const chart = await ctx.http.json(request, ChartAnswer);
-  return chart.ok
-    ? ok({ currency: currency.value, chart: chart.value.value })
-    : chart;
-}
-
-/** One report to read, and how to map it. */
-interface Asked {
-  readonly path: string;
-  readonly operation: string;
-  readonly query: Readonly<Record<string, string>>;
-  readonly map: (lines: readonly Line[]) => readonly Balance[] | undefined;
-}
-
-/** The balances of one report, or `response_invalid` when they could not be read. */
-async function balancesOf(
-  ctx: CallContext,
-  { path, operation, query, map }: Asked,
-): Promise<Result<readonly Balance[]>> {
-  const request = readOf(ctx, { path: `Reports/${path}`, operation, query });
-  const found = await ctx.http.json(request, ReportLines);
-  if (!found.ok) {
-    return found;
-  }
-  const balances = map(found.value.value);
-  return balances === undefined
-    ? err(createError('response_invalid'))
-    : ok(balances);
-}
-
-const basisOf = (basis: ReportBasis): Readonly<Record<string, string>> =>
-  basis === 'cash' ? { paymentsOnly: 'true' } : {};
 
 /** One period of the profit and loss, read as it is laid out by default. */
 interface Period {
@@ -202,7 +112,12 @@ async function profitAndLoss(
     }
     lists.push(found.value);
   }
-  return ok(totalOf(lists));
+  const period = { from, to, basis, operation };
+  const balances = await gainsSplit(ctx, basics.value, {
+    period,
+    shown: lists.flat(),
+  });
+  return balances.ok ? ok(totalOf([balances.value])) : balances;
 }
 
 /** What Xero folded into retained earnings: the balances of every earlier fiscal year. */
@@ -210,9 +125,6 @@ interface Folded {
   readonly retainedId: RemoteId;
   readonly prior: readonly Balance[];
 }
-
-const sumOf = (balances: readonly Balance[]): number =>
-  balances.reduce((sum, { balance }) => sum + balance, 0);
 
 /** The trial balance with the earlier years moved out of retained earnings and back to their accounts. */
 const unfold = (
@@ -270,7 +182,7 @@ async function foldedOf(
 
 /** What a report of one day is made from. */
 interface Closed {
-  readonly chart: Chart;
+  readonly basics: Basics;
   /** The trial balance of the day, as Xero shows it. */
   readonly shown: readonly Balance[];
   readonly folded: Folded;
@@ -282,19 +194,16 @@ async function closedOf(ctx: CallContext, day: Day): Promise<Result<Closed>> {
   if (!basics.ok) {
     return basics;
   }
-  const { currency, chart } = basics.value;
-  const shown = await balancesOf(ctx, {
-    path: 'TrialBalance',
-    operation: day.operation,
-    query: { date: day.asOf, ...basisOf(day.basis) },
-    map: lines => trialBalanceOf(lines, currency),
+  const shown = await trialBalanceOn(ctx, basics.value, {
+    ...day,
+    date: day.asOf,
   });
   if (!shown.ok) {
     return shown;
   }
   const folded = await foldedOf(ctx, basics.value, day);
   return folded.ok
-    ? ok({ chart, shown: shown.value, folded: folded.value })
+    ? ok({ basics: basics.value, shown: shown.value, folded: folded.value })
     : folded;
 }
 
@@ -302,13 +211,21 @@ async function trialBalance(
   ctx: CallContext,
   request: NativeRequests['trial_balance'],
 ): Promise<Result<Balances>> {
-  const closed = await closedOf(ctx, {
-    ...request,
-    operation: 'report.trial_balance',
+  const operation = 'report.trial_balance';
+  const closed = await closedOf(ctx, { ...request, operation });
+  if (!closed.ok) {
+    return closed;
+  }
+  const { basics, shown, folded } = closed.value;
+  const { basis, fiscalYearStart } = request;
+  const to = dayAfter(fiscalYearStart, -1);
+  const prior = await gainsSplit(ctx, basics, {
+    period: { from: FIRST_DAY, to, basis, operation },
+    shown: folded.prior,
   });
-  return closed.ok
-    ? ok(unfold(closed.value.shown, closed.value.folded))
-    : closed;
+  return prior.ok
+    ? ok(unfold(shown, { ...folded, prior: prior.value }))
+    : prior;
 }
 
 async function balanceSheet(
@@ -322,8 +239,8 @@ async function balanceSheet(
   if (!closed.ok) {
     return closed;
   }
-  const { shown, folded, chart } = closed.value;
-  return ok(split(shown, folded, chart.incomes));
+  const { shown, folded, basics } = closed.value;
+  return ok(split(shown, folded, basics.chart.incomes));
 }
 
 export const reports: ReportHandlers = {

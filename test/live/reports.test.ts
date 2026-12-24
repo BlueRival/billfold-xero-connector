@@ -61,3 +61,50 @@ test('a profit and loss from 1970-01-01 gives what periods of 365 days add up to
   expect(profit.value.netIncome[0]).not.toBe(0);
   expect(retainedOf(sheet.value.rows)).toEqual(profit.value.netIncome[0]);
 });
+
+/** The amount of each account in the profit and loss. */
+async function profitByAccount(
+  from: LocalDate,
+  to: LocalDate,
+): Promise<ReadonlyMap<string, number>> {
+  const profit = await connection.reports.profitAndLoss({
+    from,
+    to,
+    basis: 'accrual',
+  });
+  if (!profit.ok) {
+    throw new Error(`the profit and loss failed: ${profit.error.code}`);
+  }
+  return new Map(
+    profit.value.rows.flatMap((row): (readonly [string, number])[] =>
+      row.accountId === undefined ? [] : [[row.accountId, row.amounts[0] ?? 0]],
+    ),
+  );
+}
+
+const listed = (
+  amounts: ReadonlyMap<string, number>,
+): readonly (readonly [string, number])[] =>
+  [...amounts]
+    .filter(([, amount]) => amount !== 0)
+    .toSorted(([a], [b]) => a.localeCompare(b));
+
+// Outside the US Xero shows all currency gains in one row, which the connector splits with the
+// trial balances of other days for each of these periods.
+test('two parts of a period add up to the whole for each account', async () => {
+  const today = LocalDate.parse(new Date().toISOString().slice(0, 10));
+  const start = LocalDate.parse(
+    `${String(Number(today.slice(0, 4)) - 3)}-01-01`,
+  );
+  const middle = LocalDate.parse(`${today.slice(0, 4)}-01-31`);
+  const next = LocalDate.parse(`${today.slice(0, 4)}-02-01`);
+  const whole = await profitByAccount(start, today);
+  const first = await profitByAccount(start, middle);
+  const second = await profitByAccount(next, today);
+  const added = new Map(first);
+  for (const [id, amount] of second) {
+    added.set(id, (added.get(id) ?? 0) + amount);
+  }
+  expect(whole.size).toBeGreaterThan(0);
+  expect(listed(added)).toEqual(listed(whole));
+});

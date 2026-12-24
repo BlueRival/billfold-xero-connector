@@ -5,8 +5,8 @@
 // accounting.payments covers payments, accounting.manualjournals covers manual journals, and
 // accounting.reports.trialbalance and accounting.reports.profitandloss cover those two reports. A
 // document may also read tracking categories, and a manual journal or a report the Organisation and
-// the accounts, which accounting.settings covers. The trial balance also reads a profit and loss, and the balance sheet
-// reads both. Core computes an aged report from documents, payments and contacts.
+// the accounts, which accounting.settings covers. The trial balance, the profit and loss and the
+// balance sheet each read both reports. Core computes an aged report from documents, payments and contacts.
 // A user may grant fewer scopes than were asked for, so a type whose scope was not granted is left
 // out of the capabilities, and so is a report. A type whose own scope was granted only with
 // `.read` keeps its reads. The first area of each type is its own; the others are read only.
@@ -41,7 +41,12 @@ const AREAS: Readonly<Record<string, readonly string[]>> = {
     'accounting.reports.profitandloss',
     'accounting.settings',
   ],
-  profit_and_loss: ['accounting.reports.profitandloss', 'accounting.settings'],
+  // The profit and loss reads the trial balance to split its currency gains (currency-gains.ts).
+  profit_and_loss: [
+    'accounting.reports.trialbalance',
+    'accounting.reports.profitandloss',
+    'accounting.settings',
+  ],
   // The balance sheet is read from the trial balance of the day (reports.ts).
   balance_sheet: [
     'accounting.reports.trialbalance',
