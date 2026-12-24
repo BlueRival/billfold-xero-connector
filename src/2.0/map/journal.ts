@@ -7,8 +7,8 @@
 // A manual journal names no currency, so it is in the base currency of the organisation, which the
 // caller passes. A line that moves no money, such as a blank line, has no unified equivalent.
 
-import { JournalEntry } from 'billfold';
-import type { CurrencyCode } from 'billfold';
+import { JournalEntry } from '@billfold/core';
+import type { CurrencyCode } from '@billfold/core';
 import { z } from 'zod';
 import { LEFT_OUT, dateOf, moneyIn, present, timesOf } from './common';
 import type { Mapped, Money } from './common';

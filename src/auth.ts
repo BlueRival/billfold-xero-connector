@@ -6,7 +6,13 @@
 // - https://developer.xero.com/documentation/guides/oauth2/scopes
 // The `scope` field of the token answer is not on those pages; a sandbox sign-in returned it.
 
-import { Credentials, Tenant, createError, err, ok } from 'billfold/connector';
+import {
+  Credentials,
+  Tenant,
+  createError,
+  err,
+  ok,
+} from '@billfold/core/connector';
 import type {
   AuthContext,
   Classification,
@@ -14,7 +20,7 @@ import type {
   HttpRequest,
   HttpResponse,
   Result,
-} from 'billfold/connector';
+} from '@billfold/core/connector';
 import { z } from 'zod';
 import { readJson } from './json';
 import type { Settings } from './options';

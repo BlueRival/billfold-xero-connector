@@ -9,8 +9,8 @@
     "outDir": "./dist",
     "declaration": true,
     "paths": {
-      "billfold": ["../../dist/index.d.ts"],
-      "billfold/connector": ["../../dist/connector.d.ts"]
+      "@billfold/core": ["../../dist/index.d.ts"],
+      "@billfold/core/connector": ["../../dist/connector.d.ts"]
     }
   },
   "include": ["src/**/*.ts", "src/**/*.mts"]

@@ -18,16 +18,16 @@
 // TaxType code TAX002 cannot be used when Line Amount Types is set to NoTax"), so such a line names
 // NONE, which was accepted (billfold#128). The Australian version has no NONE: unsettled.
 
-import { fromMinorUnits } from 'billfold';
+import { fromMinorUnits } from '@billfold/core';
 import type {
   CreditNoteUpdate,
   CurrencyCode,
   DocumentLineWrite,
   InvoiceUpdate,
   TaxMode,
-} from 'billfold';
-import { ok } from 'billfold/connector';
-import type { JsonValue, Result } from 'billfold/connector';
+} from '@billfold/core';
+import { ok } from '@billfold/core/connector';
+import type { JsonValue, Result } from '@billfold/core/connector';
 import { currencyRateOf } from './common';
 
 /** The tax type of a line that names no tax rate, where the tax mode needs one. */

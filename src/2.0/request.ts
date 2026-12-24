@@ -10,7 +10,11 @@
 // Sandbox calls, 2026-12-20: a time in the header finds the records changed at or after the start
 // of that second, so a record changed within the second is found.
 
-import type { CallContext, HttpRequest, JsonValue } from 'billfold/connector';
+import type {
+  CallContext,
+  HttpRequest,
+  JsonValue,
+} from '@billfold/core/connector';
 
 const BASE = 'https://api.xero.com/api.xro/2.0';
 

@@ -1,5 +1,5 @@
-import { Capabilities } from 'billfold';
-import { Credentials, capabilitiesOf } from 'billfold/connector';
+import { Capabilities } from '@billfold/core';
+import { Credentials, capabilitiesOf } from '@billfold/core/connector';
 import { describe, expect, it } from 'vitest';
 import { xero } from '../../../../connectors/xero/src';
 import { adapterOf } from '../../../../connectors/xero/src/2.0';

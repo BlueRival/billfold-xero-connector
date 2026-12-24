@@ -8,10 +8,10 @@
 // A payment pays one document, so it carries the document of its one allocation. Xero takes the
 // contact and the currency from that document; the create checks them before it sends this.
 
-import { fromMinorUnits } from 'billfold';
-import type { BillPaymentCreate, PaymentCreate } from 'billfold';
-import { ok } from 'billfold/connector';
-import type { Result } from 'billfold/connector';
+import { fromMinorUnits } from '@billfold/core';
+import type { BillPaymentCreate, PaymentCreate } from '@billfold/core';
+import { ok } from '@billfold/core/connector';
+import type { Result } from '@billfold/core/connector';
 import { currencyRateOf } from './common';
 import type { Body } from './document-body';
 

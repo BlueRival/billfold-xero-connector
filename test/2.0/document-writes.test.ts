@@ -4,8 +4,8 @@ import {
   InvoiceCreate,
   InvoiceUpdate,
   RemoteId,
-} from 'billfold';
-import type { HttpRequest, JsonValue } from 'billfold/connector';
+} from '@billfold/core';
+import type { HttpRequest, JsonValue } from '@billfold/core/connector';
 import { describe, expect, it } from 'vitest';
 import {
   creditNotes,

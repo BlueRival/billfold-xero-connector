@@ -4,8 +4,8 @@
 // "Daily Limit: 1,000 calls per day for free plans, 5,000 calls per day for paid plans"; per app
 // "App Minute Limit: 10,000 calls per minute". The daily quota given is the lower one.
 
-import { AdapterId } from 'billfold/connector';
-import type { Adapter } from 'billfold/connector';
+import { AdapterId } from '@billfold/core/connector';
+import type { Adapter } from '@billfold/core/connector';
 import { accounts } from './account';
 import {
   ACCOUNT,

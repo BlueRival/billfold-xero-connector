@@ -1,7 +1,7 @@
 // A mock of the HttpClient that core hands a connector. It answers each request with the next
 // reply, through the connector's classifier and schema, and keeps what was sent.
 
-import type { BillfoldError } from 'billfold';
+import type { BillfoldError } from '@billfold/core';
 import type {
   AuthContext,
   Classification,
@@ -11,8 +11,14 @@ import type {
   HttpRequest,
   HttpResponse,
   JsonValue,
-} from 'billfold/connector';
-import { Credentials, Tenant, createError, err, ok } from 'billfold/connector';
+} from '@billfold/core/connector';
+import {
+  Credentials,
+  Tenant,
+  createError,
+  err,
+  ok,
+} from '@billfold/core/connector';
 import { FakeClock } from '../../../src/testkit/clock';
 import { mockLogger } from '../../../src/testkit/logger';
 import { classifyOAuth } from '../../../connectors/xero/src/auth';

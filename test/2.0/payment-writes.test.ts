@@ -1,5 +1,5 @@
-import { BillPaymentCreate, PaymentCreate, RemoteId } from 'billfold';
-import type { JsonValue } from 'billfold/connector';
+import { BillPaymentCreate, PaymentCreate, RemoteId } from '@billfold/core';
+import type { JsonValue } from '@billfold/core/connector';
 import { describe, expect, it } from 'vitest';
 import { paymentBody } from '../../../../connectors/xero/src/2.0/map/payment-body';
 import {

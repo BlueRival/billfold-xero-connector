@@ -5,8 +5,8 @@
 // of CurrencyRate are always [Foreign Currency] PER [Base Currency]"), so the unified exchange
 // rate, home currency per foreign currency, is its inverse.
 
-import { toMinorUnits } from 'billfold';
-import type { CurrencyCode, RecordStatus } from 'billfold';
+import { toMinorUnits } from '@billfold/core';
+import type { CurrencyCode, RecordStatus } from '@billfold/core';
 import { instantFrom } from '../dates';
 
 /** Marks a record that has no unified equivalent. Lists leave it out; a read answers not_found. */

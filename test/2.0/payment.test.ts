@@ -1,5 +1,5 @@
-import { RemoteId } from 'billfold';
-import type { JsonValue } from 'billfold/connector';
+import { RemoteId } from '@billfold/core';
+import type { JsonValue } from '@billfold/core/connector';
 import { describe, expect, it } from 'vitest';
 import {
   billPayments,

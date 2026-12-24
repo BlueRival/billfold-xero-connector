@@ -10,16 +10,16 @@
 // characters is kept whole and one of 4001 refused; an amount over the outstanding amount is a
 // validation error; deleting a deleted payment is a validation error.
 
-import { BillPayment, Payment } from 'billfold';
-import type { RemoteId } from 'billfold';
-import { createError, err, ok } from 'billfold/connector';
+import { BillPayment, Payment } from '@billfold/core';
+import type { RemoteId } from '@billfold/core';
+import { createError, err, ok } from '@billfold/core/connector';
 import type {
   CallContext,
   HandlerOf,
   JsonValue,
   ObjectHandler,
   Result,
-} from 'billfold/connector';
+} from '@billfold/core/connector';
 import { z } from 'zod';
 import type { Body } from './map/document-body';
 import { PaymentSource, paymentFrom } from './map/payment';

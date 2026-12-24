@@ -10,7 +10,7 @@
 // state the answer; a live run on 2026-12-20 got a ValidationException with the message in IN_USE
 // for an update of such a credit note, so it reads as rejected, record_in_use (billfold#133).
 
-import type { Classification, HttpResponse } from 'billfold/connector';
+import type { Classification, HttpResponse } from '@billfold/core/connector';
 import { z } from 'zod';
 import { readJson } from '../json';
 

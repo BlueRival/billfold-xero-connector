@@ -1,5 +1,5 @@
-import { Instant } from 'billfold';
-import type { HttpResponse } from 'billfold/connector';
+import { Instant } from '@billfold/core';
+import type { HttpResponse } from '@billfold/core/connector';
 import { describe, expect, it } from 'vitest';
 import {
   bills,

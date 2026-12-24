@@ -1,6 +1,6 @@
-import { RemoteId } from 'billfold';
-import type { ContactCreate, ContactUpdate } from 'billfold';
-import type { JsonValue } from 'billfold/connector';
+import { RemoteId } from '@billfold/core';
+import type { ContactCreate, ContactUpdate } from '@billfold/core';
+import type { JsonValue } from '@billfold/core/connector';
 import { describe, expect, it } from 'vitest';
 import { contacts } from '../../../../connectors/xero/src/2.0/contact';
 import { callContext, mockHttp, reply } from '../mock';

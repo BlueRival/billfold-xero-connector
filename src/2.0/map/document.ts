@@ -13,8 +13,8 @@
 // Xero gave a voided invoice AmountDue 0 in a list and its total when read by id (live run,
 // billfold#132).
 
-import { CurrencyCode } from 'billfold';
-import type { DocumentStatus, TaxMode } from 'billfold';
+import { CurrencyCode } from '@billfold/core';
+import type { DocumentStatus, TaxMode } from '@billfold/core';
 import { z } from 'zod';
 import {
   LEFT_OUT,
