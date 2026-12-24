@@ -1,13 +1,13 @@
 // Opens a Xero demo company for the live tests. The variables it needs are listed in
 // connectors/xero/README.md.
 
-import { connect } from '@billfold/core';
+import { connect } from '@billfold/server';
 import type {
   Connection,
   Logger,
   SavedCredentials,
   UpdateCredentials,
-} from '@billfold/core';
+} from '@billfold/server';
 import { z } from 'zod';
 import { xero } from '../../../connectors/xero/src/index';
 import { recordingFetch } from '../record';

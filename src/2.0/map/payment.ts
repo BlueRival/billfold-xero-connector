@@ -8,8 +8,8 @@
 // notes, prepayments and overpayments are other payment types, which have no unified equivalent.
 // The contact and the currency are those of the document. A deleted payment is void.
 
-import { CurrencyCode } from '@billfold/core';
-import type { PaymentStatus } from '@billfold/core';
+import { CurrencyCode } from '@billfold/server';
+import type { PaymentStatus } from '@billfold/server';
 import { z } from 'zod';
 import { LEFT_OUT, dateOf, moneyIn, present, rateOf, timesOf } from './common';
 import type { Mapped } from './common';

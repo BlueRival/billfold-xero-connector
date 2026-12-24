@@ -8,10 +8,10 @@
 // with an allocation cannot be voided ("This document cannot be edited as it has a payment or
 // credit note allocated to it"), so an undo deletes the allocations first; the DELETE answers 200.
 
-import { fromMinorUnits } from '@billfold/core';
-import type { CurrencyCode } from '@billfold/core';
-import { createError, err, ok } from '@billfold/core/connector';
-import type { CallContext, Result } from '@billfold/core/connector';
+import { fromMinorUnits } from '@billfold/server';
+import type { CurrencyCode } from '@billfold/server';
+import { createError, err, ok } from '@billfold/server/connector';
+import type { CallContext, Result } from '@billfold/server/connector';
 import { z } from 'zod';
 import type { Body } from './map/document-body';
 import { checkOwed } from './owed-checks';

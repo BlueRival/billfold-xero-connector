@@ -16,14 +16,14 @@
 // Then a line without a tax rate names NONE, so the default of its account adds no tax. Otherwise
 // it is sent NoTax.
 
-import { fromMinorUnits } from '@billfold/core';
+import { fromMinorUnits } from '@billfold/server';
 import type {
   CurrencyCode,
   JournalEntryUpdate,
   JournalLineWrite,
-} from '@billfold/core';
-import { ok } from '@billfold/core/connector';
-import type { JsonValue, Result } from '@billfold/core/connector';
+} from '@billfold/server';
+import { ok } from '@billfold/server/connector';
+import type { JsonValue, Result } from '@billfold/server/connector';
 import { NO_TAX } from './document-body';
 import type { Body } from './document-body';
 

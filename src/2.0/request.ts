@@ -14,7 +14,7 @@ import type {
   CallContext,
   HttpRequest,
   JsonValue,
-} from '@billfold/core/connector';
+} from '@billfold/server/connector';
 
 const BASE = 'https://api.xero.com/api.xro/2.0';
 

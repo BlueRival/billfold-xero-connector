@@ -11,10 +11,10 @@
 // an unknown contact or TaxType is refused without naming the field. TaxRates/{unknown} is 404.
 // Items are read for their codes in document.ts.
 
-import { createError, err, ok } from '@billfold/core/connector';
-import type { CallContext, Result } from '@billfold/core/connector';
+import { createError, err, ok } from '@billfold/server/connector';
+import type { CallContext, Result } from '@billfold/server/connector';
 import { z } from 'zod';
-import type { TrackingRef } from '@billfold/core';
+import type { TrackingRef } from '@billfold/server';
 import { readById, readOne } from './reads';
 import type { Listed } from './reads';
 

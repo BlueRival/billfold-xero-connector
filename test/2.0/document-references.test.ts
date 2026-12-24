@@ -3,8 +3,8 @@ import {
   InvoiceCreate,
   InvoiceUpdate,
   RemoteId,
-} from '@billfold/core';
-import type { HttpResponse } from '@billfold/core/connector';
+} from '@billfold/server';
+import type { HttpResponse } from '@billfold/server/connector';
 import { describe, expect, it } from 'vitest';
 import { invoices } from '../../../../connectors/xero/src/2.0/document';
 import { callContext, mockHttp, reply } from '../mock';

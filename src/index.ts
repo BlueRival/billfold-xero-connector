@@ -1,7 +1,7 @@
 // The Xero connector for Billfold. This package exports this one value.
 
-import { ConnectorId, ok } from '@billfold/core/connector';
-import type { Connector } from '@billfold/core/connector';
+import { ConnectorId, ok } from '@billfold/server/connector';
+import type { Connector } from '@billfold/server/connector';
 import { adapterOf } from './2.0';
 import { inspect } from './2.0/inspect';
 import { authOf } from './auth';

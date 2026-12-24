@@ -9,14 +9,14 @@
 // journal were deleted: a where filter on Type and Status with If-Modified-Since answers just the
 // deleted record, and its UpdatedDateUTC is the time of the delete.
 
-import { createError, err, ok } from '@billfold/core/connector';
+import { createError, err, ok } from '@billfold/server/connector';
 import type {
   CallContext,
   ObjectHandler,
   Result,
-} from '@billfold/core/connector';
-import { DeletedRecord } from '@billfold/core';
-import type { Page } from '@billfold/core';
+} from '@billfold/server/connector';
+import { DeletedRecord } from '@billfold/server';
+import type { Page } from '@billfold/server';
 import { z } from 'zod';
 import { instantFrom } from './dates';
 import type { Sources } from './reads-then';

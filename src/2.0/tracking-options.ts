@@ -5,8 +5,8 @@
 // name into the id. Option names are unique within a category, ignoring case (a call against a demo
 // company, 2026-12-20); a name that still matches two options is not guessed.
 
-import { ok } from '@billfold/core/connector';
-import type { CallContext, Result } from '@billfold/core/connector';
+import { ok } from '@billfold/server/connector';
+import type { CallContext, Result } from '@billfold/server/connector';
 import { z } from 'zod';
 import type { OptionOf } from './map/tracking';
 import { readOf } from './request';

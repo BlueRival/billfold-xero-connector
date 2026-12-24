@@ -2,9 +2,9 @@
 // the app's Configuration page in the Xero developer portal:
 // https://developer.xero.com/documentation/guides/oauth2/auth-flow
 
-import { createError, err, ok } from '@billfold/core/connector';
-import type { Result } from '@billfold/core/connector';
-import type { ConfigField, Options } from '@billfold/core';
+import { createError, err, ok } from '@billfold/server/connector';
+import type { Result } from '@billfold/server/connector';
+import type { ConfigField, Options } from '@billfold/server';
 import { z } from 'zod';
 
 const WHERE = 'The Configuration page of the app in the Xero developer portal.';

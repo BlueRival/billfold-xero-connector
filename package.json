@@ -44,10 +44,10 @@
     "zod": "4.6.7"
   },
   "peerDependencies": {
-    "@billfold/core": "0.0.x"
+    "@billfold/server": "0.0.x"
   },
   "peerDependenciesMeta": {
-    "@billfold/core": {
+    "@billfold/server": {
       "optional": true
     }
   }

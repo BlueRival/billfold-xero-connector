@@ -1,5 +1,5 @@
-import { RemoteId } from '@billfold/core';
-import type { JsonValue } from '@billfold/core/connector';
+import { RemoteId } from '@billfold/server';
+import type { JsonValue } from '@billfold/server/connector';
 import { describe, expect, it } from 'vitest';
 import { items } from '../../../../connectors/xero/src/2.0/item';
 import { callContext, mockHttp, reply } from '../mock';

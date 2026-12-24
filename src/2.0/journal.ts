@@ -15,9 +15,13 @@
 // write names are read first (references.ts). A change, void or delete reads the journal first,
 // so one that is not there, or is deleted, answers not_found and nothing is written.
 
-import type { CurrencyCode, JournalEntry, RemoteId } from '@billfold/core';
-import { createError, err, ok } from '@billfold/core/connector';
-import type { CallContext, HandlerOf, Result } from '@billfold/core/connector';
+import type { CurrencyCode, JournalEntry, RemoteId } from '@billfold/server';
+import { createError, err, ok } from '@billfold/server/connector';
+import type {
+  CallContext,
+  HandlerOf,
+  Result,
+} from '@billfold/server/connector';
 import { z } from 'zod';
 import { currencyOf } from './currency';
 import type { Mapped } from './map/common';

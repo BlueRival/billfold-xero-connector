@@ -2,7 +2,7 @@
 // Contacts, documents, payments and journal entries are written; every other record is read only
 // for now. The reasons for each field are in the header of its handler.
 
-import type { FieldCapability } from '@billfold/core';
+import type { FieldCapability } from '@billfold/server';
 
 const READ = {
   read: true,

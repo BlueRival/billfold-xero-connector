@@ -1,7 +1,7 @@
 // The scopes the connector asks for. Xero apps made after 2 March 2026 use the granular scopes:
 // https://developer.xero.com/documentation/guides/oauth2/scopes
 
-import type { Access } from '@billfold/core';
+import type { Access } from '@billfold/server';
 
 // Each area that can be read and written: the read scope adds `.read`.
 const WRITABLE = [

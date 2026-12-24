@@ -11,14 +11,14 @@
 // out of the capabilities, and so is a report. A type whose own scope was granted only with
 // `.read` keeps its reads. The first area of each type is its own; the others are read only.
 
-import { capabilitiesOf, ok } from '@billfold/core/connector';
-import type { Capabilities, Operation } from '@billfold/core';
+import { capabilitiesOf, ok } from '@billfold/server/connector';
+import type { Capabilities, Operation } from '@billfold/server';
 import type {
   Adapter,
   CallContext,
   Inspection,
   Result,
-} from '@billfold/core/connector';
+} from '@billfold/server/connector';
 import { canRead, canWrite } from '../scopes';
 
 const AREAS: Readonly<Record<string, readonly string[]>> = {

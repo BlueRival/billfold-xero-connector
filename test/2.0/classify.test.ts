@@ -1,4 +1,4 @@
-import type { Classification } from '@billfold/core/connector';
+import type { Classification } from '@billfold/server/connector';
 import { describe, expect, it } from 'vitest';
 import { classify } from '../../../../connectors/xero/src/2.0/classify';
 

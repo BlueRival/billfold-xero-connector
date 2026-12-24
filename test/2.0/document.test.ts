@@ -1,6 +1,6 @@
-import { RemoteId } from '@billfold/core';
-import type { ListQuery } from '@billfold/core';
-import type { JsonValue } from '@billfold/core/connector';
+import { RemoteId } from '@billfold/server';
+import type { ListQuery } from '@billfold/server';
+import type { JsonValue } from '@billfold/server/connector';
 import { describe, expect, it } from 'vitest';
 import {
   bills,
