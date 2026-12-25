@@ -3,6 +3,8 @@
 <img src="https://bluerival.com/oss/billfold/_assets/_mascot/icon_center_300.png" alt="The Billfold emperor penguin" width="180" align="right">
 
 [![Release](https://github.com/BlueRival/billfold-xero-connector/actions/workflows/release.yml/badge.svg)](https://github.com/BlueRival/billfold-xero-connector/actions/workflows/release.yml)
+[![codecov](https://codecov.io/gh/BlueRival/billfold-xero-connector/branch/main/graph/badge.svg)](https://codecov.io/gh/BlueRival/billfold-xero-connector)
+[![Quality Gate Status](https://sonarqube.us/api/project_badges/measure?project=BlueRival_billfold-xero-connector&metric=alert_status)](https://sonarqube.us/summary/new_code?id=BlueRival_billfold-xero-connector)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/BlueRival/billfold-xero-connector/badge)](https://scorecard.dev/viewer/?uri=github.com/BlueRival/billfold-xero-connector)
 [![Socket Badge](https://badge.socket.dev/npm/package/@billfold/xero)](https://badge.socket.dev/npm/package/@billfold/xero)
 
