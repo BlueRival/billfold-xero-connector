@@ -193,7 +193,7 @@ export const contacts: HandlerOf<'contact'> = {
   }),
   get: readContact,
   // Core lets through only a contact with neither role.
-  create: async (ctx, input) => {
+  create: async (ctx, input, options) => {
     const { body, issues } = contactBody(input);
     return issues.length > 0
       ? unsupported(issues)
@@ -202,6 +202,7 @@ export const contacts: HandlerOf<'contact'> = {
           path: 'Contacts',
           operation: 'contact.create',
           body,
+          ...options,
         });
   },
   update: async (ctx, id, changes) => {

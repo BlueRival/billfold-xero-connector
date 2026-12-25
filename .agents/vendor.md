@@ -85,7 +85,7 @@ Fact gathering only. Retrieved 2026-12-12. Abbreviations for sources: DEV = http
 - Early/Starter Xero plan: 20 approved AR invoices and 5 AP invoices per month; over limit gives HTTP 400 "You have reached the limit of invoices you can approve."
 - High volume threshold: Journals returns max 100 per call. Changelog: threshold limits on key GET endpoints from 1 September 2024 (full list not read; the changelog excerpt says similar to the limit already on GET Payments).
 - Invoice email daily limit: 429 without Retry-After (target 14 January 2027).
-- Idempotency: header Idempotency-Key, "128 character max" (SPEC parameter idempotencyKey; guide https://developer.xero.com/documentation/guides/idempotent-requests/idempotency/ not read).
+- Idempotency: header Idempotency-Key, "128 character max" (SPEC parameter idempotencyKey; guide https://developer.xero.com/documentation/guides/idempotent-requests/idempotency/, read 2026-12-24: a key is kept for 6 minutes from the first call; the same key with another URL, method or body gives 400; the answer is kept whatever it was, internal errors included).
 
 ## 6. Pagination, filtering, incremental sync (DEV/documentation/api/accounting/requests-and-responses unless stated)
 - Paging: query page=1.. and pageSize. Quote: "The default page size is 100, with a maximum of 1000 and a minimum of 1." Out of range values are clamped. Paged endpoints named: Invoices, Contacts, CreditNotes, BankTransactions, ManualJournals, Payments, PurchaseOrders, Prepayments, Overpayments. Response includes "pagination": {page, pageSize, pageCount, itemCount}. Paged responses include line items (unpaged invoice lists are summaries).

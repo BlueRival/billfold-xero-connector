@@ -15,7 +15,12 @@
 // write names are read first (references.ts). A change, void or delete reads the journal first,
 // so one that is not there, or is deleted, answers not_found and nothing is written.
 
-import type { CurrencyCode, JournalEntry, RemoteId } from '@billfold/server';
+import type {
+  CurrencyCode,
+  JournalEntry,
+  RemoteId,
+  CreateOptions,
+} from '@billfold/server';
 import { createError, err, ok } from '@billfold/server/connector';
 import type {
   CallContext,
@@ -77,13 +82,14 @@ const PATH = 'ManualJournals';
 async function sent(
   ctx: CallContext,
   [id, currency]: readonly [RemoteId | undefined, CurrencyCode],
-  body: Body,
+  { body, key }: { readonly body: Body } & CreateOptions,
 ): Promise<Result<JournalEntry>> {
   const request = writeOf(ctx, {
     method: id === undefined ? 'PUT' : 'POST',
     path: id === undefined ? PATH : `${PATH}/${id}`,
     operation: `journal_entry.${id === undefined ? 'create' : 'update'}`,
     body: { [PATH]: [body] },
+    key,
   });
   const found = await ctx.http.json(request, Journals);
   if (!found.ok) {
@@ -124,7 +130,7 @@ async function after(
   }
   const body = await make(there.value);
   return body.ok
-    ? await sent(ctx, [id, there.value.currency], body.value)
+    ? await sent(ctx, [id, there.value.currency], { body: body.value })
     : body;
 }
 
@@ -133,7 +139,7 @@ const status = (value: string) => async () =>
 
 export const journalEntries: HandlerOf<'journal_entry'> = {
   ...readers,
-  create: async (ctx, input) => {
+  create: async (ctx, input, options) => {
     const home = await currencyOf(ctx, 'journal_entry.currency');
     if (!home.ok) {
       return home;
@@ -145,7 +151,10 @@ export const journalEntries: HandlerOf<'journal_entry'> = {
     }
     const body = await bodyOf(ctx, input, home.value);
     return body.ok
-      ? await sent(ctx, [undefined, home.value], body.value)
+      ? await sent(ctx, [undefined, home.value], {
+          body: body.value,
+          ...options,
+        })
       : body;
   },
   update: async (ctx, id, changes) =>
@@ -162,7 +171,7 @@ export const journalEntries: HandlerOf<'journal_entry'> = {
     }
     // The answer is the deleted draft, which reads as not found.
     const body = { Status: 'DELETED' };
-    const deleted = await sent(ctx, [id, there.value.currency], body);
+    const deleted = await sent(ctx, [id, there.value.currency], { body });
     return deleted.ok || deleted.error.code === 'not_found'
       ? ok(undefined)
       : deleted;

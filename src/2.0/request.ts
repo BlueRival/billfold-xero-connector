@@ -60,12 +60,14 @@ export interface Write {
   readonly operation: string;
   readonly query?: Readonly<Record<string, string>>;
   readonly body: JsonValue;
+  /** Made from the key the host gave a create, if it gave one. */
+  readonly key?: string | undefined;
 }
 
-/** A write to the tenant of the call. Its key makes the same request safe to send again. */
+/** A write to the tenant of the call. Its key, or else a new one, makes the same request safe to send again. */
 export function writeOf(
   ctx: CallContext,
-  { method, body, ...read }: Write,
+  { method, body, key = crypto.randomUUID(), ...read }: Write,
 ): HttpRequest {
   const request = readOf(ctx, read);
   return {
@@ -74,7 +76,7 @@ export function writeOf(
     headers: {
       ...request.headers,
       'content-type': 'application/json',
-      'idempotency-key': crypto.randomUUID(),
+      'idempotency-key': key,
     },
     body: { kind: 'json', value: body },
   };

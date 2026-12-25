@@ -23,6 +23,10 @@ function readOnly(
   ]);
 }
 
+// Xero keeps a key for 6 minutes from the first call. A create that is sent again has to arrive
+// within them after its own reads and waits, so a minute is left for those.
+const KEYED = { createKeySeconds: 300 } as const;
+
 // Xero records carry no version that a write can be checked against.
 const READS = {
   createModes: [],
@@ -83,6 +87,7 @@ const ADDRESS_WRITES = {
 
 export const CONTACT = {
   ...READS,
+  ...KEYED,
   fields: {
     ...readOnly(
       ['id', 'updatedAt', 'website'],
@@ -253,6 +258,7 @@ const documentOf = (
 ) =>
   ({
     ...READS,
+    ...KEYED,
     createModes: ['draft', 'posted'],
     fields: {
       ...readOnly(DOCUMENT, UNREAD_DOCUMENT),
@@ -311,6 +317,7 @@ const PAYMENT_WRITES = {
 const paidOf = (document: 'invoice' | 'bill') =>
   ({
     ...READS,
+    ...KEYED,
     createModes: ['posted'],
     fields: {
       ...readOnly(PAYMENT_FIELDS, ['version', 'createdAt', 'memo']),
@@ -329,6 +336,7 @@ export const BILL_PAYMENT = paidOf('bill');
 // 2026-12-20).
 export const JOURNAL_ENTRY = {
   ...READS,
+  ...KEYED,
   createModes: ['draft', 'posted'],
   fields: {
     ...readOnly(
