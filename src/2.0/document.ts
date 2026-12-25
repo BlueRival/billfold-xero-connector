@@ -22,7 +22,12 @@ import type {
   ObjectHandler,
   Result,
 } from '@billfold/server/connector';
-import type { CurrencyCode, RemoteId, TaxMode } from '@billfold/server';
+import type {
+  CreateOptions,
+  CurrencyCode,
+  RemoteId,
+  TaxMode,
+} from '@billfold/server';
 import {
   Bill,
   CreditNote,
@@ -40,7 +45,7 @@ import type { Kind, Source } from './map/document';
 import { Pagination, recordOf } from './reads';
 import { writeOf } from './request';
 import { allocate, planOf, unallocate } from './allocations';
-import type { CreditKind } from './allocations';
+import type { CreditKind, Planned } from './allocations';
 import { deletedOf } from './deleted';
 import type { DeletedPath } from './deleted';
 import { readersOf } from './reads-then';
@@ -130,15 +135,16 @@ async function codesOf(
 async function sent<R>(
   ctx: CallContext,
   kind: DocumentKind<R>,
-  write: { readonly id?: string; readonly body: Body },
+  write: { readonly id?: string; readonly body: Body } & CreateOptions,
 ): Promise<Result<R>> {
-  const { id, body } = write;
+  const { id, body, key } = write;
   const request = writeOf(ctx, {
     method: id === undefined ? 'PUT' : 'POST',
     path: id === undefined ? kind.path : `${kind.path}/${id}`,
     operation: `${kind.object}.${id === undefined ? 'create' : 'update'}`,
     query: QUERY,
     body: { [kind.path]: [body] } satisfies JsonValue,
+    key,
   });
   const found = await ctx.http.json(request, kind.answer);
   if (!found.ok) {
@@ -228,11 +234,14 @@ const voiding = async (): Promise<Result<Body>> =>
 function writersOf<R extends Written>(stored: Stored<R>): Writers<R> {
   const { kind } = stored;
   return {
-    create: async (ctx, input) => {
+    create: async (ctx, input, options) => {
       const { currency, taxMode } = input;
       const body = await bodyOf(ctx, kind, [input, currency, taxMode]);
       return body.ok
-        ? await sent(ctx, kind, { body: { Type: kind.type, ...body.value } })
+        ? await sent(ctx, kind, {
+            body: { Type: kind.type, ...body.value },
+            ...options,
+          })
         : body;
     },
     update: async (ctx, id, changes) => {
@@ -249,12 +258,17 @@ function writersOf<R extends Written>(stored: Stored<R>): Writers<R> {
   };
 }
 
+/** Whether the host sends the create again after this, as the contract tells it to. */
+const isUnsure = (result: Result<void>): boolean =>
+  !result.ok &&
+  ['unavailable', 'timeout', 'aborted'].includes(result.error.code);
+
 /** Deletes the allocations made and voids the credit, and logs when that was not done. */
 async function undo(
   ctx: CallContext,
   credit: CreditKind,
   [id, made, voidIt]: readonly [
-    RemoteId,
+    string,
     readonly string[],
     () => Promise<{ readonly ok: boolean }>,
   ],
@@ -270,9 +284,33 @@ async function undo(
 }
 
 /**
+ * Uses a new credit on its documents. When an allocation fails, the allocations made are deleted
+ * and the credit is voided, and the failure is answered. A create with a key is left as it is when the outcome is not
+ * known: the host sends it again, and that finishes it. A credit voided by then would be answered as
+ * the first answer had it, as if nothing was wrong.
+ */
+async function useCredit(
+  ctx: CallContext,
+  credit: CreditKind,
+  [planned, voidIt]: readonly [
+    Planned,
+    () => Promise<{ readonly ok: boolean }>,
+  ],
+): Promise<Result<void>> {
+  const { id, key } = planned;
+  const { made, result } = await allocate(ctx, credit, planned);
+  if (key !== undefined && isUnsure(result)) {
+    const operation = `${credit.object}.create`;
+    ctx.logger.warn('credit_not_finished', { operation, id });
+  } else if (!result.ok) {
+    await undo(ctx, credit, [id, made, voidIt]);
+  }
+  return result;
+}
+
+/**
  * The create of a credit that is used on documents: the allocations are checked, the credit is
- * created, then used. When an allocation fails, the allocations made are deleted and the credit is
- * voided, and the failure is answered.
+ * created, then used.
  */
 function creditCreateOf<R extends Written>(
   [kind, owed]: readonly [DocumentKind<R>, Owed],
@@ -280,25 +318,22 @@ function creditCreateOf<R extends Written>(
   get: Stored<R>['get'],
 ): Writers<R>['create'] {
   const credit = { object: kind.object, owed };
-  return async (ctx, input) => {
+  return async (ctx, input, options) => {
     const allocations = 'allocations' in input ? input.allocations : undefined;
-    const plan = await planOf(ctx, credit, { ...input, allocations });
+    const using = { ...input, allocations, ...options };
+    const plan = await planOf(ctx, credit, using);
     if (!plan.ok) {
       return plan;
     }
-    const created = await writers.create(ctx, input);
+    const created = await writers.create(ctx, input, options);
     if (!created.ok || plan.value.bodies.length === 0) {
       return created;
     }
     const { id, total } = created.value;
-    const planned = { id, total, plan: plan.value };
-    const allocated = await allocate(ctx, credit, planned);
-    if (allocated.result.ok) {
-      return await get(ctx, id);
-    }
+    const planned = { id, total, plan: plan.value, ...options };
     const voidIt = async () => await writers.void(ctx, id, {});
-    await undo(ctx, credit, [id, allocated.made, voidIt]);
-    return allocated.result;
+    const used = await useCredit(ctx, credit, [planned, voidIt]);
+    return used.ok ? await get(ctx, id) : used;
   };
 }
 

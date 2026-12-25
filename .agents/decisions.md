@@ -159,10 +159,20 @@ and the unified model are in the core repository, https://github.com/BlueRival/b
     the BalanceSheet report, and its income and expense rows came to its Current Year Earnings row.
   - It needs `accounting.reports.trialbalance`, `accounting.reports.profitandloss` and `accounting.settings`, not
     `accounting.reports.balancesheet`.
+- Create with a key: the host's key is the `Idempotency-Key`. Xero keeps it for 6 minutes from the first call, and
+  `createKeySeconds` is 300, which leaves a minute for the reads and waits of the create that is sent again.
+  - A credit that is used on documents takes several requests. Each allocation has the key, a dot and its place. A host's
+    key has no dot, so none can be the same.
+  - A payment or a used credit sent again looks like too much, because the first one lowered what its documents owe. So
+    before it is refused, its key is sent with an empty body. A key that was used gives 400 "is used with a different
+    request", and the create is then sent as it is. A new one gives `NoDataProcessedException` and makes nothing (demo
+    company, 2026-12-25).
+  - When an allocation is not answered, a credit made with a key is not voided: the host sends the create again, and that
+    finishes it. Xero would answer for a voided credit as it was at first, so the host would take it for a good one.
 - Contact writes, decided 2026-12-20 (BlueRival/billfold#98):
   - Create is `PUT Contacts`. Update is `POST Contacts/{id}`, after a read of the contact: a POST to an id that no
     contact has creates one (sandbox call: it answered 400 "Contact name cannot be empty"). Both answer the whole
-    contact. Every write sends a new `Idempotency-Key`, so a retry never writes twice; writes are `retrySafe`.
+    contact. Every write without a key from the host sends a new `Idempotency-Key`, so a retry never writes twice; writes are `retrySafe`.
   - Written: name, firstName, lastName, email, taxNumber, currency, accountNumber, phone (the DEFAULT phone, sent
     whole), status (`ContactStatus`), addresses. Limits from the contacts page: name, firstName, lastName and email
     255; taxNumber, accountNumber and phone 50; address lines 500, city and region 255, postalCode and country 50.

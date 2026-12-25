@@ -10,7 +10,11 @@
 // state the answer; a live run on 2026-12-20 got a ValidationException with the message in IN_USE
 // for an update of such a credit note, so it reads as rejected, record_in_use (billfold#133).
 
-import type { Classification, HttpResponse } from '@billfold/server/connector';
+import type {
+  Classification,
+  Classifier,
+  HttpResponse,
+} from '@billfold/server/connector';
 import { z } from 'zod';
 import { readJson } from '../json';
 
@@ -61,6 +65,34 @@ function limited(headers: HttpResponse['headers']): Classification {
     : { kind: 'retry', reason: 'rate_limited', afterMs };
 }
 
+// Sandbox, 2026-12-25: a key that came before with another body, answered with status 400.
+const KeyFault = z.object({
+  Detail: z.string().startsWith('Idempotency Key:'),
+});
+const isKeyFault = ({ status, bodyText }: HttpResponse): boolean =>
+  status === 400 && readJson(bodyText, KeyFault) !== undefined;
+
+const OTHER_INPUT: Classification = {
+  kind: 'error',
+  code: 'validation_failed',
+  paths: ['key'],
+};
+
+/**
+ * Classifies the answer to a key sent with an empty body, which makes nothing (sandbox,
+ * 2026-12-25): a key that was used is refused, and a new one brings NoDataProcessedException.
+ */
+export const classifyKey: Classifier = response => {
+  if (isKeyFault(response)) {
+    return { kind: 'ok' };
+  }
+  const { status, bodyText } = response;
+  const isNew =
+    status === 400 &&
+    readJson(bodyText, Fault)?.Type === 'NoDataProcessedException';
+  return isNew ? { kind: 'error', code: 'not_found' } : classify(response);
+};
+
 function badRequest(bodyText: string): Classification {
   const fault = readJson(bodyText, Fault);
   const type = fault?.Type;
@@ -73,11 +105,8 @@ function badRequest(bodyText: string): Classification {
   return refused(messages.includes(IN_USE) ? 'record_in_use' : 'other');
 }
 
-export function classify({
-  status,
-  headers,
-  bodyText,
-}: HttpResponse): Classification {
+export function classify(response: HttpResponse): Classification {
+  const { status, headers, bodyText } = response;
   if (status < 400) {
     return { kind: 'ok' };
   }
@@ -85,7 +114,7 @@ export function classify({
     return limited(headers);
   }
   if (status === 400) {
-    return badRequest(bodyText);
+    return isKeyFault(response) ? OTHER_INPUT : badRequest(bodyText);
   }
   if (status >= 500 && status !== 501) {
     return { kind: 'retry', reason: 'unavailable' };
