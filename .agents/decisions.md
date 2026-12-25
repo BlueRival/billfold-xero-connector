@@ -135,7 +135,7 @@ and the unified model are in the core repository, https://github.com/BlueRival/b
     `test/live/xero/reports.test.ts` (BlueRival/billfold#89): on the demo company on 2026-12-20, the retained earnings of the
     balance sheet, read in one call from 1970-01-01, equalled the net income of the same years read in periods of
     365 days, and was not zero.
-  - Unsettled: transactions dated before 1970 are not in the earlier years.
+  - Accepted limit, decided 2026-12-25 (issue 9): transactions dated before 1970 are not in the earlier years.
   - Currency gains, settled with calls on a UK demo company on 2026-12-23 (BlueRival/billfold#88). Outside the US the profit and loss
     has one row, `FXGROUPID`, for the accounts with the `SystemAccount` `BANKCURRENCYGAIN`, `REALISEDCURRENCYGAIN`
     and `UNREALISEDCURRENCYGAIN`. It reads as an expense, so a gain is negative. The trial balance has a row for each
@@ -207,7 +207,7 @@ and the unified model are in the core repository, https://github.com/BlueRival/b
     Types is set to NoTax" (live run). A draft with NONE on each line was accepted (sandbox call). The types page
     lists NONE as system defined in the Global, US, NZ and UK versions. On update the mode in effect is the change's,
     else the document's. Unsettled: the Australian version has no NONE (it has BASEXCLUDED); settle it with an
-    Australian organisation under BlueRival/billfold#88.
+    Australian organisation under issue 11.
   - An item is sent by its code: Xero dropped `Item: {ItemID}` without an error and kept ItemCode (sandbox call). The
     connector reads each distinct item once (`GET Items/{id}`); an id no item has is `rejected` at
     `lines.N.itemId`.
@@ -244,8 +244,8 @@ and the unified model are in the core repository, https://github.com/BlueRival/b
     the operator log gets `credit_not_undone` with its id.
   - Sandbox, 2026-12-20: the allocation PUT answers each allocation with its `AllocationID` and a Date of year 1;
     the DELETE answers 200; the void after it answers VOIDED.
-  - Unsettled: whether one PUT with several allocations is applied all or nothing, so one PUT per allocation is
-    sent.
+  - One PUT per allocation is sent, because a PUT with several is not all or nothing. UK demo company, 2026-12-25: a PUT with
+    one valid allocation and one over what was owed answered 400, and the valid one was applied.
 - Records a document write names, decided 2026-12-20 (BlueRival/billfold#117):
   - Sandbox calls, each a draft `PUT Invoices`: an unknown `AccountID` is accepted and removed from the line with
     only a warning; an unknown `TrackingOptionID` is accepted and dropped with no warning; an unknown contact or
@@ -277,8 +277,18 @@ and the unified model are in the core repository, https://github.com/BlueRival/b
   - `memo` is required (Narration). `number`, `exchangeRate` and line contacts stay unsupported.
   - Change, void and delete read the journal first; one not there or deleted is `not_found` and nothing is sent. A
     delete answers done for a journal already gone, as documents do.
-- Unsettled: whether the refresh token's 60-day life slides on each use; Journals access by tier; Retry-After values; whether `includeArchived` returns archived
-  or deleted tracking options; the effect of `unitdp` on `CreditNotes`.
+- Settled with calls to the UK demo company on 2026-12-25 (issue 9):
+  - `TrackingCategories?includeArchived=true` gives archived options with status `ARCHIVED`. Without it, and when the category is
+    read by its id, they are absent. A deleted option is absent from both lists. Only an option that is in use can be archived:
+    any other answers 400 "Tracking Option cannot be archived because it is not in use".
+  - `unitdp=4` works on `CreditNotes`. Without it a unit price of 1.2345 was stored as 1.23 on a create, and read as 1.23 from a
+    note that holds 1.2345. The total was right in both reads.
+  - A 429 for the minute limit carries `Retry-After` in seconds (33 in one call). A 429 for calls at the same time has
+    `X-Rate-Limit-Problem: concurrent` and no `Retry-After`, so core's own delay applies.
+- Not settled, and why:
+  - Whether the 60 days of the refresh token start again with each use. Nothing in the answer says it, so it takes a sign-in that
+    is kept alive for more than 60 days. A host has to handle a sign-in that ends in either case.
+  - Access to the Journals endpoint by plan. It takes a paid plan of the developer account. The connector does not read it.
 
 ## Webhooks, decided 2026-12-25 (issue 10)
 
