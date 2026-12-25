@@ -6,6 +6,7 @@ import { adapterOf } from './2.0';
 import { inspect } from './2.0/inspect';
 import { authOf } from './auth';
 import { configFields, readSettings } from './options';
+import { webhooks } from './webhooks';
 
 export const xero: Connector = {
   manifest: { id: ConnectorId.parse('xero'), name: 'Xero', pkce: false },
@@ -20,6 +21,7 @@ export const xero: Connector = {
       auth: authOf(settings.value),
       adapters: [adapter],
       inspect: async ctx => await inspect(adapter, ctx),
+      webhooks,
     });
   },
 };
