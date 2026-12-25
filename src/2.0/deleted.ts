@@ -21,6 +21,7 @@ import { z } from 'zod';
 import { instantFrom } from './dates';
 import type { Sources } from './reads-then';
 import { Pagination, listRequest, nextOf, pageOf } from './reads';
+import type { Endpoint } from './reads';
 
 type ListDeleted = NonNullable<
   ObjectHandler<never, never, never>['listDeleted']
@@ -111,16 +112,18 @@ export interface Deleted {
   readonly kind?: string;
 }
 
+const endpointOf = ({ object, path, kind }: Deleted): Endpoint => ({
+  path,
+  operation: `${object}.list_deleted`,
+  paged: true,
+  archived: false,
+  changes: true,
+  query: { where: kind === undefined ? DELETED : `${kind} AND ${DELETED}` },
+});
+
 /** Lists the records of one kind deleted since a time, page by page. */
-export function deletedOf({ object, path, kind }: Deleted): ListDeleted {
-  const endpoint = {
-    path,
-    operation: `${object}.list_deleted`,
-    paged: true,
-    archived: false,
-    changes: true,
-    query: { where: kind === undefined ? DELETED : `${kind} AND ${DELETED}` },
-  };
+export function deletedOf(deleted: Deleted): ListDeleted {
+  const endpoint = endpointOf(deleted);
   return async (
     ctx: CallContext,
     { since, cursor },
@@ -129,13 +132,9 @@ export function deletedOf({ object, path, kind }: Deleted): ListDeleted {
     if (!page.ok) {
       return page;
     }
-    const request = listRequest(
-      ctx,
-      endpoint,
-      { modifiedSince: since },
-      page.value,
-    );
-    const found = await ctx.http.json(request, ANSWERS[path]);
+    const query = { modifiedSince: since };
+    const request = listRequest(ctx, endpoint, [query, page.value]);
+    const found = await ctx.http.json(request, ANSWERS[deleted.path]);
     if (!found.ok) {
       return found;
     }

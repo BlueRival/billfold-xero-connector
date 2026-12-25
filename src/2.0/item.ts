@@ -54,6 +54,12 @@ type Item = z.infer<typeof Item>;
 /** Account ids by account code. */
 type Codes = ReadonlyMap<string, string>;
 
+/** The id of the account that sells or buys the item. */
+function accountOf(details: Details, codes: Codes): string | undefined {
+  const code = details?.AccountCode ?? details?.COGSAccountCode;
+  return code === null || code === undefined ? undefined : codes.get(code);
+}
+
 function side(
   name: string,
   details: Details,
@@ -62,11 +68,9 @@ function side(
     description,
   }: { readonly codes: Codes; readonly description: string | null | undefined },
 ): object {
-  const code = details?.AccountCode ?? details?.COGSAccountCode;
   const filled = present({
     unitPrice: decimal(details?.UnitPrice),
-    accountId:
-      code === null || code === undefined ? undefined : codes.get(code),
+    accountId: accountOf(details, codes),
     taxRateId: details?.TaxType,
     description,
   });

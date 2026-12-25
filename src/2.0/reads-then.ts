@@ -58,7 +58,7 @@ function listOf<S, R extends Read>(
     if (!page.ok) {
       return page;
     }
-    const request = listRequest(ctx, endpoint, query, page.value);
+    const request = listRequest(ctx, endpoint, [query, page.value]);
     const found = await ctx.http.json(request, reader.answer);
     if (!found.ok) {
       return found;

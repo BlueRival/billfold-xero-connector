@@ -49,6 +49,17 @@ export interface Kind<R> {
   readonly schema: z.ZodType<R>;
 }
 
+/** The fields of the payment itself, without those Xero gives no value. */
+const fieldsOf = (source: Source) =>
+  present({
+    id: source.PaymentID,
+    ...timesOf(source),
+    date: dateOf(source.Date),
+    exchangeRate: rateOf(source.CurrencyRate),
+    accountId: source.Account?.AccountID,
+    reference: source.Reference,
+  });
+
 /** The unified payment, left out when it is of another kind. */
 export function paymentFrom<R>(source: Source, kind: Kind<R>): Mapped<R> {
   if (source.PaymentType !== kind.type) {
@@ -60,15 +71,8 @@ export function paymentFrom<R>(source: Source, kind: Kind<R>): Mapped<R> {
   }
   const amount = moneyIn(currency.data)(source.Amount);
   return kind.schema.safeParse({
-    ...present({
-      id: source.PaymentID,
-      ...timesOf(source),
-      contactId: source.Invoice.Contact.ContactID,
-      date: dateOf(source.Date),
-      exchangeRate: rateOf(source.CurrencyRate),
-      accountId: source.Account?.AccountID,
-      reference: source.Reference,
-    }),
+    ...fieldsOf(source),
+    contactId: source.Invoice.Contact.ContactID,
     status: STATUSES[source.Status],
     currency: currency.data,
     amount,

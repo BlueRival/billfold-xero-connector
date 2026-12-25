@@ -176,9 +176,9 @@
       }
     },
     {
-      // How large and how branched a unit may be: of a lint rule and of a script. Not of a
-      // test, and not yet of src, where some functions are still over the limits.
-      "files": ["lint/**", "bin/**"],
+      // How large and how branched a unit may be: of the library, of a lint rule and of a
+      // script. Not of a test.
+      "files": ["src/**", "lint/**", "bin/**"],
       "rules": {
         "complexity": ["error", { "max": 8 }],
         "billfold/cognitive-complexity": "error",

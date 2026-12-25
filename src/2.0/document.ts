@@ -40,6 +40,7 @@ import type { Kind, Source } from './map/document';
 import { Pagination, recordOf } from './reads';
 import { writeOf } from './request';
 import { allocate, planOf, unallocate } from './allocations';
+import type { CreditKind } from './allocations';
 import { deletedOf } from './deleted';
 import type { DeletedPath } from './deleted';
 import { readersOf } from './reads-then';
@@ -184,60 +185,88 @@ type Writers<R> = Required<
   >
 >;
 
-function writersOf<R extends Written>(
-  kind: DocumentKind<R>,
-  get: (ctx: CallContext, id: RemoteId) => Promise<Result<R>>,
-): Writers<R> {
-  /** Reads the document, then sends the body made from it. */
-  const after = async (
-    ctx: CallContext,
-    id: RemoteId,
-    make: (there: R) => Promise<Result<Body>>,
-  ): Promise<Result<R>> => {
-    const there = await get(ctx, id);
-    if (!there.ok) {
-      return there;
-    }
-    const body = await make(there.value);
-    return body.ok ? await sent(ctx, kind, { id, body: body.value }) : body;
-  };
+/** One kind of document, and how one of them is read. */
+interface Stored<R> {
+  readonly kind: DocumentKind<R>;
+  readonly get: (ctx: CallContext, id: RemoteId) => Promise<Result<R>>;
+}
+
+/** Reads the document, then sends the body made from it. */
+async function changed<R>(
+  ctx: CallContext,
+  { kind, get }: Stored<R>,
+  [id, make]: readonly [RemoteId, (there: R) => Promise<Result<Body>>],
+): Promise<Result<R>> {
+  const there = await get(ctx, id);
+  if (!there.ok) {
+    return there;
+  }
+  const body = await make(there.value);
+  return body.ok ? await sent(ctx, kind, { id, body: body.value }) : body;
+}
+
+async function deleted<R>(
+  ctx: CallContext,
+  { kind, get }: Stored<R>,
+  id: RemoteId,
+): Promise<Result<void>> {
+  const there = await get(ctx, id);
+  if (!there.ok) {
+    return there;
+  }
+  const body = { Status: 'DELETED' };
+  // The answer is the deleted document, which reads as not found.
+  const answer = await sent(ctx, kind, { id, body });
+  return answer.ok || answer.error.code === 'not_found'
+    ? ok(undefined)
+    : answer;
+}
+
+const voiding = async (): Promise<Result<Body>> =>
+  await Promise.resolve(ok(VOIDED));
+
+function writersOf<R extends Written>(stored: Stored<R>): Writers<R> {
+  const { kind } = stored;
   return {
     create: async (ctx, input) => {
-      const body = await bodyOf(ctx, kind, [
-        input,
-        input.currency,
-        input.taxMode,
-      ]);
+      const { currency, taxMode } = input;
+      const body = await bodyOf(ctx, kind, [input, currency, taxMode]);
       return body.ok
         ? await sent(ctx, kind, { body: { Type: kind.type, ...body.value } })
         : body;
     },
-    update: async (ctx, id, changes) =>
-      await after(
-        ctx,
-        id,
-        async there =>
-          await bodyOf(ctx, kind, [
-            changes,
-            changes.currency ?? there.currency,
-            changes.taxMode ?? there.taxMode,
-          ]),
-      ),
-    void: async (ctx, id) =>
-      await after(ctx, id, async () => await Promise.resolve(ok(VOIDED))),
-    delete: async (ctx, id) => {
-      const there = await get(ctx, id);
-      if (!there.ok) {
-        return there;
-      }
-      const body = { Status: 'DELETED' };
-      // The answer is the deleted document, which reads as not found.
-      const deleted = await sent(ctx, kind, { id, body });
-      return deleted.ok || deleted.error.code === 'not_found'
-        ? ok(undefined)
-        : deleted;
+    update: async (ctx, id, changes) => {
+      const make = async (there: R) =>
+        await bodyOf(ctx, kind, [
+          changes,
+          changes.currency ?? there.currency,
+          changes.taxMode ?? there.taxMode,
+        ]);
+      return await changed(ctx, stored, [id, make]);
     },
+    void: async (ctx, id) => await changed(ctx, stored, [id, voiding]),
+    delete: async (ctx, id) => await deleted(ctx, stored, id),
   };
+}
+
+/** Deletes the allocations made and voids the credit, and logs when that was not done. */
+async function undo(
+  ctx: CallContext,
+  credit: CreditKind,
+  [id, made, voidIt]: readonly [
+    RemoteId,
+    readonly string[],
+    () => Promise<{ readonly ok: boolean }>,
+  ],
+): Promise<void> {
+  const undone =
+    (await unallocate(ctx, credit, [id, made])) && (await voidIt()).ok;
+  if (!undone) {
+    ctx.logger.warn('credit_not_undone', {
+      operation: `${credit.object}.create`,
+      id,
+    });
+  }
 }
 
 /**
@@ -248,7 +277,7 @@ function writersOf<R extends Written>(
 function creditCreateOf<R extends Written>(
   [kind, owed]: readonly [DocumentKind<R>, Owed],
   writers: Writers<R>,
-  get: (ctx: CallContext, id: RemoteId) => Promise<Result<R>>,
+  get: Stored<R>['get'],
 ): Writers<R>['create'] {
   const credit = { object: kind.object, owed };
   return async (ctx, input) => {
@@ -262,19 +291,13 @@ function creditCreateOf<R extends Written>(
       return created;
     }
     const { id, total } = created.value;
-    const allocated = await allocate(ctx, credit, [id, total], plan.value);
+    const planned = { id, total, plan: plan.value };
+    const allocated = await allocate(ctx, credit, planned);
     if (allocated.result.ok) {
       return await get(ctx, id);
     }
-    const undone =
-      (await unallocate(ctx, credit, [id, allocated.made])) &&
-      (await writers.void(ctx, id, {})).ok;
-    if (!undone) {
-      ctx.logger.warn('credit_not_undone', {
-        operation: `${kind.object}.create`,
-        id,
-      });
-    }
+    const voidIt = async () => await writers.void(ctx, id, {});
+    await undo(ctx, credit, [id, allocated.made, voidIt]);
     return allocated.result;
   };
 }
@@ -289,7 +312,7 @@ const handlerOf = <R extends Written>(kind: DocumentKind<R>) => {
     answer: kind.answer,
     mapAll: async (ctx, sources) => await mappedFrom(ctx, kind, sources),
   });
-  const writers = writersOf(kind, readers.get);
+  const writers = writersOf({ kind, get: readers.get });
   return {
     ...readers,
     ...writers,

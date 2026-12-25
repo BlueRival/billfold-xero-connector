@@ -95,6 +95,22 @@ async function owingOf(
   return refused('other', [{ path, message: `No ${owed} has this id.` }]);
 }
 
+/** What the document of an allocation owes now, or a refusal of the document. */
+async function dueNow(
+  ctx: CallContext,
+  of: readonly [string, Owed],
+  [putting, documentId, index]: readonly [Putting, string, number],
+): Promise<Result<number>> {
+  const owing = await owingOf(ctx, of, [documentId, index]);
+  if (!owing.ok) {
+    return owing;
+  }
+  const mismatch = mismatchOf(putting, owing.value);
+  return mismatch.length > 0
+    ? refused('other', mismatch)
+    : ok(dueOf(owing.value, putting.currency));
+}
+
 /**
  * Reads each document once and refuses, in this order, a missing document or one of the other
  * kind, another contact or currency, and more than a document still owes after the allocations
@@ -109,19 +125,17 @@ export async function checkOwed(
   const over: Issue[] = [];
   for (const [index, { documentId, amount }] of putting.allocations.entries()) {
     const known = left.get(documentId);
-    let due = known ?? Number.NaN;
-    if (known === undefined) {
-      const owing = await owingOf(ctx, of, [documentId, index]);
-      const mismatch = owing.ok ? mismatchOf(putting, owing.value) : [];
-      if (!owing.ok || mismatch.length > 0) {
-        return owing.ok ? refused('other', mismatch) : owing;
-      }
-      due = dueOf(owing.value, putting.currency);
+    const due =
+      known === undefined
+        ? await dueNow(ctx, of, [putting, documentId, index])
+        : ok(known);
+    if (!due.ok) {
+      return due;
     }
-    if (amount > due) {
+    if (amount > due.value) {
       over.push({ path: `allocations.${String(index)}.amount`, message: OVER });
     }
-    left.set(documentId, due - amount);
+    left.set(documentId, due.value - amount);
   }
   return over.length > 0 ? refused('over_allocated', over) : ok(undefined);
 }

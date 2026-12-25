@@ -96,6 +96,13 @@ export async function planOf(
   return checked.ok ? ok({ sum, bodies }) : checked;
 }
 
+/** A credit that was created, and the plan of its allocations. */
+interface Planned {
+  readonly id: string;
+  readonly total: number;
+  readonly plan: Plan;
+}
+
 /** The allocations made so far, and the failure that stopped the rest, if one did. */
 export interface Allocated {
   readonly made: readonly string[];
@@ -106,8 +113,7 @@ export interface Allocated {
 export async function allocate(
   ctx: CallContext,
   kind: CreditKind,
-  [creditId, total]: readonly [string, number],
-  plan: Plan,
+  { id, total, plan }: Planned,
 ): Promise<Allocated> {
   if (plan.sum > total) {
     const issues = [{ path: 'allocations', message: OVER }];
@@ -117,7 +123,7 @@ export async function allocate(
   for (const body of plan.bodies) {
     const request = writeOf(ctx, {
       method: 'PUT',
-      path: `CreditNotes/${creditId}/Allocations`,
+      path: `CreditNotes/${id}/Allocations`,
       operation: `${kind.object}.create`,
       body: { Allocations: [body] },
     });

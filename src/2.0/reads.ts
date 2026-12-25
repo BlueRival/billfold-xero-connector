@@ -123,8 +123,7 @@ type List<R> = NonNullable<ObjectHandler<R, never, never>['list']>;
 export function listRequest(
   ctx: CallContext,
   endpoint: Endpoint,
-  query: ListQuery,
-  page: number,
+  [query, page]: readonly [ListQuery, number],
 ): HttpRequest {
   const since = endpoint.changes ? query.modifiedSince : undefined;
   return readOf(ctx, {
@@ -166,7 +165,7 @@ export function listOf<R extends Kept>(listing: Listing<R>): List<R> {
     if (!page.ok) {
       return page;
     }
-    const request = listRequest(ctx, listing, query, page.value);
+    const request = listRequest(ctx, listing, [query, page.value]);
     const found = await ctx.http.json(request, listing.schema);
     return found.ok ? pageFrom(found.value.value, page.value, query) : found;
   };

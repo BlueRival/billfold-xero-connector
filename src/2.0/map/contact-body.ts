@@ -34,17 +34,23 @@ const TYPES = [
 
 const NO_VALUE = 'This connection cannot write this value.';
 
+/** The elements of an address and the fields they hold. */
+const ADDRESS = [
+  ['AddressLine1', 'line1'],
+  ['AddressLine2', 'line2'],
+  ['AddressLine3', 'line3'],
+  ['City', 'city'],
+  ['Region', 'region'],
+  ['PostalCode', 'postalCode'],
+  ['Country', 'country'],
+] as const;
+
 function addressTo(type: string, address: Address | undefined): Body {
-  return {
-    AddressType: type,
-    AddressLine1: address?.line1 ?? '',
-    AddressLine2: address?.line2 ?? '',
-    AddressLine3: address?.line3 ?? '',
-    City: address?.city ?? '',
-    Region: address?.region ?? '',
-    PostalCode: address?.postalCode ?? '',
-    Country: address?.country ?? '',
-  };
+  const texts = ADDRESS.map(([to, from]): [string, string] => [
+    to,
+    address?.[from] ?? '',
+  ]);
+  return { AddressType: type, ...Object.fromEntries(texts) };
 }
 
 /** A second address of one kind, or one of a kind a contact cannot hold, is an issue. */
