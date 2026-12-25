@@ -38,23 +38,26 @@ const MINUTE_MS = 60_000;
 // The trial balance and the profit and loss are read on either basis.
 const BOTH_BASES = { basis: ['accrual', 'cash'] } as const;
 
+// The types that webhooks.ts reads webhooks for.
+const TOLD = { webhooks: true } as const;
+
 const CAPABILITIES: Adapter['capabilities'] = {
   // A contact is a customer, a supplier or both at once.
   contactRoles: 'combined',
   currencies: 'any',
   objects: {
     account: ACCOUNT,
-    contact: CONTACT,
+    contact: { ...CONTACT, ...TOLD },
     item: ITEM,
     tracking_category: TRACKING_CATEGORY,
     tracking_option: TRACKING_OPTION,
     tax_rate: TAX_RATE,
-    invoice: INVOICE,
-    bill: BILL,
-    credit_note: CREDIT_NOTE,
-    vendor_credit: VENDOR_CREDIT,
-    payment: PAYMENT,
-    bill_payment: BILL_PAYMENT,
+    invoice: { ...INVOICE, ...TOLD },
+    bill: { ...BILL, ...TOLD },
+    credit_note: { ...CREDIT_NOTE, ...TOLD },
+    vendor_credit: { ...VENDOR_CREDIT, ...TOLD },
+    payment: { ...PAYMENT, ...TOLD },
+    bill_payment: { ...BILL_PAYMENT, ...TOLD },
     journal_entry: JOURNAL_ENTRY,
   },
   reports: {
