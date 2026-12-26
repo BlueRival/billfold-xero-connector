@@ -13,17 +13,17 @@
 
 import { Address, Contact as UnifiedContact } from '@billfold/server';
 import type { Result } from '@billfold/server';
-import { createError, err, ok } from '@billfold/server/connector';
+import { createError, err } from '@billfold/server/connector';
 import type { CallContext, HandlerOf } from '@billfold/server/connector';
 import { z } from 'zod';
 import { LEFT_OUT, present, statusOf, timesOf } from './map/common';
 import type { Mapped } from './map/common';
 import { contactBody } from './map/contact-body';
-import type { Body } from './map/contact-body';
-import { Pagination, listOf, readById, recordOf } from './reads';
+import type { Body } from './map/body';
+import { Pagination, listOf, readById } from './reads';
 import type { Listed } from './reads';
-import { writeOf } from './request';
 import type { Write } from './request';
+import { send } from './writes';
 
 const Text = z.string().nullish();
 
@@ -158,13 +158,10 @@ const Saved: z.ZodType<Listed<UnifiedContact>> = z
   .object({ Contacts: z.array(Contact) })
   .transform(({ Contacts: found }) => ({ records: found.map(contactFrom) }));
 
-async function saved(
+const saved = async (
   ctx: CallContext,
   write: Write,
-): Promise<Result<UnifiedContact>> {
-  const found = await ctx.http.json(writeOf(ctx, write), Saved);
-  return recordOf(found.ok ? ok(found.value.value) : found);
-}
+): Promise<Result<UnifiedContact>> => await send(ctx, write, Saved);
 
 const unsupported = (issues: ReturnType<typeof contactBody>['issues']) =>
   err(createError('unsupported', { issues }));

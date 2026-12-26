@@ -11,9 +11,8 @@
 // phone, sent whole the same way, so it reads back as it was written.
 
 import type { Address, BillfoldError, ContactUpdate } from '@billfold/server';
-import type { JsonValue } from '@billfold/server/connector';
+import type { Body } from './body';
 
-export type Body = { readonly [key: string]: JsonValue };
 type Issue = NonNullable<BillfoldError['issues']>[number];
 
 const TEXTS = [

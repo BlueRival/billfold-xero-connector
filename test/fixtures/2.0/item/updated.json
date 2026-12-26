@@ -1,0 +1,203 @@
+{
+  "source": "https://developer.xero.com/documentation/api/accounting/items and https://developer.xero.com/documentation/api/accounting/accounts and https://developer.xero.com/documentation/api/accounting/taxrates",
+  "operation": "update",
+  "id": "b1000000-0000-4000-8000-000000000021",
+  "input": {
+    "name": "Cotton Bag",
+    "code": "BAG-2",
+    "description": "A cotton bag.",
+    "sales": {
+      "unitPrice": "13",
+      "accountId": "a1000000-0000-4000-8000-000000000002",
+      "taxRateId": "NONE"
+    },
+    "purchase": {
+      "unitPrice": "6",
+      "accountId": "a1000000-0000-4000-8000-000000000004",
+      "taxRateId": "NONE",
+      "description": "Cotton bags"
+    }
+  },
+  "before": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d6e",
+        "Status": "OK",
+        "ProviderName": "Example App",
+        "DateTimeUTC": "/Date(1767225600000)/",
+        "Items": [
+          {
+            "ItemID": "b1000000-0000-4000-8000-000000000021",
+            "Code": "BAG-1",
+            "Name": "Canvas Bag",
+            "Description": "A bag.",
+            "PurchaseDescription": "Bags, flat",
+            "IsSold": true,
+            "IsPurchased": true,
+            "IsTrackedAsInventory": false,
+            "SalesDetails": {
+              "UnitPrice": 12.3456,
+              "AccountCode": "200",
+              "TaxType": "OUTPUT"
+            },
+            "PurchaseDetails": {
+              "UnitPrice": 5.5,
+              "AccountCode": "310",
+              "TaxType": "INPUT"
+            },
+            "UpdatedDateUTC": "/Date(1767312000000+0000)/"
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d6e",
+        "Status": "OK",
+        "ProviderName": "Example App",
+        "DateTimeUTC": "/Date(1767225600000)/",
+        "Accounts": [
+          {
+            "AccountID": "a1000000-0000-4000-8000-000000000001",
+            "Code": "090",
+            "Name": "Operating Account",
+            "Status": "ACTIVE",
+            "Type": "BANK",
+            "BankAccountType": "BANK",
+            "CurrencyCode": "USD",
+            "TaxType": "NONE",
+            "Class": "ASSET",
+            "UpdatedDateUTC": "/Date(1767312000000+0000)/",
+            "CreatedDateUTC": "/Date(1767225600000+0000)/"
+          },
+          {
+            "AccountID": "a1000000-0000-4000-8000-000000000002",
+            "Code": "200",
+            "Name": "Sales",
+            "Status": "ACTIVE",
+            "Type": "REVENUE",
+            "TaxType": "OUTPUT",
+            "Class": "REVENUE",
+            "Description": "Income from sales of goods.",
+            "UpdatedDateUTC": "/Date(1767312000000+0000)/",
+            "CreatedDateUTC": "/Date(1767225600000+0000)/"
+          },
+          {
+            "AccountID": "a1000000-0000-4000-8000-000000000003",
+            "Code": "610",
+            "Name": "Accounts Receivable",
+            "Status": "ACTIVE",
+            "Type": "CURRENT",
+            "SystemAccount": "DEBTORS",
+            "TaxType": "NONE",
+            "Class": "ASSET",
+            "UpdatedDateUTC": "/Date(1767225600000+0000)/",
+            "CreatedDateUTC": "/Date(1767225600000+0000)/"
+          },
+          {
+            "AccountID": "a1000000-0000-4000-8000-000000000004",
+            "Code": "310",
+            "Name": "Cost of Goods Sold",
+            "Status": "ACTIVE",
+            "Type": "DIRECTCOSTS",
+            "TaxType": "INPUT",
+            "Class": "EXPENSE",
+            "UpdatedDateUTC": "/Date(1767225600000+0000)/",
+            "CreatedDateUTC": "/Date(1767225600000+0000)/"
+          },
+          {
+            "AccountID": "a1000000-0000-4000-8000-000000000005",
+            "Code": "429",
+            "Name": "Old Expenses",
+            "Status": "ARCHIVED",
+            "Type": "EXPENSE",
+            "TaxType": "INPUT",
+            "Class": "EXPENSE",
+            "UpdatedDateUTC": "/Date(1767312000000+0000)/",
+            "CreatedDateUTC": "/Date(1767225600000+0000)/"
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d6e",
+        "Status": "OK",
+        "ProviderName": "Example App",
+        "DateTimeUTC": "/Date(1767225600000)/",
+        "TaxRates": [
+          {
+            "Name": "Tax none",
+            "TaxType": "NONE",
+            "Status": "ACTIVE"
+          }
+        ]
+      }
+    }
+  ],
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d6e",
+      "Status": "OK",
+      "ProviderName": "Example App",
+      "DateTimeUTC": "/Date(1767225600000)/",
+      "Items": [
+        {
+          "ItemID": "b1000000-0000-4000-8000-000000000021",
+          "Code": "BAG-2",
+          "Name": "Cotton Bag",
+          "Description": "A cotton bag.",
+          "PurchaseDescription": "Cotton bags",
+          "IsSold": true,
+          "IsPurchased": true,
+          "IsTrackedAsInventory": false,
+          "SalesDetails": {
+            "UnitPrice": 13,
+            "AccountCode": "200",
+            "TaxType": "NONE"
+          },
+          "PurchaseDetails": {
+            "UnitPrice": 6,
+            "AccountCode": "310",
+            "TaxType": "NONE"
+          },
+          "UpdatedDateUTC": "/Date(1767312000000+0000)/"
+        }
+      ]
+    }
+  },
+  "request": {
+    "Code": "BAG-2",
+    "Name": "Cotton Bag",
+    "Description": "A cotton bag.",
+    "PurchaseDescription": "Cotton bags",
+    "IsSold": true,
+    "IsPurchased": true,
+    "SalesDetails": {
+      "UnitPrice": 13,
+      "AccountCode": "200",
+      "TaxType": "NONE"
+    },
+    "PurchaseDetails": {
+      "UnitPrice": 6,
+      "AccountCode": "310",
+      "TaxType": "NONE"
+    }
+  }
+}
