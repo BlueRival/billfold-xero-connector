@@ -43,7 +43,8 @@ describe('webhooks', () => {
       event('INVOICE'),
       event('CONTACT', 'c2'),
       event('INVOICE'),
-      event('PREPAYMENT'),
+      event('PREPAYMENT', 'c3'),
+      event('SUBSCRIPTION', 'c4'),
     ]);
     expect(await read(body)).toEqual({
       ok: true,
@@ -52,6 +53,7 @@ describe('webhooks', () => {
         changes: [
           { companyId: 'c1', types: ['invoice', 'bill'] },
           { companyId: 'c2', types: ['contact'] },
+          { companyId: 'c3', types: ['payment', 'bill_payment'] },
         ],
       },
     });
@@ -76,9 +78,13 @@ describe('webhooks', () => {
   });
 
   it('reads webhooks for the types that the capabilities name', async () => {
-    const events = ['CONTACT', 'INVOICE', 'CREDITNOTE', 'PAYMENT'].map(name =>
-      event(name),
-    );
+    const events = [
+      'CONTACT',
+      'INVOICE',
+      'CREDITNOTE',
+      'PAYMENT',
+      'OVERPAYMENT',
+    ].map(name => event(name));
     const found = await read(bodyOf(events));
     const types = found.ok
       ? found.value.changes.flatMap(change => change.types)

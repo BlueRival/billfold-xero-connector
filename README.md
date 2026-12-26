@@ -93,7 +93,10 @@ both types. This was tested with the bodies that Xero documents, not yet with a 
 - Xero gives a contact its customer and supplier roles from the documents it is on, so a new contact has neither
   role and a role cannot be changed. A contact's website and its delivery address are not written.
 - A deleted invoice, bill, credit or draft journal is left out of reads. A deleted payment is read as void.
-- Refunds of credits, overpayments and prepayments are not read.
+- An overpayment or a prepayment is read as a payment, with what is left of it as `unallocated`. Its bank account is
+  not read, and it cannot be created or voided here. Money that was paid back, for a credit, an overpayment or a
+  prepayment, is not read as a record of its own.
+- A list of payments or bill payments takes at least three calls: payments, overpayments and prepayments.
 - Ledger lines are not read yet. The trial balance, the profit and loss and the balance sheet are read from Xero,
   on the accrual and the cash basis. Billfold computes the aged receivables and payables from the invoices, bills,
   credits and payments it reads, on the accrual basis.

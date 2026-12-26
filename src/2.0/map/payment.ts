@@ -6,6 +6,7 @@
 // A payment of an invoice (ACCRECPAYMENT) is money from a customer and one of a bill (ACCPAYPAYMENT)
 // money to a vendor; each pays the one document it was made against, in full. Refunds of credit
 // notes, prepayments and overpayments are other payment types, which have no unified equivalent.
+// ./advance maps overpayments and prepayments themselves.
 // The contact and the currency are those of the document. A deleted payment is void.
 
 import { CurrencyCode } from '@billfold/server';
