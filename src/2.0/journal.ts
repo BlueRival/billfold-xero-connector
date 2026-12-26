@@ -30,7 +30,7 @@ import type {
 import { z } from 'zod';
 import { currencyOf } from './currency';
 import type { Mapped } from './map/common';
-import type { Body } from './map/document-body';
+import type { Body } from './map/body';
 import { JournalSource, journalFrom, needsOptions } from './map/journal';
 import { journalBody } from './map/journal-body';
 import { Pagination, recordOf } from './reads';

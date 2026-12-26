@@ -81,6 +81,23 @@ export interface Referencing {
   readonly lines?: readonly Line[];
 }
 
+/** Tax rates by the paths of the fields that name them. */
+type TaxRates = Readonly<Record<string, string | undefined>>;
+
+const taxNames = (rates: TaxRates): readonly Named[] =>
+  Object.entries(rates).flatMap(([path, id]) =>
+    id === undefined
+      ? []
+      : [
+          {
+            path,
+            key: `tax ${id}`,
+            read: taxRate(id),
+            message: 'No tax rate has this id.',
+          },
+        ],
+  );
+
 /** What one line names, in the order of its fields. */
 const lineNames = (line: Line, at: string): readonly Named[] => [
   ...(line.accountId === undefined
@@ -93,16 +110,7 @@ const lineNames = (line: Line, at: string): readonly Named[] => [
           message: 'No account has this id.',
         },
       ]),
-  ...(line.taxRateId === undefined
-    ? []
-    : [
-        {
-          path: `${at}.taxRateId`,
-          key: `tax ${line.taxRateId}`,
-          read: taxRate(line.taxRateId),
-          message: 'No tax rate has this id.',
-        },
-      ]),
+  ...taxNames({ [`${at}.taxRateId`]: line.taxRateId }),
   ...line.tracking.map(({ categoryId, optionId }, index) => ({
     path: `${at}.tracking.${String(index)}.optionId`,
     key: `category ${categoryId}`,
@@ -142,13 +150,13 @@ async function heldBy(
   return found.ok || found.error.code !== 'not_found' ? found : ok(undefined);
 }
 
-/** Reads each record the fields name once, and refuses the first one that is not there. */
-export async function checkReferences(
+/** Reads each record that is named once, and refuses the first one that is not there. */
+async function checkNamed(
   ctx: CallContext,
-  fields: Referencing,
+  names: readonly Named[],
 ): Promise<Result<void>> {
   const read = new Map<string, ReadonlySet<string> | undefined>();
-  for (const named of namesOf(fields)) {
+  for (const named of names) {
     if (!read.has(named.key)) {
       const found = await heldBy(ctx, named);
       if (!found.ok) {
@@ -163,3 +171,15 @@ export async function checkReferences(
   }
   return ok(undefined);
 }
+
+/** Checks the records that a document or a manual journal names. */
+export const checkReferences = async (
+  ctx: CallContext,
+  fields: Referencing,
+): Promise<Result<void>> => await checkNamed(ctx, namesOf(fields));
+
+/** Checks the tax rates that an account or an item names. */
+export const checkTaxRates = async (
+  ctx: CallContext,
+  rates: TaxRates,
+): Promise<Result<void>> => await checkNamed(ctx, taxNames(rates));

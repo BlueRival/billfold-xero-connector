@@ -1,19 +1,36 @@
-// Reads the chart of accounts.
+// Reads, creates and changes the chart of accounts.
 // Written from:
 // - https://developer.xero.com/documentation/api/accounting/accounts
 // - https://developer.xero.com/documentation/api/accounting/types (account types, bank account
 //   types and system accounts)
 // The type map was decided on billfold#8. A tax rate's id is its TaxType, so an account's TaxType
 // is its taxRateId. CurrencyCode is given for bank accounts only.
+// Demo company, 2026-12-26:
+// - "Cannot update account details and STATUS on the same request", and "Can only update STATUS on
+//   Archived accounts".
+// - A tax type that does not fit the type of the account is refused, and one that does not exist
+//   too, without naming the field, so it is read first.
+// - A new account with no tax type gets one from Xero. A CurrencyCode is dropped with no error from
+//   an account that is not a bank account. A code cannot be removed; a description can.
+// - An id that no account has is refused as "Account is not found", so the account is read first.
 
 import { Account as UnifiedAccount } from '@billfold/server';
-import type { AccountType } from '@billfold/server';
-import type { HandlerOf } from '@billfold/server/connector';
+import type { AccountType, AccountUpdate } from '@billfold/server';
+import { ok } from '@billfold/server/connector';
+import type {
+  CallContext,
+  HandlerOf,
+  Result,
+} from '@billfold/server/connector';
 import { z } from 'zod';
+import { accountBody } from './map/account-body';
+import type { Body } from './map/body';
 import { LEFT_OUT, present, statusOf, timesOf } from './map/common';
 import type { Mapped } from './map/common';
 import { listOf, readById } from './reads';
 import type { Listed } from './reads';
+import { checkTaxRates } from './references';
+import { send } from './writes';
 
 const Account = z.object({
   AccountID: z.string(),
@@ -93,6 +110,53 @@ const Accounts: z.ZodType<Listed<UnifiedAccount>> = z
   .object({ Accounts: z.array(Account) })
   .transform(({ Accounts: found }) => ({ records: found.map(accountFrom) }));
 
+const readAccount = async (ctx: CallContext, id: string) =>
+  await readById(ctx, ['Accounts', id], {
+    operation: 'account.get',
+    schema: Accounts,
+  });
+
+/** The fields to send. Several Xero types are one unified type, so a type that stays is left out. */
+function fieldsOf(current: UnifiedAccount, changes: AccountUpdate): Body {
+  const { type, ...others } = changes;
+  return accountBody(type === current.type ? others : changes);
+}
+
+/**
+ * The bodies of a change, in the order they are sent. The status goes on its own: an archived
+ * account is brought back before anything else of it is changed, and archived after.
+ */
+function stepsOf(
+  current: UnifiedAccount,
+  changes: AccountUpdate,
+): readonly Body[] {
+  const { status = current.status } = changes;
+  const fields = fieldsOf(current, changes);
+  const moves =
+    status === current.status ? [] : [{ Status: status.toUpperCase() }];
+  const writes = Object.keys(fields).length > 0 ? [fields] : [];
+  return status === 'active' ? [...moves, ...writes] : [...writes, ...moves];
+}
+
+/** Sends each step, and answers the account as the last one left it. */
+async function change(
+  ctx: CallContext,
+  current: UnifiedAccount,
+  changes: AccountUpdate,
+): Promise<Result<UnifiedAccount>> {
+  let account: Result<UnifiedAccount> = ok(current);
+  for (const body of stepsOf(current, changes)) {
+    const path = `Accounts/${current.id}`;
+    const operation = 'account.update';
+    const write = { method: 'POST', path, operation, body } as const;
+    account = await send(ctx, write, Accounts);
+    if (!account.ok) {
+      return account;
+    }
+  }
+  return account;
+}
+
 export const accounts: HandlerOf<'account'> = {
   list: listOf({
     path: 'Accounts',
@@ -102,9 +166,26 @@ export const accounts: HandlerOf<'account'> = {
     archived: false,
     changes: true,
   }),
-  get: async (ctx, id) =>
-    await readById(ctx, ['Accounts', id], {
-      operation: 'account.get',
-      schema: Accounts,
-    }),
+  get: readAccount,
+  create: async (ctx, input, options) => {
+    const { taxRateId } = input;
+    const checked = await checkTaxRates(ctx, { taxRateId });
+    const create = {
+      method: 'PUT',
+      path: 'Accounts',
+      operation: 'account.create',
+      body: accountBody(input),
+      ...options,
+    } as const;
+    return checked.ok ? await send(ctx, create, Accounts) : checked;
+  },
+  update: async (ctx, id, changes) => {
+    const current = await readAccount(ctx, id);
+    if (!current.ok) {
+      return current;
+    }
+    const { taxRateId } = changes;
+    const checked = await checkTaxRates(ctx, { taxRateId });
+    return checked.ok ? await change(ctx, current.value, changes) : checked;
+  },
 };

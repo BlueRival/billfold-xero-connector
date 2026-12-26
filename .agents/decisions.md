@@ -311,3 +311,32 @@ and the unified model are in the core repository, https://github.com/BlueRival/b
 - An event of an overpayment or a prepayment names `payment` and `bill_payment`. A subscription is not a record of the
   unified model, so its events name no type.
 - Not settled until a real webhook is read: whether a payment also sends an event for the invoice whose balance it changes.
+
+## Accounts and items are written, decided 2026-12-26 (issue 14)
+
+Written from the Accounts and Items pages of the Accounting API, and calls to the UK demo company on 2026-12-26.
+
+- Accounts:
+  - `PUT Accounts` creates, with `Code` and `Name` required. `POST Accounts/{id}` changes. An id that no account has is a
+    ValidationException, not 404, so a change reads the account first.
+  - The status goes in a request of its own ("Cannot update account details and STATUS on the same request"). An
+    archived account takes nothing but its status, so it is brought back first, and archived last.
+  - Not written: `currency`, which Xero drops with no error from any account that is not a bank account; the types `bank` and
+    `credit_card`, which need a bank account number that the unified account does not have; `accounts_receivable` and
+    `accounts_payable`, which are system accounts; `other_expense`, which Xero does not have.
+  - `OVERHEADS`, `DEPRECIATN` and `EXPENSE` are one unified type, as are some others. A type that stays is not sent, so an
+    account does not move between them.
+  - A tax type that does not fit the account type is refused by Xero without naming a field. One that does not exist is
+    refused at `taxRateId`.
+- Items:
+  - `PUT Items?unitdp=4` creates. `POST Items/{id}?unitdp=4` changes, and makes a new item when no item has the id, so a
+    change reads the item first. Every write needs `Code`, so a change sends the one that the item has.
+  - A price with more than 4 decimal places is rounded with no error, so it is refused.
+  - An unused side is sent as `IsSold` or `IsPurchased` false on a create. Values for a side that is false are dropped with no
+    error, unless `true` comes with them, so a side that is given is sent with it.
+  - The purchase account of a tracked item is `COGSAccountCode`. An `AccountCode` is dropped with no error.
+  - Accounts are named by code, so an account without one is refused. The one read of Accounts that the answer needs
+    gives the codes too.
+  - Not written: `status`, which Xero items do not have; the type `inventory`, which needs an inventory account; `service`,
+    which Xero does not tell from another item.
+- Tax rates and tracking wait for their create types in core (BlueRival/billfold#302).

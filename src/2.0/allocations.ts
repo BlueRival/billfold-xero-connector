@@ -13,7 +13,7 @@ import type { CreateOptions, CurrencyCode } from '@billfold/server';
 import { createError, err, ok } from '@billfold/server/connector';
 import type { CallContext, Result } from '@billfold/server/connector';
 import { z } from 'zod';
-import type { Body } from './map/document-body';
+import type { Body } from './map/body';
 import { unlessSentBefore } from './create-key';
 import { checkOwed } from './owed-checks';
 import type { Owed } from './owed-checks';

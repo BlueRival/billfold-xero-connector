@@ -1,11 +1,13 @@
 // A create sends the key the host gave it, so that it can be sent again without a second record.
 
 import {
+  AccountCreate,
   BillCreate,
   BillPaymentCreate,
   ContactCreate,
   CreditNoteCreate,
   InvoiceCreate,
+  ItemCreate,
   JournalEntryCreate,
   PaymentCreate,
   VendorCreditCreate,
@@ -13,7 +15,9 @@ import {
 import type { CallContext, HttpResponse } from '@billfold/server/connector';
 import { describe, expect, it } from 'vitest';
 import * as capabilities from '../../src/2.0/capabilities';
+import { accounts } from '../../src/2.0/account';
 import { contacts } from '../../src/2.0/contact';
+import { items } from '../../src/2.0/item';
 import {
   bills,
   creditNotes,
@@ -88,6 +92,30 @@ type Create = (ctx: CallContext) => Promise<object | undefined>;
 // Each create, with the answers to the reads that come before its write.
 const CREATES: readonly (readonly [string, Create, readonly HttpResponse[]])[] =
   [
+    [
+      'ACCOUNT',
+      async ctx =>
+        await accounts.create?.(
+          ctx,
+          AccountCreate.parse({ name: 'Fees', code: '215', type: 'income' }),
+          options,
+        ),
+      [],
+    ],
+    [
+      'ITEM',
+      async ctx =>
+        await items.create?.(
+          ctx,
+          ItemCreate.parse({
+            name: 'Bag',
+            code: 'BAG-1',
+            type: 'non_inventory',
+          }),
+          options,
+        ),
+      [reply({ Accounts: [] })],
+    ],
     [
       'CONTACT',
       async ctx =>

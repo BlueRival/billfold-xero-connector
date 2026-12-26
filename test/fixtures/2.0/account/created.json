@@ -1,0 +1,65 @@
+{
+  "source": "https://developer.xero.com/documentation/api/accounting/accounts",
+  "operation": "create",
+  "input": {
+    "code": "215",
+    "name": "Workshop fees",
+    "description": "Fees for classes.",
+    "type": "income",
+    "taxRateId": "OUTPUT"
+  },
+  "before": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d6e",
+        "Status": "OK",
+        "ProviderName": "Example App",
+        "DateTimeUTC": "/Date(1767225600000)/",
+        "TaxRates": [
+          {
+            "Name": "Tax on Sales",
+            "TaxType": "OUTPUT",
+            "Status": "ACTIVE"
+          }
+        ]
+      }
+    }
+  ],
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d6e",
+      "Status": "OK",
+      "ProviderName": "Example App",
+      "DateTimeUTC": "/Date(1767225600000)/",
+      "Accounts": [
+        {
+          "AccountID": "a1000000-0000-4000-8000-000000000021",
+          "Code": "215",
+          "Name": "Workshop fees",
+          "Status": "ACTIVE",
+          "Type": "REVENUE",
+          "TaxType": "OUTPUT",
+          "Class": "REVENUE",
+          "Description": "Fees for classes.",
+          "UpdatedDateUTC": "/Date(1767312000000+0000)/",
+          "CreatedDateUTC": "/Date(1767225600000+0000)/"
+        }
+      ]
+    }
+  },
+  "request": {
+    "Code": "215",
+    "Name": "Workshop fees",
+    "Description": "Fees for classes.",
+    "Type": "REVENUE",
+    "TaxType": "OUTPUT"
+  }
+}
