@@ -22,6 +22,8 @@ const TYPES = new Map<string, readonly ObjectType[]>([
   ['INVOICE', ['invoice', 'bill']],
   ['CREDITNOTE', ['credit_note', 'vendor_credit']],
   ['PAYMENT', ['payment', 'bill_payment']],
+  ['OVERPAYMENT', ['payment', 'bill_payment']],
+  ['PREPAYMENT', ['payment', 'bill_payment']],
 ]);
 
 const Body = z.object({

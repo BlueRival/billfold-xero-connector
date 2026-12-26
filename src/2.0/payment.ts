@@ -5,6 +5,12 @@
 // Writes: PUT Payments creates one; "Payments cannot be modified, only created and deleted", and
 // a delete is a POST to the payment with Status DELETED. A deleted payment is still listed, as
 // void, so the delete is the unified void.
+// Overpayments and prepayments are payments with their own endpoints and ids, so a list reads three
+// endpoints, and their ids say which one they are read from:
+// - https://developer.xero.com/documentation/api/accounting/overpayments
+// - https://developer.xero.com/documentation/api/accounting/prepayments
+// The accounting API makes one as a bank transaction, and does not take one away (UK demo company,
+// 2026-12-26), so they are neither created nor voided here.
 // The create checks the document it pays first (owed-checks.ts).
 // Sandbox, 2026-12-20: a payment with no Account is a validation error; a Reference of 4000
 // characters is kept whole and one of 4001 refused; an amount over the outstanding amount is a
@@ -21,15 +27,19 @@ import type {
   Result,
 } from '@billfold/server/connector';
 import { z } from 'zod';
+import { advanceListings, readAdvance } from './advances';
 import { PaymentSource, paymentFrom } from './map/payment';
 import type { Kind } from './map/payment';
 import { paymentBody } from './map/payment-body';
 import type { PaymentWrite } from './map/payment-body';
-import { Pagination, listOf, readById, recordOf } from './reads';
-import type { Listed } from './reads';
+import { Pagination, listEach, readById, recordOf } from './reads';
+import type { Listed, Listing } from './reads';
 import { checkOwed } from './owed-checks';
 import { unlessSentBefore } from './create-key';
 import { writeOf } from './request';
+
+const NOT_VOIDED =
+  'An overpayment or a prepayment can be voided only in the accounting system.';
 
 /** One kind of payment, and how the answers about it are read. */
 interface Paying<R> {
@@ -53,6 +63,18 @@ const getOne = async <R>(
   id: string,
 ): Promise<Result<R>> =>
   await readById(ctx, ['Payments', id], { operation: `${object}.get`, schema });
+
+/** Reads a payment of any sort. The id of an overpayment or a prepayment says that it is one. */
+const getAny = async <R>(
+  ctx: CallContext,
+  paying: Paying<R>,
+  id: string,
+): Promise<Result<R>> => {
+  const { object, kind } = paying;
+  const operation = `${object}.get`;
+  const advance = await readAdvance(ctx, id, { operation, kind });
+  return advance ?? (await getOne(ctx, paying, id));
+};
 
 /** Sends one write and maps the payment it answers. */
 async function sent<R>(
@@ -102,9 +124,13 @@ async function voided<R>(
   paying: Paying<R>,
   id: RemoteId,
 ): Promise<Result<R>> {
-  const there = await getOne(ctx, paying, id);
+  const there = await getAny(ctx, paying, id);
   if (!there.ok) {
     return there;
+  }
+  if (id.includes(':')) {
+    const issues = [{ path: 'id', message: NOT_VOIDED }];
+    return err(createError('rejected', { reason: 'other', issues }));
   }
   return await sent(ctx, paying.schema, {
     method: 'POST',
@@ -112,6 +138,25 @@ async function voided<R>(
     operation: `${paying.object}.void`,
     body: { Status: 'DELETED' },
   });
+}
+
+/** Where the payments of one kind are listed: what pays a document, and what came before it. */
+function listingsOf<R extends { readonly status: string }>({
+  object,
+  kind,
+  schema,
+}: Paying<R>): readonly Listing<R>[] {
+  const common = {
+    operation: `${object}.list`,
+    paged: true,
+    archived: false,
+    changes: true,
+  };
+  const query = { where: `PaymentType=="${kind.type}"` };
+  return [
+    { ...common, path: 'Payments', schema, query },
+    ...advanceListings(common, kind),
+  ];
 }
 
 function handlerOf<R extends { readonly status: string }>(
@@ -127,16 +172,8 @@ function handlerOf<R extends { readonly status: string }>(
     void: async (ctx, id: RemoteId) => await voided(ctx, paying, id),
   };
   return {
-    list: listOf({
-      path: 'Payments',
-      operation: `${object}.list`,
-      schema: paying.schema,
-      paged: true,
-      archived: false,
-      changes: true,
-      query: { where: `PaymentType=="${kind.type}"` },
-    }),
-    get: async (ctx: CallContext, id: string) => await getOne(ctx, paying, id),
+    list: listEach(listingsOf(paying)),
+    get: async (ctx: CallContext, id: string) => await getAny(ctx, paying, id),
     ...writers,
   };
 }

@@ -171,6 +171,50 @@ export function listOf<R extends Kept>(listing: Listing<R>): List<R> {
   };
 }
 
+// A list of several endpoints reads them one after the other. The cursor names the endpoint too.
+const Place = z.strictObject({
+  v: z.literal(1),
+  endpoint: z.int().min(0),
+  page: z.int().min(1),
+});
+type Place = z.infer<typeof Place>;
+
+/** The page after this one: of the same endpoint, or the first of the next. */
+const after = ({ v, endpoint, page }: Place, pageCount: number): Place =>
+  page < pageCount
+    ? { v, endpoint, page: page + 1 }
+    : { v, endpoint: endpoint + 1, page: 1 };
+
+const FIRST = encodeCursor({ v: 1, endpoint: 0, page: 1 });
+
+/** Lists the records of several endpoints as one list. */
+export function listEach<R extends Kept>(
+  listings: readonly Listing<R>[],
+): List<R> {
+  return async (ctx: CallContext, query: ListQuery) => {
+    const at = decodeCursor(query.cursor ?? FIRST, Place);
+    if (!at.ok) {
+      return at;
+    }
+    const { endpoint, page } = at.value;
+    const listing = listings[endpoint];
+    if (listing === undefined) {
+      return err(createError('cursor_expired'));
+    }
+    const request = listRequest(ctx, listing, [query, page]);
+    const found = await ctx.http.json(request, listing.schema);
+    if (!found.ok) {
+      return found;
+    }
+    const { records, pageCount } = found.value.value;
+    const next = after(at.value, pageCount ?? 0);
+    const read = pageFrom({ records }, page, query);
+    return read.ok && next.endpoint < listings.length
+      ? ok({ ...read.value, nextCursor: encodeCursor(next) })
+      : read;
+  };
+}
+
 /** The one record of an answer, refused when it holds none that is unified. */
 export function recordOf<R>(found: Result<Listed<R>>): Result<R> {
   if (!found.ok) {
