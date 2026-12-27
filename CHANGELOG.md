@@ -1,5 +1,10 @@
 # Change log
 
+## 0.0.22 - 2026-12-27
+
+- Added: read, create and void refunds of credit notes, vendor credits, overpayments and prepayments.
+- Needs `@billfold/server` 0.0.83 or newer.
+
 ## 0.0.21 - 2026-12-27
 
 - Added: create, rename, archive and restore tracking categories and tracking options. Xero allows two active categories.
