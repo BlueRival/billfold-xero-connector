@@ -1,0 +1,31 @@
+{
+  "source": "https://developer.xero.com/documentation/api/accounting/trackingcategories",
+  "operation": "create",
+  "input": {
+    "name": "Region",
+    "kind": "custom"
+  },
+  "request": {
+    "Name": "Region"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d6e",
+      "Status": "OK",
+      "ProviderName": "Example App",
+      "DateTimeUTC": "/Date(1767225600000)/",
+      "TrackingCategories": [
+        {
+          "TrackingCategoryID": "d1000000-0000-4000-8000-000000000001",
+          "Name": "Region",
+          "Status": "ACTIVE",
+          "Options": []
+        }
+      ]
+    }
+  }
+}

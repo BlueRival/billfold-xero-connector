@@ -7,7 +7,7 @@
 // limit counts a fixed window of one minute, so a wait longer than that one is the daily limit.
 //
 // A document that has a payment or a credit allocated to it cannot be edited. The pages do not
-// state the answer; a live run on 2026-12-20 got a ValidationException with the message in IN_USE
+// state the answer; a live run on 2026-12-20 got a ValidationException with the message in REASONS
 // for an update of such a credit note, so it reads as rejected, record_in_use (billfold#133).
 
 import type {
@@ -32,8 +32,29 @@ const Fault = z.object({
     .optional(),
 });
 
-const IN_USE =
-  'This document cannot be edited as it has a payment or credit note allocated to it.';
+type Reason = 'other' | 'record_in_use' | 'record_unused' | 'duplicate_name';
+
+// What a ValidationException says, where it has a reason of its own. The messages about tracking
+// are from the demo company, 2026-12-27.
+const REASONS: ReadonlyMap<string, Reason> = new Map([
+  [
+    'This document cannot be edited as it has a payment or credit note allocated to it.',
+    'record_in_use',
+  ],
+  [
+    'Tracking Option cannot be archived because it is not in use.',
+    'record_unused',
+  ],
+  [
+    'Tracking Category cannot be archived because it is not in use.',
+    'record_unused',
+  ],
+  [
+    'For each specified tracking option the name must be unique.',
+    'duplicate_name',
+  ],
+  ['Please enter a unique category name.', 'duplicate_name'],
+]);
 
 const BY_STATUS: Readonly<Record<number, Classification>> = {
   401: { kind: 'error', code: 'auth_required' },
@@ -41,7 +62,7 @@ const BY_STATUS: Readonly<Record<number, Classification>> = {
   404: { kind: 'error', code: 'not_found' },
 };
 
-const refused = (reason: 'other' | 'record_in_use'): Classification => ({
+const refused = (reason: Reason): Classification => ({
   kind: 'error',
   code: 'rejected',
   reason,
@@ -102,7 +123,8 @@ function badRequest(bodyText: string): Classification {
   const messages = (fault?.Elements ?? []).flatMap(
     ({ ValidationErrors: errors = [] }) => errors.map(({ Message }) => Message),
   );
-  return refused(messages.includes(IN_USE) ? 'record_in_use' : 'other');
+  const known = messages.flatMap(message => REASONS.get(message) ?? []);
+  return refused(known[0] ?? 'other');
 }
 
 export function classify(response: HttpResponse): Classification {

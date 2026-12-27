@@ -42,12 +42,13 @@ function failure(meaning: Classification): BillfoldError {
   if (meaning.kind !== 'error') {
     return createError('unavailable');
   }
-  const { code, paths } = meaning;
-  return paths === undefined
-    ? createError(code)
-    : createError(code, {
-        issues: paths.map(path => ({ path, message: 'Refused.' })),
-      });
+  const { code, paths, reason } = meaning;
+  return createError(code, {
+    ...(reason === undefined ? {} : { reason }),
+    ...(paths === undefined
+      ? {}
+      : { issues: paths.map(path => ({ path, message: 'Refused.' })) }),
+  });
 }
 
 /** A mock that reads a response with the adapter's classifier unless the request brings one. */

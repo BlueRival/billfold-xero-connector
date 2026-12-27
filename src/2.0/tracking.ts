@@ -1,86 +1,17 @@
-// Reads tracking categories and their options.
+// Reads tracking categories and their options. The writes are in ./tracking-writes.
 // Written from https://developer.xero.com/documentation/api/accounting/trackingcategories
 // Xero's tracking categories have no kind, so each is custom. Options have no endpoint of their
 // own: they come inside their category. An option of an archived category is archived too, so a
 // list that leaves archived records out leaves it out as well. Tracking has no times.
 
-import {
-  TrackingCategory as UnifiedCategory,
-  TrackingOption as UnifiedOption,
-} from '@billfold/server';
-import type { RecordStatus } from '@billfold/server';
+import type { TrackingOption as UnifiedOption } from '@billfold/server';
 import { createError, err, ok } from '@billfold/server/connector';
 import type { HandlerOf } from '@billfold/server/connector';
 import { z } from 'zod';
-import { LEFT_OUT, statusOf } from './map/common';
-import type { Mapped } from './map/common';
+import { Categories, Category, optionsFrom } from './map/tracking-setup';
 import { listOf, readById } from './reads';
 import type { Listed, Listing } from './reads';
-
-const Option = z.object({
-  TrackingOptionID: z.string(),
-  Name: z.string(),
-  Status: z.string(),
-});
-
-const Category = z.object({
-  TrackingCategoryID: z.string(),
-  Name: z.string(),
-  Status: z.string(),
-  Options: z.array(Option).readonly().optional(),
-});
-type Category = z.infer<typeof Category>;
-
-/** The unified category, left out when its status has no unified equivalent. */
-export function categoryFrom(category: Category): Mapped<UnifiedCategory> {
-  const status = statusOf(category.Status);
-  return status === undefined
-    ? LEFT_OUT
-    : UnifiedCategory.safeParse({
-        id: category.TrackingCategoryID,
-        status,
-        name: category.Name,
-        kind: 'custom',
-      }).data;
-}
-
-/** An option is archived with its category. */
-function archivedWith(
-  category: RecordStatus,
-  option: RecordStatus | undefined,
-): RecordStatus | undefined {
-  if (option === undefined) {
-    return undefined;
-  }
-  return category === 'archived' ? category : option;
-}
-
-/** The unified options of a category, each left out when its status has no unified equivalent. */
-export function optionsFrom(
-  category: Category,
-): readonly Mapped<UnifiedOption>[] {
-  const categoryStatus = statusOf(category.Status);
-  return (category.Options ?? []).map(option => {
-    const status =
-      categoryStatus === undefined
-        ? undefined
-        : archivedWith(categoryStatus, statusOf(option.Status));
-    return status === undefined
-      ? LEFT_OUT
-      : UnifiedOption.safeParse({
-          id: option.TrackingOptionID,
-          status,
-          categoryId: category.TrackingCategoryID,
-          name: option.Name,
-        }).data;
-  });
-}
-
-const Categories: z.ZodType<Listed<UnifiedCategory>> = z
-  .object({ TrackingCategories: z.array(Category) })
-  .transform(({ TrackingCategories }) => ({
-    records: TrackingCategories.map(categoryFrom),
-  }));
+import { categoryWrites, optionWrites } from './tracking-writes';
 
 const Options: z.ZodType<Listed<UnifiedOption>> = z
   .object({ TrackingCategories: z.array(Category) })
@@ -106,6 +37,7 @@ export const categories: HandlerOf<'tracking_category'> = {
       operation: 'tracking_category.get',
       schema: Categories,
     }),
+  ...categoryWrites,
 };
 
 const OPTIONS: Listing<UnifiedOption> = {
@@ -132,4 +64,5 @@ export const options: HandlerOf<'tracking_option'> = {
     }
     return option === undefined ? err(createError('not_found')) : ok(option);
   },
+  ...optionWrites,
 };
