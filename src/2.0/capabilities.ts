@@ -158,7 +158,7 @@ export const TAX_RATE = {
   ...UNTIMED,
   fields: readOnly(
     ['id', 'status', 'name', 'code', 'ratePercent', 'appliesTo'],
-    UNTIMED_RECORD,
+    [...UNTIMED_RECORD, 'reportedLikeId'],
   ),
 } as const;
 
@@ -332,6 +332,9 @@ const PAYMENT_WRITES = {
   'allocations.amount': { ...CREATE_REQUIRED, equals: 'amount' },
 } as const;
 
+// Only an overpayment or a prepayment has the day of each use.
+const USED_ON = readOnly(['allocations.date'], []);
+
 /** A payment of documents of these kinds, or a refund of them. */
 const paidOf = (...documents: readonly ObjectType[]) =>
   ({
@@ -345,8 +348,13 @@ const paidOf = (...documents: readonly ObjectType[]) =>
     },
   }) as const;
 
-export const PAYMENT = paidOf('invoice');
-export const BILL_PAYMENT = paidOf('bill');
+const PAID = paidOf('invoice');
+const BILL_PAID = paidOf('bill');
+export const PAYMENT = { ...PAID, fields: { ...PAID.fields, ...USED_ON } };
+export const BILL_PAYMENT = {
+  ...BILL_PAID,
+  fields: { ...BILL_PAID.fields, ...USED_ON },
+};
 // A refund is a payment too (refund.ts), of one credit or of what came in or went out in advance.
 export const REFUND = paidOf('credit_note', 'payment');
 export const VENDOR_REFUND = paidOf('vendor_credit', 'bill_payment');

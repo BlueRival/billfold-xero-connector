@@ -32,6 +32,7 @@ const Advance = {
     .array(
       z.object({
         Amount: z.number(),
+        Date: z.string().optional(),
         Invoice: z.object({ InvoiceID: z.string() }),
         IsDeleted: z.boolean().optional(),
       }),
@@ -76,11 +77,13 @@ const allocationsOf = (
   documentType: Kind<never>['document'],
 ) =>
   Allocations.filter(({ IsDeleted }) => IsDeleted !== true).map(
-    ({ Amount, Invoice }) => ({
-      documentType,
-      documentId: Invoice.InvoiceID,
-      amount: minorOf(Amount, currency),
-    }),
+    ({ Amount, Date: date, Invoice }) =>
+      present({
+        documentType,
+        documentId: Invoice.InvoiceID,
+        amount: minorOf(Amount, currency),
+        date: dateOf(date),
+      }),
   );
 
 /** The unified payment, left out when it is of the other kind. */

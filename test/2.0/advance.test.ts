@@ -65,7 +65,12 @@ describe('an overpayment or a prepayment of a Xero organisation', () => {
       reference: 'Deposit',
       unallocated: 5000,
       allocations: [
-        { documentType: 'invoice', documentId: INVOICE, amount: 3000 },
+        {
+          documentType: 'invoice',
+          documentId: INVOICE,
+          amount: 3000,
+          date: '2026-01-01',
+        },
       ],
     });
   });

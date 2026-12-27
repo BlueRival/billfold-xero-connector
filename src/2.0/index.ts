@@ -70,8 +70,9 @@ const CAPABILITIES: Adapter['capabilities'] = {
     profit_and_loss: BOTH_BASES,
     balance_sheet: BOTH_BASES,
     // Computed by core: Xero's aged reports are read one contact at a time (reports.ts).
-    aged_receivables: { basis: ['accrual'] },
-    aged_payables: { basis: ['accrual'] },
+    // The records name every use of a payment and a credit with its day, so past days work too.
+    aged_receivables: { basis: ['accrual'], anyDay: true },
+    aged_payables: { basis: ['accrual'], anyDay: true },
   },
 };
 
