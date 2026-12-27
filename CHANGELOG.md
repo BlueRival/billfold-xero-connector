@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.18 - 2026-12-27
+
+- Internal: the live tests use the shared helpers of the testkit.
+
 ## 0.0.17 - 2026-12-27
 
 - Internal: the recorder of the live tests reads an answer once.
