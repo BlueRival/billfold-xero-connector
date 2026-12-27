@@ -21,7 +21,6 @@ import type {
   Result,
 } from '@billfold/server/connector';
 import { z } from 'zod';
-import type { Body } from './map/document-body';
 import { PaymentSource, paymentFrom } from './map/payment';
 import type { Kind } from './map/payment';
 import { paymentBody } from './map/payment-body';
@@ -31,79 +30,109 @@ import type { Listed } from './reads';
 import { checkOwed } from './owed-checks';
 import { writeOf } from './request';
 
-function handlerOf<R extends { readonly status: string }>(
-  object: string,
-  kind: Kind<R>,
-) {
-  const schema: z.ZodType<Listed<R>> = z
+/** One kind of payment, and how the answers about it are read. */
+interface Paying<R> {
+  /** The unified type, which names the operations. */
+  readonly object: string;
+  readonly kind: Kind<R>;
+  readonly schema: z.ZodType<Listed<R>>;
+}
+
+const schemaOf = <R>(kind: Kind<R>): z.ZodType<Listed<R>> =>
+  z
     .object({ Payments: z.array(PaymentSource), pagination: Pagination })
     .transform(({ Payments: found, pagination }) => ({
       records: found.map(source => paymentFrom(source, kind)),
       pageCount: pagination?.pageCount,
     }));
-  const get = async (ctx: CallContext, id: string) =>
-    await readById(ctx, ['Payments', id], {
-      operation: `${object}.get`,
-      schema,
-    });
 
-  /** Sends one write and maps the payment it answers. */
-  const sent = async (
-    ctx: CallContext,
-    [method, path, operation]: readonly ['PUT' | 'POST', string, string],
-    body: JsonValue,
-  ): Promise<Result<R>> => {
-    const request = writeOf(ctx, {
-      method,
-      path,
-      operation,
-      body,
-    });
-    const found = await ctx.http.json(request, schema);
-    return recordOf(found.ok ? ok(found.value.value) : found);
-  };
+const getOne = async <R>(
+  ctx: CallContext,
+  { object, schema }: Paying<R>,
+  id: string,
+): Promise<Result<R>> =>
+  await readById(ctx, ['Payments', id], { operation: `${object}.get`, schema });
 
+/** Sends one write and maps the payment it answers. */
+async function sent<R>(
+  ctx: CallContext,
+  schema: z.ZodType<Listed<R>>,
+  write: {
+    readonly method: 'PUT' | 'POST';
+    readonly path: string;
+    readonly operation: string;
+    readonly body: JsonValue;
+  },
+): Promise<Result<R>> {
+  const found = await ctx.http.json(writeOf(ctx, write), schema);
+  return recordOf(found.ok ? ok(found.value.value) : found);
+}
+
+async function created<R>(
+  ctx: CallContext,
+  { object, kind, schema }: Paying<R>,
+  input: PaymentWrite,
+): Promise<Result<R>> {
+  // Core lets through exactly one allocation.
+  const [allocation] = input.allocations;
+  if (allocation === undefined) {
+    return err(createError('internal'));
+  }
+  const body = paymentBody(input, allocation.documentId);
+  if (!body.ok) {
+    return body;
+  }
+  const checked = await checkOwed(ctx, [object, kind.document], input);
+  if (!checked.ok) {
+    return checked;
+  }
+  return await sent(ctx, schema, {
+    method: 'PUT',
+    path: 'Payments',
+    operation: `${object}.create`,
+    body: { Payments: [body.value] },
+  });
+}
+
+async function voided<R>(
+  ctx: CallContext,
+  paying: Paying<R>,
+  id: RemoteId,
+): Promise<Result<R>> {
+  const there = await getOne(ctx, paying, id);
+  if (!there.ok) {
+    return there;
+  }
+  return await sent(ctx, paying.schema, {
+    method: 'POST',
+    path: `Payments/${id}`,
+    operation: `${paying.object}.void`,
+    body: { Status: 'DELETED' },
+  });
+}
+
+function handlerOf<R extends { readonly status: string }>(
+  object: string,
+  kind: Kind<R>,
+) {
+  const paying = { object, kind, schema: schemaOf(kind) };
   const writers: Required<
     Pick<ObjectHandler<R, PaymentWrite, never>, 'create' | 'void'>
   > = {
-    create: async (ctx, input) => {
-      // Core lets through exactly one allocation.
-      const [allocation] = input.allocations;
-      if (allocation === undefined) {
-        return err(createError('internal'));
-      }
-      const body = paymentBody(input, allocation.documentId);
-      if (!body.ok) {
-        return body;
-      }
-      const checked = await checkOwed(ctx, [object, kind.document], input);
-      if (!checked.ok) {
-        return checked;
-      }
-      const payments: Body = { Payments: [body.value] };
-      return await sent(ctx, ['PUT', 'Payments', `${object}.create`], payments);
-    },
-    void: async (ctx, id: RemoteId) => {
-      const there = await get(ctx, id);
-      if (!there.ok) {
-        return there;
-      }
-      return await sent(ctx, ['POST', `Payments/${id}`, `${object}.void`], {
-        Status: 'DELETED',
-      });
-    },
+    create: async (ctx, input) => await created(ctx, paying, input),
+    void: async (ctx, id: RemoteId) => await voided(ctx, paying, id),
   };
   return {
     list: listOf({
       path: 'Payments',
       operation: `${object}.list`,
-      schema,
+      schema: paying.schema,
       paged: true,
       archived: false,
       changes: true,
       query: { where: `PaymentType=="${kind.type}"` },
     }),
-    get,
+    get: async (ctx: CallContext, id: string) => await getOne(ctx, paying, id),
     ...writers,
   };
 }

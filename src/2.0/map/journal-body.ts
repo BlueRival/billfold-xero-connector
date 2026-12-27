@@ -63,22 +63,24 @@ function linesTo(
   });
 }
 
+const statusOf = (post: boolean): string => (post ? 'POSTED' : 'DRAFT');
+
 /** The journal's elements for a create or a change, in the currency of the journal. */
 export function journalBody(
   fields: JournalEntryUpdate,
   currency: CurrencyCode,
 ): Result<Body> {
-  const lines =
-    fields.lines === undefined ? undefined : linesTo(fields.lines, currency);
-  if (lines !== undefined && !lines.ok) {
-    return lines;
+  const { lines, memo, date, post } = fields;
+  const sent = lines === undefined ? ok<Body>({}) : linesTo(lines, currency);
+  if (!sent.ok) {
+    return sent;
   }
   return ok({
-    ...(fields.memo === undefined ? {} : { Narration: fields.memo }),
-    ...(fields.date === undefined ? {} : { Date: fields.date }),
-    ...(fields.post === undefined
-      ? {}
-      : { Status: fields.post ? 'POSTED' : 'DRAFT' }),
-    ...lines?.value,
+    ...given({
+      Narration: memo,
+      Date: date,
+      Status: post === undefined ? undefined : statusOf(post),
+    }),
+    ...sent.value,
   });
 }

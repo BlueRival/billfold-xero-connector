@@ -40,7 +40,7 @@ const Cell = z
       .array(Attribute)
       .readonly()
       .default([])
-      .transform(ids => ids.flat()),
+      .transform((ids): readonly RemoteId[] => ids.flat()),
   })
   .readonly();
 
@@ -68,6 +68,16 @@ export interface Line {
   readonly amounts: readonly string[];
 }
 
+/** The line of a row that is about an account; no line for any other row. */
+function linesOf({ RowType, Cells }: z.infer<typeof Row>): readonly Line[] {
+  const accountId = Cells.slice(0, 1)
+    .flatMap(({ Attributes }) => Attributes)
+    .at(0);
+  return RowType !== 'Row' || accountId === undefined
+    ? []
+    : [{ accountId, amounts: Cells.slice(1).map(({ Value }) => Value) }];
+}
+
 /** The answer of a report call, which holds the one report asked for, read as its account rows. */
 export const ReportLines = z
   .object({
@@ -80,14 +90,7 @@ export const ReportLines = z
   .transform(({ Reports }): readonly Line[] =>
     Reports.flatMap(({ Rows }) => Rows)
       .flatMap(section => section.Rows)
-      .flatMap(({ RowType, Cells }) => {
-        const accountId = Cells.slice(0, 1)
-          .flatMap(({ Attributes }) => Attributes)
-          .at(0);
-        return RowType !== 'Row' || accountId === undefined
-          ? []
-          : [{ accountId, amounts: Cells.slice(1).map(({ Value }) => Value) }];
-      }),
+      .flatMap(linesOf),
   );
 
 /** An amount in minor units; an empty cell is zero. Nothing when it cannot be exact. */

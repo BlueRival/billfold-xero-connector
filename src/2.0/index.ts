@@ -38,60 +38,66 @@ const MINUTE_MS = 60_000;
 // The trial balance and the profit and loss are read on either basis.
 const BOTH_BASES = { basis: ['accrual', 'cash'] } as const;
 
+const CAPABILITIES: Adapter['capabilities'] = {
+  // A contact is a customer, a supplier or both at once.
+  contactRoles: 'combined',
+  currencies: 'any',
+  objects: {
+    account: ACCOUNT,
+    contact: CONTACT,
+    item: ITEM,
+    tracking_category: TRACKING_CATEGORY,
+    tracking_option: TRACKING_OPTION,
+    tax_rate: TAX_RATE,
+    invoice: INVOICE,
+    bill: BILL,
+    credit_note: CREDIT_NOTE,
+    vendor_credit: VENDOR_CREDIT,
+    payment: PAYMENT,
+    bill_payment: BILL_PAYMENT,
+    journal_entry: JOURNAL_ENTRY,
+  },
+  reports: {
+    trial_balance: BOTH_BASES,
+    profit_and_loss: BOTH_BASES,
+    balance_sheet: BOTH_BASES,
+    // Computed by core: Xero's aged reports are read one contact at a time (reports.ts).
+    aged_receivables: { basis: ['accrual'] },
+    aged_payables: { basis: ['accrual'] },
+  },
+};
+
+const LIMITS: Adapter['limits'] = [
+  { kind: 'rate', scope: 'tenant', limit: 60, windowMs: MINUTE_MS },
+  { kind: 'concurrency', scope: 'tenant', limit: 5 },
+  { kind: 'daily_quota', scope: 'tenant', limit: 1000 },
+  { kind: 'rate', scope: 'app', limit: 10_000, windowMs: MINUTE_MS },
+];
+
+const OBJECTS: Adapter['objects'] = {
+  account: accounts,
+  contact: contacts,
+  item: items,
+  tracking_category: categories,
+  tracking_option: options,
+  tax_rate: taxRates,
+  invoice: invoices,
+  bill: bills,
+  credit_note: creditNotes,
+  vendor_credit: vendorCredits,
+  payment: payments,
+  bill_payment: billPayments,
+  journal_entry: journalEntries,
+};
+
 export function adapterOf(): Adapter {
   return {
     id: AdapterId.parse('2.0'),
-    capabilities: {
-      // A contact is a customer, a supplier or both at once.
-      contactRoles: 'combined',
-      currencies: 'any',
-      objects: {
-        account: ACCOUNT,
-        contact: CONTACT,
-        item: ITEM,
-        tracking_category: TRACKING_CATEGORY,
-        tracking_option: TRACKING_OPTION,
-        tax_rate: TAX_RATE,
-        invoice: INVOICE,
-        bill: BILL,
-        credit_note: CREDIT_NOTE,
-        vendor_credit: VENDOR_CREDIT,
-        payment: PAYMENT,
-        bill_payment: BILL_PAYMENT,
-        journal_entry: JOURNAL_ENTRY,
-      },
-      reports: {
-        trial_balance: BOTH_BASES,
-        profit_and_loss: BOTH_BASES,
-        balance_sheet: BOTH_BASES,
-        // Computed by core: Xero's aged reports are read one contact at a time (reports.ts).
-        aged_receivables: { basis: ['accrual'] },
-        aged_payables: { basis: ['accrual'] },
-      },
-    },
-    limits: [
-      { kind: 'rate', scope: 'tenant', limit: 60, windowMs: MINUTE_MS },
-      { kind: 'concurrency', scope: 'tenant', limit: 5 },
-      { kind: 'daily_quota', scope: 'tenant', limit: 1000 },
-      { kind: 'rate', scope: 'app', limit: 10_000, windowMs: MINUTE_MS },
-    ],
+    capabilities: CAPABILITIES,
+    limits: LIMITS,
     classify,
     company: companyOf(),
-    objects: {
-      account: accounts,
-      contact: contacts,
-      item: items,
-      tracking_category: categories,
-      tracking_option: options,
-      tax_rate: taxRates,
-      invoice: invoices,
-      bill: bills,
-      credit_note: creditNotes,
-      vendor_credit: vendorCredits,
-      payment: payments,
-      bill_payment: billPayments,
-      journal_entry: journalEntries,
-    },
+    objects: OBJECTS,
     reports,
   };
 }

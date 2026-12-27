@@ -133,6 +133,15 @@ const namesOf = (fields: Referencing): readonly Named[] => [
 const holds = (found: ReadonlySet<string> | undefined, { option }: Named) =>
   found !== undefined && (option === undefined || found.has(option));
 
+/** What a record holds, or nothing when it is not there. */
+async function heldBy(
+  ctx: CallContext,
+  named: Named,
+): Promise<Result<ReadonlySet<string> | undefined>> {
+  const found = await named.read(ctx);
+  return found.ok || found.error.code !== 'not_found' ? found : ok(undefined);
+}
+
 /** Reads each record the fields name once, and refuses the first one that is not there. */
 export async function checkReferences(
   ctx: CallContext,
@@ -141,11 +150,11 @@ export async function checkReferences(
   const read = new Map<string, ReadonlySet<string> | undefined>();
   for (const named of namesOf(fields)) {
     if (!read.has(named.key)) {
-      const found = await named.read(ctx);
-      if (!found.ok && found.error.code !== 'not_found') {
+      const found = await heldBy(ctx, named);
+      if (!found.ok) {
         return found;
       }
-      read.set(named.key, found.ok ? found.value : undefined);
+      read.set(named.key, found.value);
     }
     if (!holds(read.get(named.key), named)) {
       const issues = [{ path: named.path, message: named.message }];

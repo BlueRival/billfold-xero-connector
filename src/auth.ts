@@ -106,6 +106,18 @@ async function readToken(
   return answer.ok ? ok(fromToken(answer.value.value, clock.now())) : answer;
 }
 
+const tenantFrom = ({
+  tenantId,
+  tenantName,
+}: z.infer<typeof Connections>[number]): Tenant =>
+  Tenant.parse({
+    tenantId,
+    ...(tenantName === null || tenantName === undefined || tenantName === ''
+      ? {}
+      : { name: tenantName }),
+    attributes: {},
+  });
+
 /** The organisations that the new access token reaches. Practices are not companies. */
 async function tenantsOf(
   { http }: AuthContext,
@@ -127,19 +139,51 @@ async function tenantsOf(
     ? ok(
         answer.value.value
           .filter(({ tenantType }) => tenantType === 'ORGANISATION')
-          .map(({ tenantId, tenantName }) =>
-            Tenant.parse({
-              tenantId,
-              ...(tenantName === null ||
-              tenantName === undefined ||
-              tenantName === ''
-                ? {}
-                : { name: tenantName }),
-              attributes: {},
-            }),
-          ),
+          .map(tenantFrom),
       )
     : answer;
+}
+
+/** Trades the code of the callback for credentials, and names the organisations they reach. */
+async function exchanged(
+  ctx: AuthContext,
+  auth: Basic,
+  { redirectUri, callbackParams }: Parameters<ConnectorAuth['exchange']>[1],
+): ReturnType<ConnectorAuth['exchange']> {
+  const { code } = callbackParams;
+  if (code === undefined) {
+    // The user said no, or the sign-in did not finish.
+    return err(createError('auth_required'));
+  }
+  const credentials = await readToken(ctx, auth, {
+    grant_type: 'authorization_code',
+    code,
+    redirect_uri: redirectUri,
+  });
+  if (!credentials.ok) {
+    return credentials;
+  }
+  const tenants = await tenantsOf(ctx, credentials.value);
+  return tenants.ok
+    ? ok({ credentials: credentials.value, tenants: tenants.value })
+    : tenants;
+}
+
+async function revoked(
+  { http }: AuthContext,
+  auth: Basic,
+  { accessToken, refreshToken }: Credentials,
+): Promise<Result<void>> {
+  const answer = await http.text({
+    method: 'POST',
+    url: REVOKE,
+    // Revoking the refresh token removes every connection of the sign-in.
+    body: { kind: 'form', value: { token: refreshToken ?? accessToken } },
+    operation: 'sign_out',
+    retrySafe: true,
+    auth,
+  });
+  return answer.ok ? ok(undefined) : answer;
 }
 
 /** The sign-in of the connector, with the app's keys. */
@@ -159,26 +203,7 @@ export function authOf({ clientId, clientSecret }: Settings): ConnectorAuth {
         scope: scopesFor(access),
         state,
       }).toString()}`,
-    exchange: async (ctx, { redirectUri, callbackParams }) => {
-      const { code } = callbackParams;
-      if (code === undefined) {
-        // The user said no, or the sign-in did not finish.
-        return err(createError('auth_required'));
-      }
-      const form = {
-        grant_type: 'authorization_code',
-        code,
-        redirect_uri: redirectUri,
-      };
-      const credentials = await readToken(ctx, basic, form);
-      if (!credentials.ok) {
-        return credentials;
-      }
-      const tenants = await tenantsOf(ctx, credentials.value);
-      return tenants.ok
-        ? ok({ credentials: credentials.value, tenants: tenants.value })
-        : tenants;
-    },
+    exchange: async (ctx, callback) => await exchanged(ctx, basic, callback),
     refresh: async (ctx, { refreshToken }) =>
       refreshToken === undefined
         ? err(createError('auth_required'))
@@ -186,18 +211,6 @@ export function authOf({ clientId, clientSecret }: Settings): ConnectorAuth {
             grant_type: 'refresh_token',
             refresh_token: refreshToken,
           }),
-    revoke: async ({ http }, { accessToken, refreshToken }) => {
-      const request: HttpRequest = {
-        method: 'POST',
-        url: REVOKE,
-        // Revoking the refresh token removes every connection of the sign-in.
-        body: { kind: 'form', value: { token: refreshToken ?? accessToken } },
-        operation: 'sign_out',
-        retrySafe: true,
-        auth: basic,
-      };
-      const answer = await http.text(request);
-      return answer.ok ? ok(undefined) : answer;
-    },
+    revoke: async (ctx, credentials) => await revoked(ctx, basic, credentials),
   };
 }
