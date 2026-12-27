@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.12 - 2026-12-27
+
+- Internal: the notes on Xero's API hold what calls to a demo company showed.
+
 ## 0.0.11 - 2026-12-27
 
 - Added: read the webhooks of Xero with `readWebhook`.
