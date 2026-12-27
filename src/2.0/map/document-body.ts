@@ -109,6 +109,15 @@ function lineTo(
 const statusOf = (post: boolean | undefined): string | undefined =>
   post === undefined ? undefined : post ? 'AUTHORISED' : 'DRAFT';
 
+const linesTo = (
+  lines: readonly DocumentLineWrite[],
+  known: Known,
+  money: Money,
+): Body => ({ LineItems: lines.map(line => lineTo(line, known, money)) });
+
+const amountTypesOf = (taxMode: TaxMode | undefined): string | undefined =>
+  taxMode === undefined ? undefined : LINE_AMOUNT_TYPES[taxMode];
+
 /** The document's elements for a create or an update, without its Type. */
 export function documentBody(
   fields: DocumentFields,
@@ -130,17 +139,10 @@ export function documentBody(
       DueDate: 'dueDate' in fields ? fields.dueDate : undefined,
       CurrencyCode: fields.currency,
       CurrencyRate: currencyRateOf(fields.exchangeRate),
-      LineAmountTypes:
-        fields.taxMode === undefined
-          ? undefined
-          : LINE_AMOUNT_TYPES[fields.taxMode],
+      LineAmountTypes: amountTypesOf(fields.taxMode),
       Reference: fields.reference,
       Status: statusOf(fields.post),
     }),
-    ...(lines === undefined
-      ? {}
-      : {
-          LineItems: lines.map(line => lineTo(line, known, money.value)),
-        }),
+    ...(lines === undefined ? {} : linesTo(lines, known, money.value)),
   });
 }
