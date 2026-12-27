@@ -22,9 +22,10 @@ The tests need no network and no Xero account.
 | `npm test`                  | Runs the tests. Fails when coverage is below 90 percent.                                                  |
 | `npm run metrics`           | Runs the tests and records coverage and test time in `.github/metrics.json`.                              |
 | `npm run test:real`         | Packs the package as it is published, installs it, and runs it.                                           |
-| `npm run test:live`         | Runs the live tests against a Xero demo company. README.md names the variables they need.                 |
 
 - Write the test first and see it fail.
+- No test calls the vendor. Every vendor call in a test is a mock. A sandbox is used only to find out what the vendor's
+  documentation leaves out, by hand and outside the tests.
 - The code has no `any`, no `unknown`, no type assertion, no `!` after a value, and no function that calls itself. The
   linter refuses each one.
 - A commit runs the formatter, the linter and the type check. GitHub runs every check on each pull request, and the
