@@ -63,6 +63,20 @@ and the unified model are in the core repository, https://github.com/BlueRival/b
     `not_found`.
   - Refunds of credit notes, overpayments and prepayments (the other payment types) have no unified equivalent and
     are left out.
+  - Overpayments and prepayments, decided 2026-12-26 (issue 16) from calls to the UK demo company:
+    - Each is a payment (`RECEIVE-`) or a bill payment (`SPEND-`) with the id `overpayment:<id>` or
+      `prepayment:<id>`. `amount` is `Total`, `unallocated` is `RemainingCredit`, `allocations` are the documents it was
+      used on. After a refund, `amount` is more than `unallocated` and the allocations together.
+    - `AROVERPAYMENT` and `ARPREPAYMENT` count as `RECEIVE-`, and `APOVERPAYMENT` and `APPREPAYMENT` as `SPEND-`. The
+      endpoints answered only the `RECEIVE-` and `SPEND-` names; the payment that refunded an overpayment called it
+      `AROVERPAYMENT`.
+    - A list gives `CurrencyRate` for a foreign currency only, so a missing one is 1.
+    - A list reads `Payments`, `Overpayments` and `Prepayments`, one after the other.
+    - They cannot be voided: the API answers that the type "is not valid for an update". The status `VOIDED` is mapped
+      from the documentation and was not seen in an answer.
+    - The computed aged reports count what is left of both. Xero's balance sheet counts an overpayment in the
+      receivable or payable account, but a prepayment in the account that its line names, so the two can differ by the
+      prepayments. They also differ because the balance sheet values foreign balances at the rate of the day.
   - The payment pays the one document named in `Invoice`, in full: one allocation of `Amount`, and `unallocated` 0.
     `contactId` and `currency` are the document's, because "Amount" is "in the currency of the Invoice".
   - `AUTHORISED` is posted and `DELETED` void. The demo company answered 20 `DELETED` payments in a plain list, so
@@ -294,5 +308,6 @@ and the unified model are in the core repository, https://github.com/BlueRival/b
 
 - An event names every type that its record can be: an invoice event is `invoice` and `bill`, and so on. The kind that
   some events carry in `data` is not used, because `data` is optional. The cost is one more list call for the host.
-- Overpayments, prepayments and subscriptions are not records of the unified model, so their events name no type.
+- An event of an overpayment or a prepayment names `payment` and `bill_payment`. A subscription is not a record of the
+  unified model, so its events name no type.
 - Not settled until a real webhook is read: whether a payment also sends an event for the invoice whose balance it changes.

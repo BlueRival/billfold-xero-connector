@@ -1,6 +1,9 @@
 {
-  "source": "https://developer.xero.com/documentation/api/accounting/payments",
+  "source": "https://developer.xero.com/documentation/api/accounting/prepayments",
   "operation": "list",
+  "input": {
+    "cursor": "eyJjb25uZWN0b3JJZCI6Inhlcm8iLCJhZGFwdGVySWQiOiIyLjAiLCJjdXJzb3IiOiJleUoySWpveExDSmxibVJ3YjJsdWRDSTZNaXdpY0dGblpTSTZNWDAifQ"
+  },
   "complete": true,
   "response": {
     "status": 200,
@@ -16,60 +19,38 @@
         "page": 1,
         "pageSize": 100,
         "pageCount": 1,
-        "itemCount": 2
+        "itemCount": 1
       },
-      "Payments": [
+      "Prepayments": [
         {
-          "PaymentID": "f1000000-0000-4000-8000-000000000001",
-          "Date": "/Date(1767225600000+0000)/",
-          "BankAmount": 118.8,
-          "Amount": 118.8,
-          "Reference": "Transfer 7",
-          "CurrencyRate": 1,
-          "PaymentType": "ACCRECPAYMENT",
+          "PrepaymentID": "0f000000-0000-4000-8000-000000000001",
+          "Type": "RECEIVE-PREPAYMENT",
           "Status": "AUTHORISED",
-          "UpdatedDateUTC": "/Date(1767225600000+0000)/",
-          "IsReconciled": true,
-          "Account": {
-            "AccountID": "a1000000-0000-4000-8000-000000000001",
-            "Code": "090"
-          },
-          "Invoice": {
-            "Type": "ACCREC",
-            "InvoiceID": "d1000000-0000-4000-8000-000000000001",
-            "InvoiceNumber": "INV-0001",
-            "CurrencyCode": "USD",
-            "Contact": {
-              "ContactID": "c1000000-0000-4000-8000-000000000001",
-              "Name": "Harbor Lane Bakery"
-            }
-          }
-        },
-        {
-          "PaymentID": "f1000000-0000-4000-8000-000000000002",
           "Date": "/Date(1767225600000+0000)/",
-          "BankAmount": 50,
-          "Amount": 50,
-          "Reference": "",
-          "CurrencyRate": 0.8,
-          "PaymentType": "ACCRECPAYMENT",
-          "Status": "DELETED",
           "UpdatedDateUTC": "/Date(1767225600000+0000)/",
-          "IsReconciled": true,
-          "Account": {
-            "AccountID": "a1000000-0000-4000-8000-000000000001",
-            "Code": "090"
+          "Reference": "Deposit",
+          "LineAmountTypes": "NoTax",
+          "SubTotal": 100,
+          "TotalTax": 0,
+          "Total": 100,
+          "RemainingCredit": 70,
+          "CurrencyCode": "USD",
+          "Contact": {
+            "ContactID": "c1000000-0000-4000-8000-000000000001",
+            "Name": "Harbor Lane Bakery"
           },
-          "Invoice": {
-            "Type": "ACCREC",
-            "InvoiceID": "d1000000-0000-4000-8000-000000000002",
-            "InvoiceNumber": "INV-0001",
-            "CurrencyCode": "EUR",
-            "Contact": {
-              "ContactID": "c1000000-0000-4000-8000-000000000001",
-              "Name": "Harbor Lane Bakery"
+          "Payments": [],
+          "Allocations": [
+            {
+              "AllocationID": "ab000000-0000-4000-8000-000000000001",
+              "Amount": 30,
+              "Date": "/Date(1767225600000+0000)/",
+              "Invoice": {
+                "InvoiceID": "d1000000-0000-4000-8000-000000000001",
+                "InvoiceNumber": "INV-0001"
+              }
             }
-          }
+          ]
         }
       ]
     }

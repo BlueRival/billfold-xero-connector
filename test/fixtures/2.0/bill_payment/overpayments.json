@@ -1,0 +1,58 @@
+{
+  "source": "https://developer.xero.com/documentation/api/accounting/overpayments",
+  "operation": "list",
+  "input": {
+    "cursor": "eyJjb25uZWN0b3JJZCI6Inhlcm8iLCJhZGFwdGVySWQiOiIyLjAiLCJjdXJzb3IiOiJleUoySWpveExDSmxibVJ3YjJsdWRDSTZNU3dpY0dGblpTSTZNWDAifQ"
+  },
+  "cursorFromRequest": true,
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d6e",
+      "Status": "OK",
+      "ProviderName": "Example App",
+      "DateTimeUTC": "/Date(1767225600000)/",
+      "pagination": {
+        "page": 1,
+        "pageSize": 100,
+        "pageCount": 1,
+        "itemCount": 1
+      },
+      "Overpayments": [
+        {
+          "OverpaymentID": "0e000000-0000-4000-8000-000000000001",
+          "Type": "SPEND-OVERPAYMENT",
+          "Status": "AUTHORISED",
+          "Date": "/Date(1767225600000+0000)/",
+          "UpdatedDateUTC": "/Date(1767225600000+0000)/",
+          "Reference": "Deposit",
+          "LineAmountTypes": "NoTax",
+          "SubTotal": 100,
+          "TotalTax": 0,
+          "Total": 100,
+          "RemainingCredit": 70,
+          "CurrencyCode": "USD",
+          "Contact": {
+            "ContactID": "c1000000-0000-4000-8000-000000000001",
+            "Name": "Harbor Lane Bakery"
+          },
+          "Payments": [],
+          "Allocations": [
+            {
+              "AllocationID": "ab000000-0000-4000-8000-000000000001",
+              "Amount": 30,
+              "Date": "/Date(1767225600000+0000)/",
+              "Invoice": {
+                "InvoiceID": "d1000000-0000-4000-8000-000000000001",
+                "InvoiceNumber": "INV-0001"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

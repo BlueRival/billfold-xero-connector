@@ -1,6 +1,6 @@
 {
   "name": "@billfold/xero",
-  "version": "0.0.14",
+  "version": "0.0.15",
   "description": "Xero connector for Billfold.",
   "keywords": [
     "accounting",
