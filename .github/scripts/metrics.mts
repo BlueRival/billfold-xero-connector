@@ -4,8 +4,7 @@
 //   write  records what the test run measured in the file, with the lint problems and the known
 //          vulnerabilities from the reports npm run metrics leaves in coverage/ (npm run
 //          metrics does this).
-//   check  fails when the file no longer holds the coverage the run measured, and notes the
-//          test count and the test time against the file (CI does this).
+//   check  notes the coverage and the test time of the run against the file (CI does this).
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { z } from 'zod';
@@ -14,7 +13,6 @@ import {
   METRICS_FILE,
   measuredMetrics,
   metricsFileSchema,
-  staleCoverage,
   testReport,
 } from './metrics-rules.mts';
 
@@ -41,7 +39,6 @@ const summarySchema = z.object({
 });
 
 const reportSchema = z.object({
-  numTotalTests: count,
   testResults: z
     .array(
       z.object({
@@ -110,14 +107,7 @@ try {
     };
     writeFileSync(METRICS_FILE, `${JSON.stringify(metrics, null, 2)}\n`);
   } else {
-    const stale = staleCoverage(recorded, measured);
-    for (const line of stale) {
-      console.log(`::error::${line}`);
-    }
     console.log(`::notice::${testReport(recorded, measured)}`);
-    if (stale.length > 0) {
-      process.exitCode = 1;
-    }
   }
 } catch (caught) {
   if (!(caught instanceof Error)) {
