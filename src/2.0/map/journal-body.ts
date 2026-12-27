@@ -25,8 +25,10 @@ import type {
 } from '@billfold/server';
 import { ok } from '@billfold/server/connector';
 import type { Result } from '@billfold/server/connector';
-import { given, moneyIn, NO_TAX } from './document-body';
-import type { Body, Money } from './document-body';
+import { given } from './body';
+import type { Body } from './body';
+import { moneyIn, NO_TAX } from './document-body';
+import type { Money } from './document-body';
 
 /** The elements of one line. Debits are positive and credits negative, and so is their tax. */
 function lineTo(line: JournalLineWrite, money: Money, taxed: boolean): Body {

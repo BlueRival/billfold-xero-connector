@@ -27,13 +27,13 @@ import type {
   TaxMode,
 } from '@billfold/server';
 import { ok } from '@billfold/server/connector';
-import type { JsonValue, Result } from '@billfold/server/connector';
+import type { Result } from '@billfold/server/connector';
+import { given, numberOf } from './body';
+import type { Body } from './body';
 import { currencyRateOf } from './common';
 
 /** The tax type of a line that names no tax rate, where the tax mode needs one. */
 export const NO_TAX = 'NONE';
-
-export type Body = { readonly [key: string]: JsonValue };
 
 /** The fields of a create or an update of any kind of document. */
 export type DocumentFields = InvoiceUpdate | CreditNoteUpdate;
@@ -55,19 +55,6 @@ const LINE_AMOUNT_TYPES: Readonly<Record<TaxMode, string>> = {
   inclusive: 'Inclusive',
   none: 'NoTax',
 };
-
-/** The elements that have a value: one left out keeps the value there. */
-export const given = (
-  pairs: Readonly<Record<string, JsonValue | undefined>>,
-): Body =>
-  Object.fromEntries(
-    Object.entries(pairs).flatMap(([name, value]): [string, JsonValue][] =>
-      value === undefined ? [] : [[name, value]],
-    ),
-  );
-
-const numberOf = (value: string | undefined): number | undefined =>
-  value === undefined ? undefined : Number(value);
 
 /** Minor units to major units of one currency, as a number. */
 export type Money = (amount: number | undefined) => number | undefined;

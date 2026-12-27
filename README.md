@@ -83,8 +83,13 @@ both types. This was tested with the bodies that Xero documents, not yet with a 
 ## Known gaps
 
 - Contacts, invoices, bills, credit notes and vendor credits are read and written. Payments and bill payments are
-  read, created and voided. Manual journals are read and written. Accounts, items, tax rates, tracking categories and
-  tracking options are read, not yet written.
+  read, created and voided. Manual journals are read and written. Accounts and items are read and written. Tax rates,
+  tracking categories and tracking options are read, not yet written.
+- A new account needs a code. A bank account, a credit card, and the receivable and payable accounts are not created here:
+  Xero wants the number of the first two, which Billfold does not have, and makes the other two itself.
+- A new item needs a code, and is neither tracked inventory nor a service: Xero wants an inventory account for the first, and
+  has no such type for the second. An item cannot be archived, because Xero only deletes items. A price has at most 4
+  decimal places.
 - A new payment pays one invoice or bill with its whole amount, and needs the account it is paid from or into.
 - A new invoice or bill needs a due date, drafts included. Bills and vendor credits take no line discount. A
   document's memo is not read or written.

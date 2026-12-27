@@ -1,8 +1,8 @@
 // What this adapter can do with each type of record, in the unified model's terms.
-// Contacts, documents, payments and journal entries are written; every other record is read only
-// for now. The reasons for each field are in the header of its handler.
+// Tax rates and tracking are read only for now. The reasons for each field are in the header of its handler.
 
 import type { FieldCapability } from '@billfold/server';
+import { ACCOUNT_TYPES } from './map/account-body';
 
 const READ = {
   read: true,
@@ -37,38 +37,40 @@ const READS = {
 // Tax rates and tracking carry no times, so a list cannot ask for what changed since a time.
 const UNTIMED = { ...READS, modifiedSince: 'none' } as const;
 
+const WRITE = { read: true, create: 'optional', update: 'optional' } as const;
+const CREATE = { ...WRITE, update: 'unsupported' } as const;
+const CREATE_REQUIRED = { ...CREATE, create: 'required' } as const;
+const REQUIRED = { ...WRITE, create: 'required' } as const;
+const upTo = (maxLength: number) => ({ ...WRITE, maxLength }) as const;
+
+// The account types that are written, and the currency, which Xero drops from any of them, are in
+// `account.ts` and `map/account-body.ts`.
 export const ACCOUNT = {
   ...READS,
-  fields: readOnly(
-    [
-      'id',
-      'createdAt',
-      'updatedAt',
-      'status',
-      'code',
-      'name',
-      'description',
-      'type',
-      'currency',
-      'taxRateId',
-    ],
-    ['version', 'parentId'],
-  ),
+  ...KEYED,
+  fields: {
+    ...readOnly(
+      ['id', 'createdAt', 'updatedAt', 'currency'],
+      ['version', 'parentId'],
+    ),
+    status: { ...WRITE, create: 'unsupported' },
+    code: { ...REQUIRED, maxLength: 10 },
+    name: { ...REQUIRED, maxLength: 150 },
+    description: upTo(4000),
+    type: { ...REQUIRED, values: ACCOUNT_TYPES },
+    taxRateId: WRITE,
+  },
 } as const;
 
 // Contacts are created and changed (`contact.ts` and `map/contact-body.ts` say why each field is
 // written as it is). Xero sets the roles from the documents a contact is on, so a new contact has
 // neither role and a role is never changed. The website is read only.
-const WRITE = { read: true, create: 'optional', update: 'optional' } as const;
-const CREATE = { ...WRITE, update: 'unsupported' } as const;
-const CREATE_REQUIRED = { ...CREATE, create: 'required' } as const;
 const NO_ROLE = {
   read: true,
   create: 'required',
   update: 'unsupported',
   values: ['false'],
 } as const;
-const upTo = (maxLength: number) => ({ ...WRITE, maxLength }) as const;
 const ADDRESS_WRITES = {
   'addresses.kind': {
     read: true,
@@ -121,27 +123,33 @@ export const CONTACT = {
   },
 } as const;
 
-const SIDE = ['unitPrice', 'accountId', 'taxRateId', 'description'];
+const SIDE = { unitPrice: WRITE, accountId: WRITE, taxRateId: WRITE } as const;
+const sideOf = (name: string): Readonly<Record<string, FieldCapability>> =>
+  Object.fromEntries(
+    Object.entries(SIDE).map(([field, can]) => [`${name}.${field}`, can]),
+  );
 
+// An item has no status in Xero. A tracked one needs an inventory account, which the unified item
+// does not have, and Xero does not tell a service from another item, so neither type is written.
 export const ITEM = {
   ...READS,
-  fields: readOnly(
-    [
-      'id',
-      'updatedAt',
-      'status',
-      'name',
-      'code',
-      'description',
-      'type',
-      'quantityOnHand',
-      'sales',
-      'purchase',
-      ...SIDE.map(name => `sales.${name}`),
-      ...SIDE.map(name => `purchase.${name}`),
-    ],
-    ['version', 'createdAt'],
-  ),
+  ...KEYED,
+  fields: {
+    ...readOnly(
+      // The description of the sale is the item's own.
+      ['id', 'updatedAt', 'status', 'quantityOnHand', 'sales.description'],
+      ['version', 'createdAt'],
+    ),
+    name: { ...REQUIRED, maxLength: 50 },
+    code: { ...REQUIRED, maxLength: 30 },
+    description: upTo(4000),
+    type: { ...CREATE_REQUIRED, values: ['non_inventory'] },
+    sales: WRITE,
+    ...sideOf('sales'),
+    purchase: WRITE,
+    ...sideOf('purchase'),
+    'purchase.description': upTo(4000),
+  },
 } as const;
 
 const UNTIMED_RECORD = ['version', 'createdAt', 'updatedAt'];
@@ -219,7 +227,6 @@ const ALLOCATION = [
 // lines", and so does a posted credit note, though a draft keeps it, billfold#130). A credit note
 // still reads the discount of a draft. The memo has no element. A new posted credit is used on documents through its own
 // endpoint (allocations.ts); Xero sets the date of an allocation, and allocations are not changed.
-const REQUIRED = { ...WRITE, create: 'required' } as const;
 const DOCUMENT_WRITES = {
   number: upTo(255),
   contactId: REQUIRED,

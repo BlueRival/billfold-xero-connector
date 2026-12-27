@@ -1,0 +1,115 @@
+{
+  "source": "https://developer.xero.com/documentation/api/accounting/accounts",
+  "operation": "update",
+  "id": "a1000000-0000-4000-8000-000000000021",
+  "input": {
+    "code": "216",
+    "name": "Class fees",
+    "description": "Fees.",
+    "type": "other_income",
+    "taxRateId": "OUTPUT",
+    "status": "archived"
+  },
+  "before": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d6e",
+        "Status": "OK",
+        "ProviderName": "Example App",
+        "DateTimeUTC": "/Date(1767225600000)/",
+        "Accounts": [
+          {
+            "AccountID": "a1000000-0000-4000-8000-000000000021",
+            "Code": "215",
+            "Name": "Workshop fees",
+            "Status": "ACTIVE",
+            "Type": "REVENUE",
+            "TaxType": "OUTPUT",
+            "Class": "REVENUE",
+            "Description": "Fees for classes.",
+            "UpdatedDateUTC": "/Date(1767312000000+0000)/",
+            "CreatedDateUTC": "/Date(1767225600000+0000)/"
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d6e",
+        "Status": "OK",
+        "ProviderName": "Example App",
+        "DateTimeUTC": "/Date(1767225600000)/",
+        "TaxRates": [
+          {
+            "Name": "Tax on Sales",
+            "TaxType": "OUTPUT",
+            "Status": "ACTIVE"
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d6e",
+        "Status": "OK",
+        "ProviderName": "Example App",
+        "DateTimeUTC": "/Date(1767225600000)/",
+        "Accounts": [
+          {
+            "AccountID": "a1000000-0000-4000-8000-000000000021",
+            "Code": "216",
+            "Name": "Class fees",
+            "Status": "ACTIVE",
+            "Type": "OTHERINCOME",
+            "TaxType": "OUTPUT",
+            "Class": "REVENUE",
+            "Description": "Fees.",
+            "UpdatedDateUTC": "/Date(1767312000000+0000)/",
+            "CreatedDateUTC": "/Date(1767225600000+0000)/"
+          }
+        ]
+      }
+    }
+  ],
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d6e",
+      "Status": "OK",
+      "ProviderName": "Example App",
+      "DateTimeUTC": "/Date(1767225600000)/",
+      "Accounts": [
+        {
+          "AccountID": "a1000000-0000-4000-8000-000000000021",
+          "Code": "216",
+          "Name": "Class fees",
+          "Status": "ARCHIVED",
+          "Type": "OTHERINCOME",
+          "TaxType": "OUTPUT",
+          "Class": "REVENUE",
+          "Description": "Fees.",
+          "UpdatedDateUTC": "/Date(1767312000000+0000)/",
+          "CreatedDateUTC": "/Date(1767225600000+0000)/"
+        }
+      ]
+    }
+  },
+  "request": {
+    "Status": "ARCHIVED"
+  }
+}

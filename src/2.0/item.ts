@@ -10,18 +10,23 @@
 // TaxType.
 
 import { Item as UnifiedItem } from '@billfold/server';
+import type { ItemUpdate } from '@billfold/server';
 import type {
   CallContext,
   HandlerOf,
   Result,
 } from '@billfold/server/connector';
-import { ok } from '@billfold/server/connector';
+import { createError, err, ok } from '@billfold/server/connector';
 import { z } from 'zod';
 import { decimal, present, timesOf } from './map/common';
 import type { Mapped } from './map/common';
+import { itemBody, unusedOf } from './map/item-body';
+import type { Known } from './map/item-body';
 import { listOf, readById } from './reads';
 import type { Listed } from './reads';
+import { checkTaxRates } from './references';
 import { readOf } from './request';
+import { send } from './writes';
 
 const Text = z.string().nullish();
 
@@ -131,6 +136,65 @@ const itemsOf = (codes: Codes): z.ZodType<Listed<UnifiedItem>> =>
     records: Items.map(one => itemFrom(one, codes)),
   }));
 
+/** An item as Xero has it. */
+const Current: z.ZodType<Listed<Item>> = z
+  .object({ Items: z.array(Item) })
+  .transform(({ Items }) => ({ records: Items }));
+
+const SIDES = ['sales', 'purchase'] as const;
+const PRICE = /^-?\d+(?:\.\d{0,4}0*)?$/;
+
+/** What Xero would round, and accounts that an item cannot name. */
+const issuesOf = (fields: ItemUpdate, codeOf: Known['codeOf']) =>
+  SIDES.flatMap(name => {
+    const { unitPrice = '0', accountId } = fields[name] ?? {};
+    return [
+      ...(PRICE.test(unitPrice)
+        ? []
+        : [
+            {
+              path: `${name}.unitPrice`,
+              message: 'A price has at most 4 decimal places.',
+            },
+          ]),
+      ...(accountId === undefined || codeOf(accountId) !== undefined
+        ? []
+        : [
+            {
+              path: `${name}.accountId`,
+              message: 'No account with a code has this id.',
+            },
+          ]),
+    ];
+  });
+
+/** The codes of the accounts, once everything the fields name is known to be there. */
+async function codesFor(
+  ctx: CallContext,
+  fields: ItemUpdate,
+): Promise<
+  Result<{ readonly codes: Codes; readonly codeOf: Known['codeOf'] }>
+> {
+  const codes = await codesOf(ctx);
+  if (!codes.ok) {
+    return codes;
+  }
+  const ids = new Map([...codes.value].map(([code, id]) => [id, code]));
+  const codeOf = (id: string) => ids.get(id);
+  const issues = issuesOf(fields, codeOf);
+  if (issues.length > 0) {
+    return err(createError('rejected', { reason: 'other', issues }));
+  }
+  const checked = await checkTaxRates(ctx, {
+    'sales.taxRateId': fields.sales?.taxRateId,
+    'purchase.taxRateId': fields.purchase?.taxRateId,
+  });
+  return checked.ok ? ok({ codes: codes.value, codeOf }) : checked;
+}
+
+// Without it a price is rounded to 2 decimal places.
+const QUERY = { unitdp: '4' };
+
 export const items: HandlerOf<'item'> = {
   list: async (ctx, query) => {
     const codes = await codesOf(ctx);
@@ -153,6 +217,49 @@ export const items: HandlerOf<'item'> = {
           schema: itemsOf(codes.value),
         })
       : codes;
+  },
+  create: async (ctx, input, options) => {
+    const found = await codesFor(ctx, input);
+    if (!found.ok) {
+      return found;
+    }
+    const { codes, codeOf } = found.value;
+    const write = {
+      method: 'PUT',
+      path: 'Items',
+      operation: 'item.create',
+      query: QUERY,
+      body: {
+        ...itemBody(input, { isTracked: false, codeOf }),
+        ...unusedOf(input),
+      },
+      ...options,
+    } as const;
+    return await send(ctx, write, itemsOf(codes));
+  },
+  // A change of an item that is not there makes a new one (demo company, 2026-12-26), so the item
+  // is read first.
+  update: async (ctx, id, changes) => {
+    const read = { operation: 'item.update', schema: Current };
+    const current = await readById(ctx, ['Items', id], read);
+    if (!current.ok) {
+      return current;
+    }
+    const found = await codesFor(ctx, changes);
+    if (!found.ok) {
+      return found;
+    }
+    const { codes, codeOf } = found.value;
+    const isTracked = current.value.IsTrackedAsInventory === true;
+    const code = current.value.Code ?? undefined;
+    const write = {
+      method: 'POST',
+      path: `Items/${id}`,
+      operation: 'item.update',
+      query: QUERY,
+      body: itemBody(changes, { code, isTracked, codeOf }),
+    } as const;
+    return await send(ctx, write, itemsOf(codes));
   },
 };
 

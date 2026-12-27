@@ -13,7 +13,7 @@ import type { BillPaymentCreate, PaymentCreate } from '@billfold/server';
 import { ok } from '@billfold/server/connector';
 import type { Result } from '@billfold/server/connector';
 import { currencyRateOf } from './common';
-import type { Body } from './document-body';
+import type { Body } from './body';
 
 export type PaymentWrite = PaymentCreate | BillPaymentCreate;
 

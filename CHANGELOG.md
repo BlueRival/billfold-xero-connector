@@ -1,5 +1,10 @@
 # Change log
 
+## 0.0.16 - 2026-12-27
+
+- Accounts can be created, changed, archived and brought back.
+- Items can be created and changed.
+
 ## 0.0.15 - 2026-12-27
 
 - Overpayments and prepayments are read as payments and bill payments.
