@@ -252,25 +252,27 @@ describe('Xero payment writes', () => {
   });
 });
 
+const TARGET = { Invoice: { InvoiceID: DOCUMENT } };
+
 describe('the body of a payment', () => {
   it('sends the rate as foreign currency per home currency', () => {
     const body = paymentBody(
       PaymentCreate.parse({ ...PAYMENT, exchangeRate: '1.25' }),
-      DOCUMENT,
+      TARGET,
     );
     expect(body).toMatchObject({ ok: true, value: { CurrencyRate: 0.8 } });
   });
 
   it('leaves out an account that is not given', () => {
     const { accountId: _left, ...rest } = PAYMENT;
-    const body = paymentBody(rest, DOCUMENT);
+    const body = paymentBody(rest, TARGET);
     expect(body.ok && 'Account' in body.value).toBe(false);
   });
 
   it('refuses an amount in a currency it cannot place', () => {
     const body = paymentBody(
       PaymentCreate.parse({ ...PAYMENT, currency: 'XXX' }),
-      DOCUMENT,
+      TARGET,
     );
     expect(body.ok).toBe(false);
   });

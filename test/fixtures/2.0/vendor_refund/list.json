@@ -1,0 +1,80 @@
+{
+  "source": "sandbox 2026-12-27",
+  "operation": "list",
+  "complete": true,
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d6e",
+      "Status": "OK",
+      "ProviderName": "Example App",
+      "DateTimeUTC": "/Date(1767225600000)/",
+      "pagination": {
+        "page": 1,
+        "pageSize": 100,
+        "pageCount": 1,
+        "itemCount": 2
+      },
+      "Payments": [
+        {
+          "PaymentID": "f4000000-0000-4000-8000-000000000001",
+          "Date": "/Date(1767312000000+0000)/",
+          "BankAmount": 20.0,
+          "Amount": 20.0,
+          "Reference": "Refund 3",
+          "CurrencyRate": 1.0,
+          "PaymentType": "APCREDITPAYMENT",
+          "Status": "AUTHORISED",
+          "UpdatedDateUTC": "/Date(1767312000000+0000)/",
+          "HasAccount": true,
+          "IsReconciled": false,
+          "Account": {
+            "AccountID": "a1000000-0000-4000-8000-000000000001",
+            "Code": "090",
+            "Name": "Checking Account"
+          },
+          "Invoice": {
+            "Type": "ACCPAYCREDIT",
+            "InvoiceID": "d4000000-0000-4000-8000-000000000001",
+            "InvoiceNumber": "CN-0001",
+            "CurrencyCode": "USD",
+            "Contact": {
+              "ContactID": "c1000000-0000-4000-8000-000000000001",
+              "Name": "Example Customer"
+            }
+          }
+        },
+        {
+          "PaymentID": "f4000000-0000-4000-8000-000000000002",
+          "Date": "/Date(1767312000000+0000)/",
+          "BankAmount": 20.0,
+          "Amount": 20.0,
+          "Reference": "Refund 3",
+          "CurrencyRate": 1.0,
+          "PaymentType": "APOVERPAYMENTPAYMENT",
+          "Status": "AUTHORISED",
+          "UpdatedDateUTC": "/Date(1767312000000+0000)/",
+          "HasAccount": true,
+          "IsReconciled": false,
+          "Account": {
+            "AccountID": "a1000000-0000-4000-8000-000000000001",
+            "Code": "090",
+            "Name": "Checking Account"
+          },
+          "Invoice": {
+            "Type": "APOVERPAYMENT",
+            "InvoiceID": "d4000000-0000-4000-8000-000000000002",
+            "CurrencyCode": "USD",
+            "Contact": {
+              "ContactID": "c1000000-0000-4000-8000-000000000001",
+              "Name": "Example Customer"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

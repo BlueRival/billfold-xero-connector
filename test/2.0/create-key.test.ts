@@ -10,6 +10,8 @@ import {
   ItemCreate,
   JournalEntryCreate,
   PaymentCreate,
+  RefundCreate,
+  VendorRefundCreate,
   TrackingCategoryCreate,
   TrackingOptionCreate,
   VendorCreditCreate,
@@ -28,6 +30,7 @@ import {
 } from '../../src/2.0/document';
 import { journalEntries } from '../../src/2.0/journal';
 import { billPayments, payments } from '../../src/2.0/payment';
+import { refunds, vendorRefunds } from '../../src/2.0/refund';
 import { categories, options as trackingOptions } from '../../src/2.0/tracking';
 import { callContext, mockHttp, reply } from '../mock';
 
@@ -89,6 +92,17 @@ const put = (documentType: string) => [
   { documentType, documentId: DOCUMENT, amount: 1250 },
 ];
 const PAYMENT = PaymentCreate.parse({ ...PAID, allocations: put('invoice') });
+const left = (type: string) =>
+  reply({
+    CreditNotes: [
+      {
+        Type: type,
+        Contact: { ContactID: CONTACT },
+        CurrencyCode: 'USD',
+        RemainingCredit: 20,
+      },
+    ],
+  });
 const LINE = { accountId: ACCOUNT, amount: 500, tracking: [] };
 
 type Create = (ctx: CallContext) => Promise<object | undefined>;
@@ -202,6 +216,29 @@ const CREATES: readonly (readonly [string, Create, readonly HttpResponse[]])[] =
           options,
         ),
       [owing(20, 'ACCPAY')],
+    ],
+    [
+      'REFUND',
+      async ctx =>
+        await refunds.create?.(
+          ctx,
+          RefundCreate.parse({ ...PAID, allocations: put('credit_note') }),
+          options,
+        ),
+      [left('ACCRECCREDIT')],
+    ],
+    [
+      'VENDOR_REFUND',
+      async ctx =>
+        await vendorRefunds.create?.(
+          ctx,
+          VendorRefundCreate.parse({
+            ...PAID,
+            allocations: put('vendor_credit'),
+          }),
+          options,
+        ),
+      [left('ACCPAYCREDIT')],
     ],
     [
       'JOURNAL_ENTRY',

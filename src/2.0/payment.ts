@@ -77,7 +77,7 @@ const getAny = async <R>(
 };
 
 /** Sends one write and maps the payment it answers. */
-async function sent<R>(
+export async function sent<R>(
   ctx: CallContext,
   schema: z.ZodType<Listed<R>>,
   write: {
@@ -102,7 +102,8 @@ async function created<R>(
   if (allocation === undefined) {
     return err(createError('internal'));
   }
-  const body = paymentBody(input, allocation.documentId);
+  const target = { Invoice: { InvoiceID: allocation.documentId } };
+  const body = paymentBody(input, target);
   if (!body.ok) {
     return body;
   }

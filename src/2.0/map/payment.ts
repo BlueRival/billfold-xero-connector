@@ -5,7 +5,7 @@
 // - https://developer.xero.com/documentation/api/accounting/types (payment types and statuses)
 // A payment of an invoice (ACCRECPAYMENT) is money from a customer and one of a bill (ACCPAYPAYMENT)
 // money to a vendor; each pays the one document it was made against, in full. Refunds of credit
-// notes, prepayments and overpayments are other payment types, which have no unified equivalent.
+// notes, prepayments and overpayments are other payment types, which ./refund maps.
 // ./advance maps overpayments and prepayments themselves.
 // The contact and the currency are those of the document. A deleted payment is void.
 
@@ -36,7 +36,7 @@ export const PaymentSource = z.object({
 /** A payment as Xero gives it. */
 type Source = z.infer<typeof PaymentSource>;
 
-const STATUSES: Readonly<Record<string, PaymentStatus>> = {
+export const PAYMENT_STATUSES: Readonly<Record<string, PaymentStatus>> = {
   AUTHORISED: 'posted',
   DELETED: 'void',
 };
@@ -51,7 +51,7 @@ export interface Kind<R> {
 }
 
 /** The fields of the payment itself, without those Xero gives no value. */
-const fieldsOf = (source: Source) =>
+export const fieldsOf = (source: Omit<Source, 'Invoice'>): object =>
   present({
     id: source.PaymentID,
     ...timesOf(source),
@@ -74,7 +74,7 @@ export function paymentFrom<R>(source: Source, kind: Kind<R>): Mapped<R> {
   return kind.schema.safeParse({
     ...fieldsOf(source),
     contactId: source.Invoice.Contact.ContactID,
-    status: STATUSES[source.Status],
+    status: PAYMENT_STATUSES[source.Status],
     currency: currency.data,
     amount,
     unallocated: 0,

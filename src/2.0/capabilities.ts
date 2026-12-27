@@ -1,7 +1,7 @@
 // What this adapter can do with each type of record, in the unified model's terms.
 // Tax rates are read only for now. The reasons for each field are in the header of its handler.
 
-import type { FieldCapability } from '@billfold/server';
+import type { FieldCapability, ObjectType } from '@billfold/server';
 import { ACCOUNT_TYPES } from './map/account-body';
 
 const READ = {
@@ -332,8 +332,8 @@ const PAYMENT_WRITES = {
   'allocations.amount': { ...CREATE_REQUIRED, equals: 'amount' },
 } as const;
 
-/** A payment of documents of one kind. */
-const paidOf = (document: 'invoice' | 'bill') =>
+/** A payment of documents of these kinds, or a refund of them. */
+const paidOf = (...documents: readonly ObjectType[]) =>
   ({
     ...READS,
     ...KEYED,
@@ -341,12 +341,15 @@ const paidOf = (document: 'invoice' | 'bill') =>
     fields: {
       ...readOnly(PAYMENT_FIELDS, ['version', 'createdAt', 'memo']),
       ...PAYMENT_WRITES,
-      'allocations.documentType': { ...CREATE_REQUIRED, values: [document] },
+      'allocations.documentType': { ...CREATE_REQUIRED, values: documents },
     },
   }) as const;
 
 export const PAYMENT = paidOf('invoice');
 export const BILL_PAYMENT = paidOf('bill');
+// A refund is a payment too (refund.ts), of one credit or of what came in or went out in advance.
+export const REFUND = paidOf('credit_note', 'payment');
+export const VENDOR_REFUND = paidOf('vendor_credit', 'bill_payment');
 
 // A manual journal names no number and no rate, and its lines no id or contact. It is created,
 // changed, voided when posted and deleted when a draft (journal.ts and map/journal-body.ts say how).
