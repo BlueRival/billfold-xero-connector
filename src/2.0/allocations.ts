@@ -9,11 +9,12 @@
 // credit note allocated to it"), so an undo deletes the allocations first; the DELETE answers 200.
 
 import { fromMinorUnits } from '@billfold/server';
-import type { CurrencyCode } from '@billfold/server';
+import type { CreateOptions, CurrencyCode } from '@billfold/server';
 import { createError, err, ok } from '@billfold/server/connector';
 import type { CallContext, Result } from '@billfold/server/connector';
 import { z } from 'zod';
 import type { Body } from './map/document-body';
+import { unlessSentBefore } from './create-key';
 import { checkOwed } from './owed-checks';
 import type { Owed } from './owed-checks';
 import { deleteOf, writeOf } from './request';
@@ -67,11 +68,27 @@ function bodyOf(
     : value;
 }
 
+/** The body of each allocation, or a refusal of an unknown currency. */
+function bodiesOf(
+  allocations: NonNullable<Using['allocations']>,
+  currency: CurrencyCode,
+): Result<readonly Body[]> {
+  const bodies: Body[] = [];
+  for (const allocation of allocations) {
+    const body = bodyOf(allocation, currency);
+    if (!body.ok) {
+      return body;
+    }
+    bodies.push(body.value);
+  }
+  return ok(bodies);
+}
+
 /** Refuses, before anything is written, allocations that cannot be made; plans the others. */
 export async function planOf(
   ctx: CallContext,
   kind: CreditKind,
-  using: Using,
+  { key, ...using }: Using & CreateOptions,
 ): Promise<Result<Plan>> {
   const allocations = using.allocations ?? [];
   if (allocations.length === 0) {
@@ -80,27 +97,28 @@ export async function planOf(
   if (using.post !== true) {
     return refused('other', [{ path: 'allocations', message: DRAFT }]);
   }
-  const bodies: Body[] = [];
-  for (const allocation of allocations) {
-    const body = bodyOf(allocation, using.currency);
-    if (!body.ok) {
-      return body;
-    }
-    bodies.push(body.value);
+  const bodies = bodiesOf(allocations, using.currency);
+  if (!bodies.ok) {
+    return bodies;
   }
   const checked = await checkOwed(ctx, [kind.object, kind.owed], {
     ...using,
     allocations,
   });
+  const operation = `${kind.object}.create`;
+  const creating = { path: 'CreditNotes', operation, key };
+  const allowed = await unlessSentBefore(ctx, creating, checked);
   const sum = allocations.reduce((all, { amount }) => all + amount, 0);
-  return checked.ok ? ok({ sum, bodies }) : checked;
+  return allowed.ok ? ok({ sum, bodies: bodies.value }) : allowed;
 }
 
 /** A credit that was created, and the plan of its allocations. */
-interface Planned {
+export interface Planned {
   readonly id: string;
   readonly total: number;
   readonly plan: Plan;
+  /** The key the host gave the create of the credit, if it gave one. */
+  readonly key?: string | undefined;
 }
 
 /** The allocations made so far, and the failure that stopped the rest, if one did. */
@@ -113,19 +131,21 @@ export interface Allocated {
 export async function allocate(
   ctx: CallContext,
   kind: CreditKind,
-  { id, total, plan }: Planned,
+  { id, total, plan, key }: Planned,
 ): Promise<Allocated> {
   if (plan.sum > total) {
     const issues = [{ path: 'allocations', message: OVER }];
     return { made: [], result: refused('over_allocated', issues) };
   }
   const made: string[] = [];
-  for (const body of plan.bodies) {
+  for (const [index, body] of plan.bodies.entries()) {
     const request = writeOf(ctx, {
       method: 'PUT',
       path: `CreditNotes/${id}/Allocations`,
       operation: `${kind.object}.create`,
       body: { Allocations: [body] },
+      // No key of a host has a dot, so none can be the same.
+      key: key === undefined ? undefined : `${key}.${String(index)}`,
     });
     const answer = await ctx.http.json(request, Made);
     if (!answer.ok) {

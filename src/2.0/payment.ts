@@ -11,7 +11,7 @@
 // validation error; deleting a deleted payment is a validation error.
 
 import { BillPayment, Payment } from '@billfold/server';
-import type { RemoteId } from '@billfold/server';
+import type { CreateOptions, RemoteId } from '@billfold/server';
 import { createError, err, ok } from '@billfold/server/connector';
 import type {
   CallContext,
@@ -28,6 +28,7 @@ import type { PaymentWrite } from './map/payment-body';
 import { Pagination, listOf, readById, recordOf } from './reads';
 import type { Listed } from './reads';
 import { checkOwed } from './owed-checks';
+import { unlessSentBefore } from './create-key';
 import { writeOf } from './request';
 
 /** One kind of payment, and how the answers about it are read. */
@@ -62,6 +63,7 @@ async function sent<R>(
     readonly path: string;
     readonly operation: string;
     readonly body: JsonValue;
+    readonly key?: string | undefined;
   },
 ): Promise<Result<R>> {
   const found = await ctx.http.json(writeOf(ctx, write), schema);
@@ -71,7 +73,7 @@ async function sent<R>(
 async function created<R>(
   ctx: CallContext,
   { object, kind, schema }: Paying<R>,
-  input: PaymentWrite,
+  { input, key }: { readonly input: PaymentWrite } & CreateOptions,
 ): Promise<Result<R>> {
   // Core lets through exactly one allocation.
   const [allocation] = input.allocations;
@@ -82,14 +84,15 @@ async function created<R>(
   if (!body.ok) {
     return body;
   }
+  const creating = { path: 'Payments', operation: `${object}.create`, key };
   const checked = await checkOwed(ctx, [object, kind.document], input);
-  if (!checked.ok) {
-    return checked;
+  const allowed = await unlessSentBefore(ctx, creating, checked);
+  if (!allowed.ok) {
+    return allowed;
   }
   return await sent(ctx, schema, {
+    ...creating,
     method: 'PUT',
-    path: 'Payments',
-    operation: `${object}.create`,
     body: { Payments: [body.value] },
   });
 }
@@ -119,7 +122,8 @@ function handlerOf<R extends { readonly status: string }>(
   const writers: Required<
     Pick<ObjectHandler<R, PaymentWrite, never>, 'create' | 'void'>
   > = {
-    create: async (ctx, input) => await created(ctx, paying, input),
+    create: async (ctx, input, options) =>
+      await created(ctx, paying, { input, ...options }),
     void: async (ctx, id: RemoteId) => await voided(ctx, paying, id),
   };
   return {
