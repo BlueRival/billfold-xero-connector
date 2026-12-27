@@ -51,11 +51,21 @@ export const decimal = (value: number | undefined): string | undefined =>
 export const dateOf = (text: string | null | undefined): string | undefined =>
   instantFrom(text ?? '')?.slice(0, 10);
 
+/** A decimal number without the zeros at its end, and without a point that nothing follows. */
+function shortest(number: string): string {
+  const [whole = '', fraction = ''] = number.split('.');
+  let end = fraction.length;
+  while (fraction.endsWith('0', end)) {
+    end -= 1;
+  }
+  return end === 0 ? whole : `${whole}.${fraction.slice(0, end)}`;
+}
+
 /** Home currency per foreign currency, to ten places at most. */
 export function rateOf(currencyRate: number | undefined): string | undefined {
   return currencyRate === undefined
     ? undefined
-    : (1 / currencyRate).toFixed(10).replace(/\.?0+$/, '');
+    : shortest((1 / currencyRate).toFixed(10));
 }
 
 /** A unified rate as the API takes it: foreign currency per home currency. */

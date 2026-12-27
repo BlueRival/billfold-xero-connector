@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.13 - 2026-12-27
+
+- Internal: releases wait for the check of SonarQube Cloud.
+
 ## 0.0.12 - 2026-12-27
 
 - Internal: the notes on Xero's API hold what calls to a demo company showed.
