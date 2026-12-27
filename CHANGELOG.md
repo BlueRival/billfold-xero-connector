@@ -1,5 +1,10 @@
 # Change log
 
+## 0.0.23 - 2026-12-27
+
+- The aged receivables and payables can be made for a past day.
+- An allocation of an overpayment or a prepayment has the day it was used.
+
 ## 0.0.22 - 2026-12-27
 
 - Added: read, create and void refunds of credit notes, vendor credits, overpayments and prepayments.

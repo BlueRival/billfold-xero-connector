@@ -105,7 +105,7 @@ both types. This was tested with the bodies that Xero documents, not yet with a 
 - A list of payments or bill payments takes at least three calls: payments, overpayments and prepayments.
 - Ledger lines are not read yet. The trial balance, the profit and loss and the balance sheet are read from Xero,
   on the accrual and the cash basis. Billfold computes the aged receivables and payables from the invoices, bills,
-  credits and payments it reads, on the accrual basis.
+  credits, payments and refunds it reads, on the accrual basis, for today or any day before.
 - Outside the US, a profit and loss with currency gains takes one more call for each financial year it touches, and
   needs the scope `accounting.reports.trialbalance` too.
 - Deleted invoices, bills, credits and draft journals are listed with the time of the delete.

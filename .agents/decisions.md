@@ -23,6 +23,9 @@ and the unified model are in the core repository, https://github.com/BlueRival/b
   basis is offered for them. The sign-in no longer asks for `accounting.reports.aged.read` or
   `accounting.reports.balancesheet.read`, since nothing reads those reports. Ledger lines from the Journals endpoint, which needs an Advanced plan
   partner tier: without it, inspection leaves `ledger_line` and the computed reports out of the capabilities.
+- Aged reports of past days, decided 2026-12-27 (issue 42): `anyDay` is true for both. Every change of a balance is a
+  record with a day: payments, the allocations of credit notes, overpayments and prepayments (the OpenAPI file requires
+  their `Date`), and refunds. Core checks each balance against them and refuses the report when one does not add up.
 - Limits: 60 per minute per tenant, 5 concurrent per tenant, 5,000 per day per tenant (declared), app-wide minute
   limit (declared).
 - Reads, settled against the demo company on 2026-12-20:

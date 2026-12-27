@@ -73,8 +73,75 @@ const ANSWERS: Readonly<Record<string, Answer>> = {
   },
 };
 
+const CONTACT = 'c1000000-0000-4000-8000-000000000001';
+const INVOICE = 'd1000000-0000-4000-8000-000000000001';
+const at = (iso: string): string => `/Date(${String(Date.parse(iso))}+0000)/`;
+// An invoice of 100 on 1 October, on which 40 of an overpayment of 50 was used on 20 October.
+const OWED: Readonly<Record<string, Answer>> = {
+  [`GET ${API}/Contacts`]: {
+    body: {
+      Contacts: [
+        {
+          ContactID: CONTACT,
+          ContactStatus: 'ACTIVE',
+          Name: 'Juniper Tile Works',
+        },
+      ],
+    },
+  },
+  [`GET ${API}/Invoices`]: {
+    body: {
+      Invoices: [
+        {
+          InvoiceID: INVOICE,
+          Type: 'ACCREC',
+          Status: 'AUTHORISED',
+          Contact: { ContactID: CONTACT },
+          Date: at('2025-10-01'),
+          DueDate: at('2025-10-10'),
+          LineAmountTypes: 'NoTax',
+          LineItems: [],
+          SubTotal: 100,
+          TotalTax: 0,
+          Total: 100,
+          AmountDue: 60,
+          CurrencyCode: 'NZD',
+        },
+      ],
+    },
+  },
+  [`GET ${API}/CreditNotes`]: { body: { CreditNotes: [] } },
+  [`GET ${API}/Payments`]: { body: { Payments: [] } },
+  [`GET ${API}/Prepayments`]: { body: { Prepayments: [] } },
+  [`GET ${API}/Overpayments`]: {
+    body: {
+      Overpayments: [
+        {
+          OverpaymentID: '0e000000-0000-4000-8000-000000000001',
+          Type: 'RECEIVE-OVERPAYMENT',
+          Status: 'AUTHORISED',
+          Contact: { ContactID: CONTACT },
+          Date: at('2025-10-05'),
+          Total: 50,
+          RemainingCredit: 10,
+          CurrencyCode: 'NZD',
+          Allocations: [
+            {
+              Amount: 40,
+              Date: at('2025-10-20'),
+              Invoice: { InvoiceID: INVOICE },
+            },
+          ],
+        },
+      ],
+    },
+  },
+};
+
 const answer = ({ method, url }: SentRequest): Answer =>
-  ANSWERS[`${method} ${url.split('?')[0] ?? ''}`] ?? { status: 404 };
+  ({ ...ANSWERS, ...OWED })[`${method} ${url.split('?')[0] ?? ''}`] ?? {
+    status: 404,
+  };
 
 it('signs in, then reads and writes through the handle', async () => {
   const { fetch, sent } = mockFetch(answer);
@@ -115,6 +182,16 @@ it('signs in, then reads and writes through the handle', async () => {
   const accounts = await books.value.accounts.list();
   expect(accounts.ok && accounts.value.items.map(({ name }) => name)).toEqual([
     'Sales',
+  ]);
+
+  const aged = await Promise.all(
+    ['2025-10-04', '2025-10-20'].map(
+      async asOf => await books.value.reports.agedReceivables({ asOf }),
+    ),
+  );
+  expect(aged.map(one => one.ok && one.value.totals)).toEqual([
+    [10_000, 0, 0, 0, 0],
+    [0, 5000, 0, 0, 0],
   ]);
 
   const contact = await books.value.contacts.create({
