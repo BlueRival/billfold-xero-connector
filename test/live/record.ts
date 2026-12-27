@@ -45,7 +45,9 @@ export function recordingFetch(
     const answeredAt = now();
     const url = input instanceof Request ? input.url : String(input);
     const secret = isSignIn(url);
-    const text = secret ? '' : await response.clone().text();
+    // The body is read once and given again in a new answer. A clone is not safe: Node.js 22.18.0 can
+    // lose the body of the first one when the clone is collected.
+    const text = secret ? '' : await response.text();
     const body = secret ? undefined : init?.body;
     const exchange: Exchange = {
       request: {
@@ -61,6 +63,13 @@ export function recordingFetch(
       },
     };
     await appendFile(path, `${JSON.stringify(exchange)}\n`, { mode: 0o600 });
-    return response;
+    const { status, statusText, headers } = response;
+    return secret
+      ? response
+      : new Response(text === '' ? null : text, {
+          status,
+          statusText,
+          headers,
+        });
   };
 }
