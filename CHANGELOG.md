@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.11 - 2026-12-27
+
+- Added: read the webhooks of Xero with `readWebhook`.
+
 ## 0.0.10 - 2026-12-27
 
 - Added: a create takes a `key`, so it can be sent again without a second record.
