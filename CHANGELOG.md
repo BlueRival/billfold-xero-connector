@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.8 - 2026-12-27
+
+- Internal: the documents say who may approve a pull request.
+
 ## 0.0.7 - 2026-12-27
 
 - Internal: use v0.0.8 of the shared release workflow.
