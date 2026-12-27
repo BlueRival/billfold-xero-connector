@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.24 - 2026-12-27
+
+- Internal: Codecov checks the coverage floor of 90 percent.
+
 ## 0.0.23 - 2026-12-27
 
 - The aged receivables and payables can be made for a past day.
