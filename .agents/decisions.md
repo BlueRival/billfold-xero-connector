@@ -279,3 +279,10 @@ and the unified model are in the core repository, https://github.com/BlueRival/b
     delete answers done for a journal already gone, as documents do.
 - Unsettled: whether the refresh token's 60-day life slides on each use; Journals access by tier; Retry-After values; whether `includeArchived` returns archived
   or deleted tracking options; the effect of `unitdp` on `CreditNotes`.
+
+## Webhooks, decided 2026-12-25 (issue 10)
+
+- An event names every type that its record can be: an invoice event is `invoice` and `bill`, and so on. The kind that
+  some events carry in `data` is not used, because `data` is optional. The cost is one more list call for the host.
+- Overpayments, prepayments and subscriptions are not records of the unified model, so their events name no type.
+- Not settled until a real webhook is read: whether a payment also sends an event for the invoice whose balance it changes.

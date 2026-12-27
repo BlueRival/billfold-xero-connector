@@ -71,11 +71,18 @@ One sign-in reaches every organisation the user connected.
 Billfold keeps each organisation under Xero's limits of 60 calls per minute and 5 at once, and 1,000 calls per day,
 the limit of the free plans.
 
+## Webhooks
+
+`readWebhook` of `@billfold/server` reads the webhooks of Xero. Turn them on for the app in the Xero developer portal,
+and pass the webhook key shown there as `secret`. Xero sends them for contacts, invoices, bills, credit notes, vendor
+credits, payments and bill payments. A webhook does not say whether a record is a sale or a purchase, so Billfold names
+both types. This was tested with the bodies that Xero documents, not yet with a webhook that Xero sent.
+
 ## Known gaps
 
 - Contacts, invoices, bills, credit notes and vendor credits are read and written. Payments and bill payments are
-  read, created and voided. Accounts, items, tax rates, tracking categories and options and manual journals are
-  read, not yet written.
+  read, created and voided. Manual journals are read and written. Accounts, items, tax rates, tracking categories and
+  tracking options are read, not yet written.
 - A new payment pays one invoice or bill with its whole amount, and needs the account it is paid from or into.
 - A new invoice or bill needs a due date, drafts included. Bills and vendor credits take no line discount. A
   document's memo is not read or written.
