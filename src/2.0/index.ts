@@ -19,6 +19,8 @@ import {
   TRACKING_OPTION,
   PAYMENT,
   BILL_PAYMENT,
+  REFUND,
+  VENDOR_REFUND,
   JOURNAL_ENTRY,
   VENDOR_CREDIT,
 } from './capabilities';
@@ -28,6 +30,7 @@ import { contacts } from './contact';
 import { bills, creditNotes, invoices, vendorCredits } from './document';
 import { journalEntries } from './journal';
 import { billPayments, payments } from './payment';
+import { refunds, vendorRefunds } from './refund';
 import { items } from './item';
 import { reports } from './reports';
 import { taxRates } from './tax';
@@ -58,6 +61,8 @@ const CAPABILITIES: Adapter['capabilities'] = {
     vendor_credit: { ...VENDOR_CREDIT, ...TOLD },
     payment: { ...PAYMENT, ...TOLD },
     bill_payment: { ...BILL_PAYMENT, ...TOLD },
+    refund: { ...REFUND, ...TOLD },
+    vendor_refund: { ...VENDOR_REFUND, ...TOLD },
     journal_entry: JOURNAL_ENTRY,
   },
   reports: {
@@ -90,6 +95,8 @@ const OBJECTS: Adapter['objects'] = {
   vendor_credit: vendorCredits,
   payment: payments,
   bill_payment: billPayments,
+  refund: refunds,
+  vendor_refund: vendorRefunds,
   journal_entry: journalEntries,
 };
 

@@ -61,8 +61,18 @@ and the unified model are in the core repository, https://github.com/BlueRival/b
   - Each kind is read from `Payments` with `where=PaymentType=="<type>"`, one of the optimised filters on the
     payments page: `ACCRECPAYMENT` is a payment, `ACCPAYPAYMENT` a bill payment. A read by id of another type answers
     `not_found`.
-  - Refunds of credit notes, overpayments and prepayments (the other payment types) have no unified equivalent and
-    are left out.
+  - Refunds (`refund`, `vendor_refund`), decided 2026-12-27 (issue 39) from the payments page and calls to the UK demo company:
+    - They are the six payment types that the types page marks "Refund": `ARCREDITPAYMENT`, `AROVERPAYMENTPAYMENT` and
+      `ARPREPAYMENTPAYMENT` for a customer, and the same with `AP` for a vendor. One filter takes the three of a side,
+      joined with `OR`.
+    - A list and a read by id name what is paid back as `Invoice`, with its own id as `InvoiceID`. The answer to a create
+      names it as `CreditNote`, `Overpayment` or `Prepayment`, as the page shows.
+    - A refund pays back one record with its whole amount, like a payment. It is voided by `Status` `DELETED`, and what is
+      left of the credit then goes up again.
+    - A new one is checked before it is sent: the record is there and of this side, has the same contact and currency, and
+      has enough left.
+    - Only an overpayment or a prepayment can be paid back, not a payment of an invoice or a bill.
+    - They need the scope `accounting.invoices` too, because a new one reads the credit note.
   - Overpayments and prepayments, decided 2026-12-26 (issue 16) from calls to the UK demo company:
     - Each is a payment (`RECEIVE-`) or a bill payment (`SPEND-`) with the id `overpayment:<id>` or
       `prepayment:<id>`. `amount` is `Total`, `unallocated` is `RemainingCredit`, `allocations` are the documents it was

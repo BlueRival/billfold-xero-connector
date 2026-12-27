@@ -77,12 +77,12 @@ the limit of the free plans.
 
 `readWebhook` of `@billfold/server` reads the webhooks of Xero. Turn them on for the app in the Xero developer portal,
 and pass the webhook key shown there as `secret`. Xero sends them for contacts, invoices, bills, credit notes, vendor
-credits, payments and bill payments. A webhook does not say whether a record is a sale or a purchase, so Billfold names
+credits, payments, bill payments and refunds. A webhook does not say whether a record is a sale or a purchase, so Billfold names
 both types. This was tested with the bodies that Xero documents, not yet with a webhook that Xero sent.
 
 ## Known gaps
 
-- Contacts, invoices, bills, credit notes and vendor credits are read and written. Payments and bill payments are
+- Contacts, invoices, bills, credit notes and vendor credits are read and written. Payments, bill payments and refunds are
   read, created and voided. Manual journals are read and written. Accounts, items, tracking
   categories and tracking options are read and written. Tax rates are read, not yet written.
 - Xero archives a tracking category or option only once a posted record uses it, and keeps at most two categories active.
@@ -100,8 +100,8 @@ both types. This was tested with the bodies that Xero documents, not yet with a 
   role and a role cannot be changed. A contact's website and its delivery address are not written.
 - A deleted invoice, bill, credit or draft journal is left out of reads. A deleted payment is read as void.
 - An overpayment or a prepayment is read as a payment, with what is left of it as `unallocated`. Its bank account is
-  not read, and it cannot be created or voided here. Money that was paid back, for a credit, an overpayment or a
-  prepayment, is not read as a record of its own.
+  not read, and it cannot be created or voided here.
+- A refund pays back one credit note, vendor credit, overpayment or prepayment with its whole amount.
 - A list of payments or bill payments takes at least three calls: payments, overpayments and prepayments.
 - Ledger lines are not read yet. The trial balance, the profit and loss and the balance sheet are read from Xero,
   on the accrual and the cash basis. Billfold computes the aged receivables and payables from the invoices, bills,

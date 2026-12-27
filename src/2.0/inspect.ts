@@ -34,6 +34,9 @@ const AREAS: Readonly<Record<string, readonly string[]>> = {
   vendor_credit: ['accounting.invoices', 'accounting.settings'],
   payment: ['accounting.payments'],
   bill_payment: ['accounting.payments'],
+  // A new refund reads what it pays back, a credit note for example.
+  refund: ['accounting.payments', 'accounting.invoices'],
+  vendor_refund: ['accounting.payments', 'accounting.invoices'],
   journal_entry: ['accounting.manualjournals', 'accounting.settings'],
   // The trial balance also reads the profit and loss of earlier years (reports.ts).
   trial_balance: [

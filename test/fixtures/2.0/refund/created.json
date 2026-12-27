@@ -1,0 +1,108 @@
+{
+  "source": "https://developer.xero.com/documentation/api/accounting/payments",
+  "operation": "create",
+  "input": {
+    "contactId": "c1000000-0000-4000-8000-000000000001",
+    "date": "2026-01-02",
+    "currency": "USD",
+    "exchangeRate": "1",
+    "amount": 2000,
+    "accountId": "a1000000-0000-4000-8000-000000000001",
+    "reference": "Refund 3",
+    "allocations": [
+      {
+        "documentType": "credit_note",
+        "documentId": "d3000000-0000-4000-8000-000000000001",
+        "amount": 2000
+      }
+    ]
+  },
+  "before": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d6e",
+        "Status": "OK",
+        "ProviderName": "Example App",
+        "DateTimeUTC": "/Date(1767225600000)/",
+        "CreditNotes": [
+          {
+            "Type": "ACCRECCREDIT",
+            "CreditNoteID": "d3000000-0000-4000-8000-000000000001",
+            "CreditNoteNumber": "CN-0001",
+            "Status": "AUTHORISED",
+            "Contact": {
+              "ContactID": "c1000000-0000-4000-8000-000000000001",
+              "Name": "Example Customer"
+            },
+            "CurrencyCode": "USD",
+            "Total": 50.0,
+            "RemainingCredit": 50.0
+          }
+        ]
+      }
+    }
+  ],
+  "request": {
+    "Payments": [
+      {
+        "CreditNote": {
+          "CreditNoteID": "d3000000-0000-4000-8000-000000000001"
+        },
+        "Account": {
+          "AccountID": "a1000000-0000-4000-8000-000000000001"
+        },
+        "Date": "2026-01-02",
+        "Amount": 20,
+        "CurrencyRate": 1,
+        "Reference": "Refund 3"
+      }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d6e",
+      "Status": "OK",
+      "ProviderName": "Example App",
+      "DateTimeUTC": "/Date(1767225600000)/",
+      "Payments": [
+        {
+          "PaymentID": "f3000000-0000-4000-8000-000000000001",
+          "Date": "/Date(1767312000000+0000)/",
+          "BankAmount": 20.0,
+          "Amount": 20.0,
+          "Reference": "Refund 3",
+          "CurrencyRate": 1.0,
+          "PaymentType": "ARCREDITPAYMENT",
+          "Status": "AUTHORISED",
+          "UpdatedDateUTC": "/Date(1767312000000+0000)/",
+          "HasAccount": true,
+          "IsReconciled": false,
+          "Account": {
+            "AccountID": "a1000000-0000-4000-8000-000000000001",
+            "Code": "090",
+            "Name": "Checking Account"
+          },
+          "CreditNote": {
+            "Type": "ACCRECCREDIT",
+            "CreditNoteID": "d3000000-0000-4000-8000-000000000001",
+            "CreditNoteNumber": "CN-0001",
+            "RemainingCredit": 30.0,
+            "CurrencyCode": "USD",
+            "Contact": {
+              "ContactID": "c1000000-0000-4000-8000-000000000001",
+              "Name": "Example Customer"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

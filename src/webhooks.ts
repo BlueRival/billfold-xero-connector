@@ -21,7 +21,7 @@ const TYPES = new Map<string, readonly ObjectType[]>([
   ['CONTACT', ['contact']],
   ['INVOICE', ['invoice', 'bill']],
   ['CREDITNOTE', ['credit_note', 'vendor_credit']],
-  ['PAYMENT', ['payment', 'bill_payment']],
+  ['PAYMENT', ['payment', 'bill_payment', 'refund', 'vendor_refund']],
   ['OVERPAYMENT', ['payment', 'bill_payment']],
   ['PREPAYMENT', ['payment', 'bill_payment']],
 ]);
