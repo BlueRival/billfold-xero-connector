@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.6 - 2026-12-27
+
+- Internal: the real run installs what its script needs.
+
 ## 0.0.5 - 2026-12-24
 
 - Journal lines have `taxAmount`, and journal entries with tax balance.
