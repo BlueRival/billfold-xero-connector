@@ -8,7 +8,7 @@
 5. A field or an operation that the capabilities declare needs a fixture in `test/fixtures` that fills or writes it. The
    contract test fails without one.
 6. Update README.md when what a user can do changes, and `decisions.md` when something is decided or settled.
-7. Run the commands in AGENTS.md. Coverage may not drop; commit the updated `.github/metrics.json`.
+7. Run the commands in AGENTS.md. Coverage stays at 90 percent or more; commit the updated `.github/metrics.json`.
 8. Open a draft pull request. While the version is `0.0.x`, the scope is `revision`.
 
 A change to the connector contract or the unified model is made in https://github.com/BlueRival/billfold first and

@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.19 - 2026-12-27
+
+- Internal: coverage has a floor of 90 percent, and the tests are no longer counted.
+
 ## 0.0.18 - 2026-12-27
 
 - Internal: the live tests use the shared helpers of the testkit.
