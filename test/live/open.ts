@@ -1,67 +1,35 @@
 // Opens a Xero demo company for the live tests. The variables it needs are listed in
 // README.md.
 
-import { connect } from '@billfold/server';
-import type { Connection, Logger, UpdateCredentials } from '@billfold/server';
+import type { Connection } from '@billfold/server';
+import { openLive } from '@billfold/server/testkit';
 import { z } from 'zod';
 import { xero } from '../../src/index';
-import { recordingFetch } from './record';
-import { readSaved, writeSaved } from './saved';
 
 export const Env = z.object({
   XERO_CLIENT_ID: z.string().min(1),
   XERO_CLIENT_SECRET: z.string().min(1),
   // Live tests may write records, so they run against the demo company only.
   XERO_TENANT_ID: z.string().min(1),
-  // The file with the saved credentials of a sign-in. Each refresh writes it again.
+  // The file that `npm run sign-in` wrote. Each refresh writes it again.
   XERO_CREDENTIALS_FILE: z.string().min(1),
-  // Optional: a file to append each exchange to. See record.ts.
+  // Optional: a file to add each request and its answer to.
   XERO_RECORD_TO: z.string().min(1).optional(),
 });
 
-// The token and revoke endpoints that src/auth.ts calls. Both carry tokens.
-const isSignIn = (url: string): boolean =>
-  url.startsWith('https://identity.xero.com/');
-
-// Core logs operations, outcomes and field paths, never a vendor's text. Requests that were
-// answered are left out, because there are many.
-const print: Logger['debug'] = (event, fields) => {
-  if (event !== 'request_answered') {
-    console.error(event, fields);
-  }
-};
-const logger: Logger = { debug: print, info: print, warn: print, error: print };
-
-const fetchFor = (record: string | undefined) =>
-  record === undefined ? {} : { fetch: recordingFetch(record, isSignIn) };
+// The address of the token and revoke calls in src/auth.ts. Both carry tokens.
+const signInUrls = ['https://identity.xero.com/'];
 
 export async function open(env: z.infer<typeof Env>): Promise<Connection> {
-  const path = env.XERO_CREDENTIALS_FILE;
-  let saved = await readSaved(path);
-  // One process holds the file, so a chain of promises is the lock.
-  let turn = Promise.resolve(saved);
-  const updateCredentials: UpdateCredentials = async refresh => {
-    turn = turn.then(async () => {
-      saved = await refresh(saved);
-      await writeSaved(path, saved);
-      return saved;
-    });
-    return await turn;
-  };
-  const connection = await connect({
+  const path = env.XERO_RECORD_TO;
+  return await openLive({
     connector: xero,
     options: {
       clientId: env.XERO_CLIENT_ID,
       clientSecret: env.XERO_CLIENT_SECRET,
     },
-    credentials: saved,
     companyId: env.XERO_TENANT_ID,
-    updateCredentials,
-    logger,
-    ...fetchFor(env.XERO_RECORD_TO),
+    credentialsFile: env.XERO_CREDENTIALS_FILE,
+    record: path === undefined ? undefined : { path, signInUrls },
   });
-  if (!connection.ok) {
-    throw new Error(`connect failed: ${connection.error.code}`);
-  }
-  return connection.value;
 }

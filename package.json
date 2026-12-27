@@ -1,6 +1,6 @@
 {
   "name": "@billfold/xero",
-  "version": "0.0.17",
+  "version": "0.0.18",
   "description": "Xero connector for Billfold.",
   "keywords": [
     "accounting",
@@ -49,7 +49,7 @@
     "access": "public"
   },
   "devDependencies": {
-    "@billfold/server": "0.0.40",
+    "@billfold/server": "0.0.73",
     "@types/node": "26.6.12",
     "@vitest/coverage-v8": "5.1.2",
     "husky": "9.1.7",
@@ -64,10 +64,11 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "npm run build && oxlint && node lint/suppressions.mts && node lint/ascii.mts",
-    "typecheck": "tsc -p tsconfig.json",
+    "typecheck": "npm run build && tsc -p tsconfig.json",
     "typecheck:package": "npm run build && tsc -p test/consumer/tsconfig.json && node lint/must-not-compile.mts",
     "test": "vitest run --coverage",
     "test:live": "vitest run --config vitest.live.config.mts",
+    "sign-in": "npm run build && node bin/sign-in.mts",
     "test:real": "node bin/real-run.mts",
     "metrics": "npm test && (oxlint -f json > coverage/lint.json || true) && (npm audit --json > coverage/audit.json || true) && node .github/scripts/metrics.mts write",
     "prepack": "npm run build",
