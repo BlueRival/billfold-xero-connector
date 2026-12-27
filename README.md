@@ -118,15 +118,17 @@ The live tests run the client suite against a Xero demo company, and check that 
 npm run test:live
 ```
 
-They need these environment variables:
+Run `npm run sign-in` once before them. It signs you in to the demo company, prints its ID and writes the credentials
+file. Both need these environment variables:
 
-| Variable                | What it holds                                                                                            |
-| ----------------------- | -------------------------------------------------------------------------------------------------------- |
-| `XERO_CLIENT_ID`        | The client ID of your app.                                                                               |
-| `XERO_CLIENT_SECRET`    | The client secret of your app.                                                                           |
-| `XERO_TENANT_ID`        | The tenant ID of the demo company. Never a real organisation: the tests may write.                       |
-| `XERO_CREDENTIALS_FILE` | The path of a file that holds the `credentials` that `finishSignIn` gave. Each refresh writes it again.  |
-| `XERO_RECORD_TO`        | Optional. The path of a file to append each request and answer to, with their times, one JSON line each. |
+| Variable                | What it holds                                                                                                      |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `XERO_CLIENT_ID`        | The client ID of your app.                                                                                         |
+| `XERO_CLIENT_SECRET`    | The client secret of your app.                                                                                     |
+| `XERO_TENANT_ID`        | The tenant ID of the demo company, which `npm run sign-in` prints. Never a real organisation: the tests may write. |
+| `XERO_CREDENTIALS_FILE` | The path of the file for the credentials. Each refresh writes it again.                                            |
+| `XERO_REDIRECT_URI`     | Only for `npm run sign-in`: a redirect URI of your app.                                                            |
+| `XERO_RECORD_TO`        | Optional. The path of a file to append each request and answer to, with their times, one JSON line each.           |
 
 ## Versions and Support
 
