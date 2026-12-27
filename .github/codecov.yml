@@ -1,0 +1,9 @@
+# Coverage has a floor and no ratchet: it may fall while it stays at 90 percent or more.
+coverage:
+  status:
+    project:
+      default:
+        target: 90%
+    patch:
+      default:
+        informational: true
