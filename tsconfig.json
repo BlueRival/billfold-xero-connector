@@ -39,7 +39,6 @@
     ".github/scripts/**/*.mts",
     "lint/**/*.mts",
     "bin/**/*.mts",
-    "vitest.config.mts",
-    "vitest.live.config.mts"
+    "vitest.config.mts"
   ]
 }

@@ -145,8 +145,8 @@ and the unified model are in the core repository, https://github.com/BlueRival/b
   - Each report also reads the Organisation (home currency) and Accounts (classes, retained earnings), so each needs
     its report scope and `accounting.settings`; the trial balance also needs `accounting.reports.profitandloss` for
     the earlier years. `inspect` leaves out a report whose scopes were not granted.
-  - The 1970-01-01 exception to the 365-day limit is not documented. It is confirmed by the live test
-    `test/live/xero/reports.test.ts` (BlueRival/billfold#89): on the demo company on 2026-12-20, the retained earnings of the
+  - The 1970-01-01 exception to the 365-day limit is not documented. It is confirmed by calls
+    (BlueRival/billfold#89): on the demo company on 2026-12-20, the retained earnings of the
     balance sheet, read in one call from 1970-01-01, equalled the net income of the same years read in periods of
     365 days, and was not zero.
   - Accepted limit, decided 2026-12-25 (issue 9): transactions dated before 1970 are not in the earlier years.

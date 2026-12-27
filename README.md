@@ -109,27 +109,6 @@ both types. This was tested with the bodies that Xero documents, not yet with a 
   needs the scope `accounting.reports.trialbalance` too.
 - Deleted invoices, bills, credits and draft journals are listed with the time of the delete.
 
-## Live tests
-
-The live tests run the client suite against a Xero demo company, and check that a profit and loss from
-1970-01-01 gives the same earlier years as periods of 365 days. They do not run with the unit tests.
-
-```sh
-npm run test:live
-```
-
-Run `npm run sign-in` once before them. It signs you in to the demo company, prints its ID and writes the credentials
-file. Both need these environment variables:
-
-| Variable                | What it holds                                                                                                      |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `XERO_CLIENT_ID`        | The client ID of your app.                                                                                         |
-| `XERO_CLIENT_SECRET`    | The client secret of your app.                                                                                     |
-| `XERO_TENANT_ID`        | The tenant ID of the demo company, which `npm run sign-in` prints. Never a real organisation: the tests may write. |
-| `XERO_CREDENTIALS_FILE` | The path of the file for the credentials. Each refresh writes it again.                                            |
-| `XERO_REDIRECT_URI`     | Only for `npm run sign-in`: a redirect URI of your app.                                                            |
-| `XERO_RECORD_TO`        | Optional. The path of a file to append each request and answer to, with their times, one JSON line each.           |
-
 ## Versions and Support
 
 | Version | Branch | What to expect                                  |
