@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.14 - 2026-12-27
+
+- Internal: Bump oxlint from 1.98.0 to 1.99.0
+
 ## 0.0.13 - 2026-12-27
 
 - Internal: releases wait for the check of SonarQube Cloud.
