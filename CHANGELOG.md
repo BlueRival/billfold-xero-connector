@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.17 - 2026-12-27
+
+- Internal: the recorder of the live tests reads an answer once.
+
 ## 0.0.16 - 2026-12-27
 
 - Accounts can be created, changed, archived and brought back.
