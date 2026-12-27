@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.9 - 2026-12-27
+
+- Internal: the size and complexity limits apply to all of the code.
+
 ## 0.0.8 - 2026-12-27
 
 - Internal: the documents say who may approve a pull request.
