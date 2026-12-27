@@ -9,7 +9,7 @@ and the unified model are in the core repository, https://github.com/BlueRival/b
   the connection's tenant id. Refresh token rotates on every refresh (`every_refresh`).
 - First adapter: `2.0` (path `api.xro/2.0`).
 - Contacts: one Contact with customer and supplier flags: `contactRoles: combined`.
-- Objects: Accounts, Contacts, Items, TaxRates (read), TrackingCategories with options (read), Invoices (ACCREC
+- Objects: Accounts, Contacts, Items, TaxRates (read), TrackingCategories with options, Invoices (ACCREC
   invoice, ACCPAY bill), CreditNotes (ACCRECCREDIT credit note, ACCPAYCREDIT vendor credit), Payments (split into
   Payment and BillPayment by invoice type), ManualJournals.
 - Sync: `If-Modified-Since` header (`reliable` for the documented objects). Deleted and voided documents appear as
@@ -339,4 +339,14 @@ Written from the Accounts and Items pages of the Accounting API, and calls to th
     gives the codes too.
   - Not written: `status`, which Xero items do not have; the type `inventory`, which needs an inventory account; `service`,
     which Xero does not tell from another item.
-- Tax rates and tracking wait for their create types in core (BlueRival/billfold#302).
+- Tax rates wait for their create types in core (BlueRival/billfold#359).
+- Tracking writes (issue 35, demo company, 2026-12-27):
+  - At most two categories are active; a third is refused ("The limit of (2) active tracking categories has been reached.").
+  - Only a category or an option that a posted record uses can be archived; a draft does not count. The refusal is `record_unused`.
+  - The name of an archived one cannot change, so a change restores first and renames after, and archives last. An option
+    takes its name in the call that archives it, and without a name the answer has none, so its name is always sent.
+  - Restoring a category also restores every option of it, also those that were archived on their own.
+  - Archiving an option that is archived already answers status 500, so nothing is sent for it.
+  - An option can be added to an archived category, where it is archived from the start. The connector refuses that, and
+    the restoring of an option while its category is archived, with `record_inactive`.
+  - The list has no version or time for them. `kind` is always `custom` and cannot change; an option has no parent.

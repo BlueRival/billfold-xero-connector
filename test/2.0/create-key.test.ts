@@ -10,6 +10,8 @@ import {
   ItemCreate,
   JournalEntryCreate,
   PaymentCreate,
+  TrackingCategoryCreate,
+  TrackingOptionCreate,
   VendorCreditCreate,
 } from '@billfold/server';
 import type { CallContext, HttpResponse } from '@billfold/server/connector';
@@ -26,6 +28,7 @@ import {
 } from '../../src/2.0/document';
 import { journalEntries } from '../../src/2.0/journal';
 import { billPayments, payments } from '../../src/2.0/payment';
+import { categories, options as trackingOptions } from '../../src/2.0/tracking';
 import { callContext, mockHttp, reply } from '../mock';
 
 const KEY = 'order-7_a';
@@ -74,6 +77,7 @@ const SALE = {
   taxMode: 'none',
   lines: [{ description: 'Work', amount: 2000, tracking: [] }],
 };
+const CATEGORY = 'd1000000-0000-4000-8000-000000000001';
 const PAID = {
   contactId: CONTACT,
   date: '2026-01-02',
@@ -92,6 +96,32 @@ type Create = (ctx: CallContext) => Promise<object | undefined>;
 // Each create, with the answers to the reads that come before its write.
 const CREATES: readonly (readonly [string, Create, readonly HttpResponse[]])[] =
   [
+    [
+      'TRACKING_CATEGORY',
+      async ctx =>
+        await categories.create?.(
+          ctx,
+          TrackingCategoryCreate.parse({ name: 'Region', kind: 'custom' }),
+          options,
+        ),
+      [],
+    ],
+    [
+      'TRACKING_OPTION',
+      async ctx =>
+        await trackingOptions.create?.(
+          ctx,
+          TrackingOptionCreate.parse({ categoryId: CATEGORY, name: 'North' }),
+          options,
+        ),
+      [
+        reply({
+          TrackingCategories: [
+            { TrackingCategoryID: CATEGORY, Name: 'Region', Status: 'ACTIVE' },
+          ],
+        }),
+      ],
+    ],
     [
       'ACCOUNT',
       async ctx =>

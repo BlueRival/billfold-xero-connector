@@ -1,5 +1,5 @@
 // What this adapter can do with each type of record, in the unified model's terms.
-// Tax rates and tracking are read only for now. The reasons for each field are in the header of its handler.
+// Tax rates are read only for now. The reasons for each field are in the header of its handler.
 
 import type { FieldCapability } from '@billfold/server';
 import { ACCOUNT_TYPES } from './map/account-body';
@@ -162,17 +162,29 @@ export const TAX_RATE = {
   ),
 } as const;
 
+const ARCHIVE = { ...WRITE, create: 'unsupported' } as const;
+const NAME = { ...REQUIRED, maxLength: 100 } as const;
+
 export const TRACKING_CATEGORY = {
   ...UNTIMED,
-  fields: readOnly(['id', 'status', 'name', 'kind'], UNTIMED_RECORD),
+  ...KEYED,
+  fields: {
+    ...readOnly(['id'], UNTIMED_RECORD),
+    status: ARCHIVE,
+    name: NAME,
+    kind: { ...CREATE_REQUIRED, values: ['custom'] },
+  },
 } as const;
 
 export const TRACKING_OPTION = {
   ...UNTIMED,
-  fields: readOnly(
-    ['id', 'status', 'categoryId', 'name'],
-    [...UNTIMED_RECORD, 'parentId'],
-  ),
+  ...KEYED,
+  fields: {
+    ...readOnly(['id'], [...UNTIMED_RECORD, 'parentId']),
+    status: ARCHIVE,
+    name: NAME,
+    categoryId: CREATE_REQUIRED,
+  },
 } as const;
 
 const LINE = [

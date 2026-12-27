@@ -1,5 +1,10 @@
 # Change log
 
+## 0.0.21 - 2026-12-27
+
+- Added: create, rename, archive and restore tracking categories and tracking options. Xero allows two active categories.
+- Needs `@billfold/server` 0.0.80 or newer.
+
 ## 0.0.20 - 2026-12-27
 
 - Internal: no test calls the vendor.
