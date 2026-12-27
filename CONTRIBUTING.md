@@ -47,17 +47,30 @@ The tests need no network and no Xero account.
 Every change reaches `main` through a pull request, and every merged pull request is a release on npm, under the tag
 `latest`.
 
-Who may merge: anyone may clone or fork this repository, open a pull request, and review one. Only an organization
-admin decides what merges into `main`, and the release bot does the merging.
+Who may approve a pull request:
 
-- A pull request from anyone outside the `maintainers` team merges only after an admin approves its current head commit,
-  in person. An agent may review it and comment; it never approves it.
-- GitHub does not let an author approve their own pull request. An admin puts their own pull request in the release
-  queue with the label `release`, or by running the queue by hand.
-- The release queue admits a pull request only on one of those approvals, checked against the admin role at that
-  moment. The write role is not enough, and the bot never admits its own work.
-- The bot merges through a bypass that works only on pull requests: it never pushes to `main`, and it never merges
-  past a failing or missing check.
+| Role               | Who                                                                                  | May approve                                          |
+| ------------------ | ------------------------------------------------------------------------------------ | ---------------------------------------------------- |
+| Owner or admin     | The organization's admins                                                            | Anything                                             |
+| Release manager    | Some people, and a personal AI agent directed by an owner or another release manager | Their own work and internal work, never the public's |
+| Internal developer | The organization's other engineers                                                   | Nothing                                              |
+| Public developer   | Everyone else                                                                        | Nothing                                              |
+
+- Everyone may open a pull request here, and review one.
+- Owners and release managers approve their own finished work, and internal work, with the label `release`. They ask
+  nobody first.
+- A pull request from Dependabot counts as internal work. Whoever approves it first checks that only versions change and
+  that each pinned commit is the one of its release.
+- A pull request from the public waits for an owner. A release manager or an AI agent reviews it and comments, and never
+  approves, labels or merges it.
+- Nobody, in any role, merges into `main` past a required test that failed, was skipped or did not run. Only an owner
+  approves skipping a test, or an exception to one, case by case.
+- The release tests that a merge to `main` starts are never disabled or bypassed, not even by an owner. The one exception
+  is a stuck release, or a circular dependency that cannot be solved with the test on. An owner approves that one case.
+
+The release queue checks each approval against the admin role on GitHub at that moment: the write role is not enough, and
+the bot never admits its own work. The release bot does the merging. It never pushes to `main`, and never merges past a
+failing or missing check.
 
 Each GitHub release has the package exactly as npm has it, with its build provenance signed through Sigstore: which
 workflow built it, from which commit. The shared workflow signs, so to check a package:
@@ -74,11 +87,10 @@ commit of the shared workflow that @billfold/xero uses.
 2. The description has a section `## Change log`: a list with one item for each thing a user of @billfold/xero would
    notice. A change with nothing for users has one item that starts with `Internal:`. A description without the
    section, or with an empty one, fails the check `Description`.
-3. A pull request enters the release queue only when an admin approves its current head commit. Passing checks alone
-   never merge anything. An admin approves a pull request in one of three ways:
-   - an approving review on GitHub;
-   - the label `release`, for a pull request the admin opened, because GitHub does not let the author of a pull
-     request approve it. The label does not count on a pull request from a fork;
+3. A pull request enters the release queue only when someone who may approves its current head commit. Passing checks
+   alone never merge anything. There are three ways to approve:
+   - an approving review on GitHub, which is the way for a pull request from the public;
+   - the label `release`, for internal work. The label does not count on a pull request from a fork;
    - Actions, Release, Run workflow, or `gh workflow run release.yml -f pull_request=<number>`.
 
    A push after the approval needs a new approval. Pull requests are merged one at a time, in the order they were
@@ -97,7 +109,7 @@ commit of the shared workflow that @billfold/xero uses.
    the required checks pass, and the release bot merges the pull request. Only then does the next pull request get its
    turn. Two rule sets guard `main`. The rule set `main` requires every check, so nothing reaches `main` outside the
    queue. The rule set `main review` requires a review from a code owner (`.github/CODEOWNERS`); the release bot may
-   skip that one rule, on a pull request only, because the admin's approval let the pull request into the queue. A
+   skip that one rule, on a pull request only, because an approval let the pull request into the queue. A
    failed check, or a push to the branch, ends the turn; the pull request needs a new approval. The queue never runs
    code from the pull request. It cannot push to a fork, so for a pull request from a fork it pushes the approved
    commit, with its version commit, to the branch `fork/<number>` of this repository, merges a pull request from that
@@ -110,4 +122,4 @@ commit of the shared workflow that @billfold/xero uses.
    hand: Actions, Release, Run workflow, or `gh workflow run release.yml -f tag=v<version>`.
 
 A pull request from Dependabot needs no scope line and no change log. It counts as a revision, its one change log
-item is `Internal:` and its title. Like every pull request, it waits for an admin's approval.
+item is `Internal:` and its title. It is approved like other internal work.
