@@ -1,0 +1,167 @@
+{
+  "source": "https://developer.xero.com/documentation/api/accounting/taxrates",
+  "operation": "update",
+  "id": "TAX001",
+  "input": {
+    "name": "Low",
+    "ratePercent": "7",
+    "reportedLikeId": "OUTPUT2",
+    "status": "archived"
+  },
+  "before": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d6e",
+        "Status": "OK",
+        "ProviderName": "Example App",
+        "DateTimeUTC": "/Date(1767225600000)/",
+        "TaxRates": [
+          {
+            "Name": "Reduced",
+            "TaxType": "TAX001",
+            "ReportTaxType": "OUTPUT",
+            "CanApplyToAssets": true,
+            "CanApplyToEquity": true,
+            "CanApplyToExpenses": false,
+            "CanApplyToLiabilities": true,
+            "CanApplyToRevenue": true,
+            "DisplayTaxRate": 6.25,
+            "EffectiveRate": 6.25,
+            "Status": "ACTIVE",
+            "TaxComponents": [
+              {
+                "Name": "VAT",
+                "Rate": 6.25,
+                "IsCompound": false,
+                "IsNonRecoverable": false
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d6e",
+        "Status": "OK",
+        "ProviderName": "Example App",
+        "DateTimeUTC": "/Date(1767225600000)/",
+        "TaxRates": [
+          {
+            "Name": "Standard",
+            "TaxType": "OUTPUT2",
+            "ReportTaxType": "OUTPUT",
+            "CanApplyToAssets": true,
+            "CanApplyToEquity": true,
+            "CanApplyToExpenses": false,
+            "CanApplyToLiabilities": true,
+            "CanApplyToRevenue": true,
+            "DisplayTaxRate": 20,
+            "EffectiveRate": 20,
+            "Status": "ACTIVE",
+            "TaxComponents": [
+              {
+                "Name": "VAT",
+                "Rate": 20,
+                "IsCompound": false,
+                "IsNonRecoverable": false
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d6e",
+        "Status": "OK",
+        "ProviderName": "Example App",
+        "DateTimeUTC": "/Date(1767225600000)/",
+        "TaxRates": [
+          {
+            "Name": "Low",
+            "TaxType": "TAX001",
+            "ReportTaxType": "OUTPUT",
+            "CanApplyToAssets": true,
+            "CanApplyToEquity": true,
+            "CanApplyToExpenses": false,
+            "CanApplyToLiabilities": true,
+            "CanApplyToRevenue": true,
+            "DisplayTaxRate": 7,
+            "EffectiveRate": 7,
+            "Status": "ACTIVE",
+            "TaxComponents": [
+              {
+                "Name": "VAT",
+                "Rate": 7,
+                "IsCompound": false,
+                "IsNonRecoverable": false
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "request": {
+    "Name": "Low",
+    "TaxType": "TAX001",
+    "ReportTaxType": "OUTPUT",
+    "TaxComponents": [
+      {
+        "Name": "VAT",
+        "Rate": 7,
+        "IsCompound": false,
+        "IsNonRecoverable": false
+      }
+    ],
+    "Status": "DELETED"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d6e",
+      "Status": "OK",
+      "ProviderName": "Example App",
+      "DateTimeUTC": "/Date(1767225600000)/",
+      "TaxRates": [
+        {
+          "Name": "Low",
+          "TaxType": "TAX001",
+          "ReportTaxType": "OUTPUT",
+          "CanApplyToAssets": true,
+          "CanApplyToEquity": true,
+          "CanApplyToExpenses": false,
+          "CanApplyToLiabilities": true,
+          "CanApplyToRevenue": true,
+          "DisplayTaxRate": 7,
+          "EffectiveRate": 7,
+          "Status": "DELETED",
+          "TaxComponents": [
+            {
+              "Name": "VAT",
+              "Rate": 7,
+              "IsCompound": false,
+              "IsNonRecoverable": false
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

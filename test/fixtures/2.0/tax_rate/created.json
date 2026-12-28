@@ -1,0 +1,91 @@
+{
+  "source": "https://developer.xero.com/documentation/api/accounting/taxrates",
+  "operation": "create",
+  "input": {
+    "name": "Reduced",
+    "ratePercent": "6.25",
+    "reportedLikeId": "OUTPUT2"
+  },
+  "before": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d6e",
+        "Status": "OK",
+        "ProviderName": "Example App",
+        "DateTimeUTC": "/Date(1767225600000)/",
+        "TaxRates": [
+          {
+            "Name": "Standard",
+            "TaxType": "OUTPUT2",
+            "ReportTaxType": "OUTPUT",
+            "CanApplyToAssets": true,
+            "CanApplyToEquity": true,
+            "CanApplyToExpenses": false,
+            "CanApplyToLiabilities": true,
+            "CanApplyToRevenue": true,
+            "DisplayTaxRate": 20,
+            "EffectiveRate": 20,
+            "Status": "ACTIVE",
+            "TaxComponents": [
+              {
+                "Name": "VAT",
+                "Rate": 20,
+                "IsCompound": false,
+                "IsNonRecoverable": false
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "request": {
+    "Name": "Reduced",
+    "ReportTaxType": "OUTPUT",
+    "TaxComponents": [
+      {
+        "Name": "Reduced",
+        "Rate": 6.25
+      }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d6e",
+      "Status": "OK",
+      "ProviderName": "Example App",
+      "DateTimeUTC": "/Date(1767225600000)/",
+      "TaxRates": [
+        {
+          "Name": "Reduced",
+          "TaxType": "TAX001",
+          "ReportTaxType": "OUTPUT",
+          "CanApplyToAssets": true,
+          "CanApplyToEquity": true,
+          "CanApplyToExpenses": false,
+          "CanApplyToLiabilities": true,
+          "CanApplyToRevenue": true,
+          "DisplayTaxRate": 6.25,
+          "EffectiveRate": 6.25,
+          "Status": "ACTIVE",
+          "TaxComponents": [
+            {
+              "Name": "VAT",
+              "Rate": 6.25,
+              "IsCompound": false,
+              "IsNonRecoverable": false
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

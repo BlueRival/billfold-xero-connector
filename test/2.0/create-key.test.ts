@@ -12,6 +12,7 @@ import {
   PaymentCreate,
   RefundCreate,
   VendorRefundCreate,
+  TaxRateCreate,
   TrackingCategoryCreate,
   TrackingOptionCreate,
   VendorCreditCreate,
@@ -31,6 +32,7 @@ import {
 import { journalEntries } from '../../src/2.0/journal';
 import { billPayments, payments } from '../../src/2.0/payment';
 import { refunds, vendorRefunds } from '../../src/2.0/refund';
+import { taxRates } from '../../src/2.0/tax';
 import { categories, options as trackingOptions } from '../../src/2.0/tracking';
 import { callContext, mockHttp, reply } from '../mock';
 
@@ -132,6 +134,32 @@ const CREATES: readonly (readonly [string, Create, readonly HttpResponse[]])[] =
         reply({
           TrackingCategories: [
             { TrackingCategoryID: CATEGORY, Name: 'Region', Status: 'ACTIVE' },
+          ],
+        }),
+      ],
+    ],
+    [
+      'TAX_RATE',
+      async ctx =>
+        await taxRates.create?.(
+          ctx,
+          TaxRateCreate.parse({
+            name: 'Reduced',
+            ratePercent: '5',
+            reportedLikeId: 'OUTPUT2',
+          }),
+          options,
+        ),
+      [
+        reply({
+          TaxRates: [
+            {
+              Name: 'Standard',
+              TaxType: 'OUTPUT2',
+              ReportTaxType: 'OUTPUT',
+              Status: 'ACTIVE',
+              EffectiveRate: 20,
+            },
           ],
         }),
       ],
