@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.27 - 2026-12-28
+
+- The license is now the Apache License 2.0, which includes a patent grant. It was MIT. Versions up to 0.0.26 keep the MIT license.
+
 ## 0.0.26 - 2026-12-28
 
 - Internal: the aged reports of past days were compared with those of Xero.
