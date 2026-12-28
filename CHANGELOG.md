@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.26 - 2026-12-28
+
+- Internal: the aged reports of past days were compared with those of Xero.
+
 ## 0.0.25 - 2026-12-28
 
 - Tax rates can be created and changed. Once a record uses a rate, only its name can change. An archived rate cannot be brought back.
