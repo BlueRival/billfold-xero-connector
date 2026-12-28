@@ -1,5 +1,10 @@
 # Change log
 
+## 0.1.1 - 2026-12-28
+
+- Estimates (quotes in Xero) and purchase orders can be read, created, changed and deleted.
+- The connector needs `@billfold/server` 0.1.2 or later in 0.1.
+
 ## 0.1.0 - 2026-12-28
 
 - First release for use. It needs `@billfold/server` 0.1. Before 1.0.0 a new minor version may change how you use it, and a new revision does not.
