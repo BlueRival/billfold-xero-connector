@@ -9,7 +9,9 @@
    contract test fails without one.
 6. Update README.md when what a user can do changes, and `decisions.md` when something is decided or settled.
 7. Run the commands in AGENTS.md. Coverage stays at 90 percent or more; commit the updated `.github/metrics.json`.
-8. Open a draft pull request. While the version is `0.0.x`, the scope is `revision`.
+8. Open a draft pull request. The scope is `revision`. It is `major` only when the
+   connector follows core to a new minor version: before 1.0.0 that scope raises the second number, not the first. A
+   change that breaks code waits for that.
 
 A change to the connector contract or the unified model is made in https://github.com/BlueRival/billfold first and
 released there. This repository then moves to that version of `@billfold/server` in its own pull request.

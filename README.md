@@ -12,7 +12,7 @@
 
 [Documentation](https://bluerival.com/oss/billfold/xero) | [Change log](https://github.com/BlueRival/billfold-xero-connector/blob/main/CHANGELOG.md)
 
-This is the Xero connector for [Billfold](https://bluerival.com/oss/billfold). It is a test release: see "Known gaps".
+This is the Xero connector for [Billfold](https://bluerival.com/oss/billfold). This is its first release: "Known gaps" lists what it does not do yet.
 Billfold is not affiliated with or endorsed by Xero.
 
 - **One export:** the package gives you `xero`, which you pass to the functions of `@billfold/server`.
@@ -114,9 +114,9 @@ both types. This was tested with the bodies that Xero documents, not yet with a 
 
 ## Versions and Support
 
-| Version | Branch | What to expect                                  |
-| ------- | ------ | ----------------------------------------------- |
-| `0.x`   | `main` | Any release may change how you use the package. |
+| Version | Branch | What to expect                                          |
+| ------- | ------ | ------------------------------------------------------- |
+| `0.x`   | `main` | A new minor version may change how you use the package. |
 
 ## Contribute
 
