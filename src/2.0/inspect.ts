@@ -4,8 +4,9 @@
 // accounting.invoices covers invoices, credit notes, quotes and purchase orders, so bills and vendor
 // credits too,
 // accounting.payments covers payments, accounting.manualjournals covers manual journals,
-// accounting.banktransactions covers bank transactions, and accounting.reports.trialbalance and accounting.reports.profitandloss cover those two reports. A
-// document may also read tracking categories, and a manual journal or a report the Organisation and
+// accounting.banktransactions covers bank transactions, accounting.attachments covers the files of
+// every type, and accounting.reports.trialbalance and accounting.reports.profitandloss cover those
+// two reports. A document may also read tracking categories, and a manual journal or a report the Organisation and
 // the accounts, which accounting.settings covers. The trial balance, the profit and loss and the
 // balance sheet each read both reports. Core computes an aged report from documents, payments and contacts.
 // A user may grant fewer scopes than were asked for, so a type whose scope was not granted is left
@@ -13,7 +14,11 @@
 // `.read` keeps its reads. The first area of each type is its own; the others are read only.
 
 import { capabilitiesOf, ok } from '@billfold/server/connector';
-import type { Capabilities, Operation } from '@billfold/server';
+import type {
+  AttachmentOperation,
+  Capabilities,
+  Operation,
+} from '@billfold/server';
 import type {
   Adapter,
   CallContext,
@@ -108,6 +113,33 @@ const writable = (
     }),
   );
 
+const FILES = 'accounting.attachments';
+const FILE_READS: readonly AttachmentOperation[] = ['list', 'download'];
+
+/** The types without their files where that scope was not granted, or with only the reads of them. */
+const withFiles = (
+  objects: Capabilities['objects'],
+  scopes: readonly string[] | undefined,
+): Capabilities['objects'] =>
+  canWrite(scopes, FILES)
+    ? objects
+    : Object.fromEntries(
+        Object.entries(objects).map(([name, { attachments, ...can }]) => [
+          name,
+          attachments === undefined || !canRead(scopes, FILES)
+            ? can
+            : {
+                ...can,
+                attachments: {
+                  ...attachments,
+                  operations: attachments.operations.filter(one =>
+                    FILE_READS.includes(one),
+                  ),
+                },
+              },
+        ]),
+      );
+
 /** The capabilities less what the granted scopes do not allow: types, reports and writes. */
 export function granted(
   capabilities: Capabilities,
@@ -115,7 +147,10 @@ export function granted(
 ): Capabilities {
   return {
     ...capabilities,
-    objects: writable(readable(capabilities.objects, scopes), scopes),
+    objects: withFiles(
+      writable(readable(capabilities.objects, scopes), scopes),
+      scopes,
+    ),
     reports: readable(capabilities.reports, scopes),
   };
 }

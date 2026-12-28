@@ -119,6 +119,30 @@ describe('what a Xero connection may read', () => {
     ]);
   });
 
+  it.each([
+    [['accounting.contacts'], undefined],
+    [
+      ['accounting.contacts', 'accounting.attachments.read'],
+      ['list', 'download'],
+    ],
+    [
+      ['accounting.contacts.read', 'accounting.attachments'],
+      ['list', 'download', 'add'],
+    ],
+  ])('with the scopes %j, files can be %j', (scopes, operations) => {
+    const { contact } = granted(ALL, scopes).objects;
+    expect(contact?.attachments?.operations).toEqual(operations);
+    expect(contact?.operations).toContain('list');
+  });
+
+  it('has no files where Xero keeps none, whatever is granted', () => {
+    const { item } = granted(ALL, [
+      'accounting.settings',
+      'accounting.attachments.read',
+    ]).objects;
+    expect(item).not.toHaveProperty('attachments');
+  });
+
   it('inspects a connection by its granted scopes', async () => {
     const connected = xero.configure(SETTINGS);
     if (!connected.ok) {

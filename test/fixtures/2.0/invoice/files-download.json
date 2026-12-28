@@ -1,0 +1,13 @@
+{
+  "source": "https://developer.xero.com/documentation/api/accounting/attachments",
+  "operation": "attachments.download",
+  "id": "a7000002-0000-4000-8000-000000000001",
+  "attachmentId": "9e59a2c7-1306-4078-80f3-73537afcbba9",
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "text/plain"
+    },
+    "body": "hello"
+  }
+}

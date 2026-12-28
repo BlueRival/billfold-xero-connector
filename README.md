@@ -63,8 +63,9 @@ if (started.ok) {
 ## Scopes
 
 A sign-in for writing asks for `offline_access`, `accounting.settings`, `accounting.contacts`, `accounting.invoices`,
-`accounting.payments`, `accounting.manualjournals`, `accounting.banktransactions` and the report scopes. A sign-in for reading asks for the
-`.read` form of each. A user may grant fewer; the connection then leaves out the record types it cannot read.
+`accounting.payments`, `accounting.manualjournals`, `accounting.banktransactions`, `accounting.attachments` and the report
+scopes. A sign-in for reading asks for the `.read` form of each. A user may grant fewer; the connection then leaves out the
+record types, or the files, that it cannot read.
 
 One sign-in reaches every organisation the user connected.
 
@@ -118,6 +119,11 @@ both types. This was tested with the bodies that Xero documents, not yet with a 
   need the scope `accounting.banktransactions`: a user who signed in before version 0.1.2 has to sign in again to grant it.
   Each one needs a contact, takes the currency of its bank account, and takes no line discount. One that is reconciled in
   Xero can be neither changed nor deleted. Transfers between bank accounts are not read.
+- Files are listed, downloaded and added on accounts, contacts, invoices, bills, credit notes, vendor credits, manual
+  journals, estimates, purchase orders and bank transactions. A record takes 10 files of up to 10 MB each. Xero cannot delete
+  a file through its API, and a file with the name of another one of the record is refused, because Xero would replace that one. They
+  need the scope `accounting.attachments`: a user who signed in before version 0.1.3 has to sign in again to grant it. This
+  was built from Xero's documentation, and not yet tried on a real organisation.
 - Deleted invoices, bills, credits, estimates, purchase orders, bank transactions and draft journals are listed with the time of the delete.
 
 ## Versions and Support

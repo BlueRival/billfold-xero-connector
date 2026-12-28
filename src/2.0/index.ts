@@ -7,6 +7,7 @@
 import { AdapterId } from '@billfold/server/connector';
 import type { Adapter } from '@billfold/server/connector';
 import { accounts } from './account';
+import { FILES, attachmentsOf } from './attachments';
 import { bankTransactions } from './bank-transaction';
 import {
   ACCOUNT,
@@ -50,29 +51,32 @@ const BOTH_BASES = { basis: ['accrual', 'cash'] } as const;
 // The types that webhooks.ts reads webhooks for.
 const TOLD = { webhooks: true } as const;
 
+// The types that Xero keeps files for.
+const WITH_FILES = { attachments: FILES } as const;
+
 const CAPABILITIES: Adapter['capabilities'] = {
   // A contact is a customer, a supplier or both at once.
   contactRoles: 'combined',
   currencies: 'any',
   objects: {
-    account: ACCOUNT,
-    contact: { ...CONTACT, ...TOLD },
+    account: { ...ACCOUNT, ...WITH_FILES },
+    contact: { ...CONTACT, ...TOLD, ...WITH_FILES },
     item: ITEM,
     tracking_category: TRACKING_CATEGORY,
     tracking_option: TRACKING_OPTION,
     tax_rate: TAX_RATE,
-    invoice: { ...INVOICE, ...TOLD },
-    bill: { ...BILL, ...TOLD },
-    credit_note: { ...CREDIT_NOTE, ...TOLD },
-    vendor_credit: { ...VENDOR_CREDIT, ...TOLD },
+    invoice: { ...INVOICE, ...TOLD, ...WITH_FILES },
+    bill: { ...BILL, ...TOLD, ...WITH_FILES },
+    credit_note: { ...CREDIT_NOTE, ...TOLD, ...WITH_FILES },
+    vendor_credit: { ...VENDOR_CREDIT, ...TOLD, ...WITH_FILES },
     payment: { ...PAYMENT, ...TOLD },
     bill_payment: { ...BILL_PAYMENT, ...TOLD },
     refund: { ...REFUND, ...TOLD },
     vendor_refund: { ...VENDOR_REFUND, ...TOLD },
-    journal_entry: JOURNAL_ENTRY,
-    estimate: ESTIMATE,
-    purchase_order: PURCHASE_ORDER,
-    bank_transaction: BANK_TRANSACTION,
+    journal_entry: { ...JOURNAL_ENTRY, ...WITH_FILES },
+    estimate: { ...ESTIMATE, ...WITH_FILES },
+    purchase_order: { ...PURCHASE_ORDER, ...WITH_FILES },
+    bank_transaction: { ...BANK_TRANSACTION, ...WITH_FILES },
   },
   reports: {
     trial_balance: BOTH_BASES,
@@ -93,24 +97,54 @@ const LIMITS: Adapter['limits'] = [
 ];
 
 const OBJECTS: Adapter['objects'] = {
-  account: accounts,
-  contact: contacts,
+  account: {
+    ...accounts,
+    attachments: attachmentsOf('account', 'Accounts'),
+  },
+  contact: {
+    ...contacts,
+    attachments: attachmentsOf('contact', 'Contacts'),
+  },
   item: items,
   tracking_category: categories,
   tracking_option: options,
   tax_rate: taxRates,
-  invoice: invoices,
-  bill: bills,
-  credit_note: creditNotes,
-  vendor_credit: vendorCredits,
+  invoice: {
+    ...invoices,
+    attachments: attachmentsOf('invoice', 'Invoices'),
+  },
+  bill: {
+    ...bills,
+    attachments: attachmentsOf('bill', 'Invoices'),
+  },
+  credit_note: {
+    ...creditNotes,
+    attachments: attachmentsOf('credit_note', 'CreditNotes'),
+  },
+  vendor_credit: {
+    ...vendorCredits,
+    attachments: attachmentsOf('vendor_credit', 'CreditNotes'),
+  },
   payment: payments,
   bill_payment: billPayments,
   refund: refunds,
   vendor_refund: vendorRefunds,
-  journal_entry: journalEntries,
-  estimate: estimates,
-  purchase_order: purchaseOrders,
-  bank_transaction: bankTransactions,
+  journal_entry: {
+    ...journalEntries,
+    attachments: attachmentsOf('journal_entry', 'ManualJournals'),
+  },
+  estimate: {
+    ...estimates,
+    attachments: attachmentsOf('estimate', 'Quotes'),
+  },
+  purchase_order: {
+    ...purchaseOrders,
+    attachments: attachmentsOf('purchase_order', 'PurchaseOrders'),
+  },
+  bank_transaction: {
+    ...bankTransactions,
+    attachments: attachmentsOf('bank_transaction', 'BankTransactions'),
+  },
 };
 
 export function adapterOf(): Adapter {
