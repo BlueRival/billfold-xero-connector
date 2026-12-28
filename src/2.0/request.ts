@@ -7,9 +7,12 @@
 // - https://developer.xero.com/documentation/guides/idempotent-requests/idempotency/ (the
 //   Idempotency-Key header on POST and PUT: a request sent again with the same key answers the
 //   first answer; at most 128 characters; keys are kept for 6 minutes)
+// - https://developer.xero.com/documentation/api/accounting/attachments (the body and the answer
+//   are the file itself)
 // Sandbox calls, 2026-12-20: a time in the header finds the records changed at or after the start
 // of that second, so a record changed within the second is found.
 
+import type { NewAttachment } from '@billfold/server';
 import type {
   CallContext,
   HttpRequest,
@@ -88,4 +91,40 @@ export function writeOf(
  */
 export function deleteOf(ctx: CallContext, read: Read): HttpRequest {
   return { ...readOf(ctx, read), method: 'DELETE', retrySafe: false };
+}
+
+// A file of 10 megabytes takes longer than other calls.
+const FILE_TIMEOUT_MS = 120_000;
+
+/** A read of what is in a file. The answer is the file itself, so JSON is not asked for. */
+export const fileOf = (
+  { tenant }: CallContext,
+  { path, operation }: Read,
+): HttpRequest => ({
+  method: 'GET',
+  url: `${BASE}/${path}`,
+  headers: { 'xero-tenant-id': tenant.tenantId },
+  operation,
+  retrySafe: true,
+  wantsBytes: true,
+  timeoutMs: FILE_TIMEOUT_MS,
+});
+
+/** A write of a file to its own address. */
+export function uploadOf(
+  ctx: CallContext,
+  { contentType, content }: NewAttachment,
+  read: Read,
+): HttpRequest {
+  const request = readOf(ctx, read);
+  return {
+    ...request,
+    method: 'PUT',
+    headers: {
+      ...request.headers,
+      'idempotency-key': crypto.randomUUID(),
+    },
+    body: { kind: 'bytes', base64: content, contentType },
+    timeoutMs: FILE_TIMEOUT_MS,
+  };
 }

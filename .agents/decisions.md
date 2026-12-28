@@ -416,3 +416,12 @@ Written from the Accounts and Items pages of the Accounting API, and calls to th
   - A `Reference` of 255 characters is kept, and one of 256 is refused. A line's description of 4001 characters is kept.
   - A sign-in from before has no `accounting.banktransactions`, so the type is not in its capabilities until the user signs
     in again.
+- Files (issue 57, from the documentation, 2026-12-28; the demo company's sign-in has no `accounting.attachments` yet):
+  - The page on attachments gives the content by file name, and Xero's API specification by `AttachmentID` too. The id is used, so
+    a download needs no name.
+  - An upload to the name of a file that is there overwrites it. So `add` lists the files first, compares the names without
+    regard to case, and answers `duplicate_name`. It also counts them, because a record takes 10.
+  - An upload has an `Idempotency-Key`, like every PUT.
+  - Not settled, for a call by hand: whether "10mb" is 10,000,000 or 10,485,760 bytes (the lower one is used); whether names that
+    differ in case overwrite each other; whether the content by `AttachmentID` needs the `contentType` header that the
+    specification names.

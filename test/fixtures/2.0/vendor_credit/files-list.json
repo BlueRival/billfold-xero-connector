@@ -1,0 +1,27 @@
+{
+  "source": "https://developer.xero.com/documentation/api/accounting/attachments",
+  "operation": "attachments.list",
+  "id": "a7000005-0000-4000-8000-000000000001",
+  "complete": true,
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d6e",
+      "Status": "OK",
+      "ProviderName": "Example App",
+      "DateTimeUTC": "/Date(1767225600000)/",
+      "Attachments": [
+        {
+          "AttachmentID": "9e59a2c7-1306-4078-80f3-73537afcbba9",
+          "FileName": "receipt.png",
+          "Url": "https://api.xero.com/api.xro/2.0/CreditNotes/a7000005-0000-4000-8000-000000000001/Attachments/receipt.png",
+          "MimeType": "image/png",
+          "ContentLength": "10294"
+        }
+      ]
+    }
+  }
+}

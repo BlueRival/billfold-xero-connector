@@ -11,6 +11,7 @@ const WRITABLE = [
   'accounting.payments',
   'accounting.manualjournals',
   'accounting.banktransactions',
+  'accounting.attachments',
 ] as const;
 
 // The reports the connector reads. The balance sheet is read from the trial balance, and core
