@@ -44,13 +44,13 @@
     "zod": "4.6.7"
   },
   "peerDependencies": {
-    "@billfold/server": "0.1.x"
+    "@billfold/server": "^0.1.2"
   },
   "publishConfig": {
     "access": "public"
   },
   "devDependencies": {
-    "@billfold/server": "0.1.0",
+    "@billfold/server": "0.1.2",
     "@types/node": "26.6.12",
     "@vitest/coverage-v8": "5.1.2",
     "husky": "9.1.7",

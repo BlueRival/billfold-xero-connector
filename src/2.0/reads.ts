@@ -64,6 +64,13 @@ const Cursor = z.strictObject({ v: z.literal(1), page: z.int().min(1) });
 // "The default page size is 100", which this keeps.
 const PAGE_SIZE = 100;
 
+/**
+ * The pages of an endpoint that does not say how many there are, from the records on one of them:
+ * after a full page there may be another, and after any other page there is none.
+ */
+export const untoldPages = (count: number): number =>
+  count < PAGE_SIZE ? 0 : Number.POSITIVE_INFINITY;
+
 function queryOf(
   listing: Endpoint,
   query: ListQuery,

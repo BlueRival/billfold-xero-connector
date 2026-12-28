@@ -303,6 +303,45 @@ export const VENDOR_CREDIT = documentOf(ALLOCATION, {
   ...NO_DISCOUNT,
 });
 
+// Neither has a balance. Xero has no void for them, only a delete. Each line needs a quantity, a
+// unit price and, once it is posted, a description, and Xero works out the tax of a line by itself,
+// whatever amount is sent (demo company, 2026-12-28).
+const orderOf = (writes: Readonly<Record<string, FieldCapability>>) =>
+  ({
+    ...READS,
+    ...KEYED,
+    createModes: ['draft', 'posted'],
+    fields: {
+      ...readOnly(
+        DOCUMENT.filter(name => name !== 'balance'),
+        UNREAD_DOCUMENT,
+      ),
+      ...DOCUMENT_WRITES,
+      'lines.description': { ...REQUIRED, maxLength: 4000 },
+      'lines.quantity': REQUIRED,
+      'lines.unitPrice': REQUIRED,
+      'lines.taxAmount': READ,
+      ...writes,
+    },
+  }) as const;
+
+const STATUS = { ...WRITE, create: 'unsupported' } as const;
+
+// Xero sets the rate of a quote itself and drops one that is sent (demo company, 2026-12-28).
+export const ESTIMATE = orderOf({
+  status: { ...STATUS, values: ['open', 'accepted', 'declined', 'invoiced'] },
+  expiryDate: WRITE,
+  exchangeRate: READ,
+  reference: upTo(4000),
+});
+export const PURCHASE_ORDER = orderOf({
+  status: { ...STATUS, values: ['open', 'closed'] },
+  number: WRITE,
+  expectedDate: WRITE,
+  reference: WRITE,
+  'lines.tracking': { ...WRITE, maxItems: 2 },
+});
+
 const PAYMENT_FIELDS = [
   'id',
   'updatedAt',

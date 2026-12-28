@@ -110,7 +110,11 @@ both types. This was tested with the bodies that Xero documents, not yet with a 
   credits, payments and refunds it reads, on the accrual basis, for today or any day before.
 - Outside the US, a profit and loss with currency gains takes one more call for each financial year it touches, and
   needs the scope `accounting.reports.trialbalance` too.
-- Deleted invoices, bills, credits and draft journals are listed with the time of the delete.
+- Estimates (quotes in Xero) and purchase orders are read, created, changed and deleted. Neither can be voided. An estimate
+  can be written as open, accepted, declined or invoiced, and a purchase order as open or closed (billed in Xero). Each
+  line needs a description, a quantity and a unit price. Xero works out the tax of each line, and sets the exchange rate of
+  an estimate.
+- Deleted invoices, bills, credits, estimates, purchase orders and draft journals are listed with the time of the delete.
 
 ## Versions and Support
 

@@ -5,6 +5,8 @@
 //   DELETED, the where filter, If-Modified-Since)
 // - https://developer.xero.com/documentation/api/accounting/manualjournals ("DELETED: A Deleted
 //   Draft ManualJournal" on the types page)
+// - https://developer.xero.com/documentation/api/accounting/purchaseorders and .../quotes (the
+//   status parameter; calls of 2026-12-28 answered the deleted ones)
 // Demo company calls on 2026-12-20, after a draft invoice, a draft vendor credit and a draft manual
 // journal were deleted: a where filter on Type and Status with If-Modified-Since answers just the
 // deleted record, and its UpdatedDateUTC is the time of the delete.
@@ -20,7 +22,7 @@ import type { Page } from '@billfold/server';
 import { z } from 'zod';
 import { instantFrom } from './dates';
 import type { Sources } from './reads-then';
-import { Pagination, listRequest, nextOf, pageOf } from './reads';
+import { Pagination, listRequest, nextOf, pageOf, untoldPages } from './reads';
 import type { Endpoint } from './reads';
 
 type ListDeleted = NonNullable<
@@ -80,10 +82,39 @@ const MANUAL_JOURNALS: z.ZodType<Sources<Gone>> = z
     pageCount: pagination?.pageCount,
   }));
 
+const PURCHASE_ORDERS: z.ZodType<Sources<Gone>> = z
+  .object({
+    PurchaseOrders: z.array(
+      z.object({ PurchaseOrderID: z.string(), UpdatedDateUTC: Time }),
+    ),
+    pagination: Pagination,
+  })
+  .transform(({ PurchaseOrders: records, pagination }) => ({
+    sources: records.map(({ PurchaseOrderID, UpdatedDateUTC }) => ({
+      id: PurchaseOrderID,
+      at: UpdatedDateUTC,
+    })),
+    pageCount: pagination?.pageCount,
+  }));
+
+const QUOTES: z.ZodType<Sources<Gone>> = z
+  .object({
+    Quotes: z.array(z.object({ QuoteID: z.string(), UpdatedDateUTC: Time })),
+  })
+  .transform(({ Quotes: records }) => ({
+    sources: records.map(({ QuoteID, UpdatedDateUTC }) => ({
+      id: QuoteID,
+      at: UpdatedDateUTC,
+    })),
+    pageCount: untoldPages(records.length),
+  }));
+
 const ANSWERS = {
   Invoices: INVOICES,
   CreditNotes: CREDIT_NOTES,
   ManualJournals: MANUAL_JOURNALS,
+  PurchaseOrders: PURCHASE_ORDERS,
+  Quotes: QUOTES,
 } as const;
 
 const DELETED = 'Status=="DELETED"';
@@ -110,15 +141,25 @@ export interface Deleted {
   readonly path: DeletedPath;
   /** A where clause that picks the kind, when the endpoint holds others too. */
   readonly kind?: string;
+  /** Whether the endpoint takes the status as a parameter of its own, and no where clause. */
+  readonly byStatus?: boolean;
 }
 
-const endpointOf = ({ object, path, kind }: Deleted): Endpoint => ({
-  path,
-  operation: `${object}.list_deleted`,
+const filterOf = ({
+  kind,
+  byStatus,
+}: Deleted): Readonly<Record<string, string>> =>
+  byStatus === true
+    ? { status: 'DELETED' }
+    : { where: kind === undefined ? DELETED : `${kind} AND ${DELETED}` };
+
+const endpointOf = (deleted: Deleted): Endpoint => ({
+  path: deleted.path,
+  operation: `${deleted.object}.list_deleted`,
   paged: true,
   archived: false,
   changes: true,
-  query: { where: kind === undefined ? DELETED : `${kind} AND ${DELETED}` },
+  query: filterOf(deleted),
 });
 
 /** Lists the records of one kind deleted since a time, page by page. */
