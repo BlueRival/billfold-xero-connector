@@ -1,5 +1,10 @@
 # Change log
 
+## 0.0.25 - 2026-12-28
+
+- Tax rates can be created and changed. Once a record uses a rate, only its name can change. An archived rate cannot be brought back.
+- A tax rate that was deleted in Xero is read as archived. It was left out before, so an old document could name a rate that was not found.
+
 ## 0.0.24 - 2026-12-27
 
 - Internal: Codecov checks the coverage floor of 90 percent.
