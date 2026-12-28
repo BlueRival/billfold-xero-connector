@@ -352,7 +352,19 @@ Written from the Accounts and Items pages of the Accounting API, and calls to th
     gives the codes too.
   - Not written: `status`, which Xero items do not have; the type `inventory`, which needs an inventory account; `service`,
     which Xero does not tell from another item.
-- Tax rates wait for their create types in core (BlueRival/billfold#359).
+- Tax rate writes (issue 41, demo company, 2026-12-28):
+  - `reportedLikeId` is the `ReportTaxType` of the rate it names. A new rate without one is refused in the UK ("The report tax
+    type is required."). A company whose rates have an empty one is sent none.
+  - A change sends the whole rate, which is read first: without its components Xero answers status 500.
+  - A percentage is cut to 4 decimals without an error, so more are refused.
+  - The percentage and the place in the return of a rate that a record uses, a draft too, cannot change: `record_in_use`. Neither
+    can the percentage of the rates of the system. The name can. A rate of several components keeps its percentage.
+  - Posting `Status` `DELETED` archives a rate that is used, and deletes one that is not. Both can still be read, and posting
+    `ACTIVE` answers 200 and changes nothing. So both statuses are `archived`, and the status cannot be written `active`.
+    Before this, a `DELETED` rate was left out, so an old document could name a rate that answered `not_found`.
+  - `Status` `ARCHIVED` is refused ("Status must be either 'ACTIVE' or 'DELETED'."). A name in the call that archives is dropped,
+    so the status goes in a call of its own, last.
+  - The name of a deleted rate can be used again.
 - Tracking writes (issue 35, demo company, 2026-12-27):
   - At most two categories are active; a third is refused ("The limit of (2) active tracking categories has been reached.").
   - Only a category or an option that a posted record uses can be archived; a draft does not count. The refusal is `record_unused`.

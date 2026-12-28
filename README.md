@@ -83,8 +83,10 @@ both types. This was tested with the bodies that Xero documents, not yet with a 
 ## Known gaps
 
 - Contacts, invoices, bills, credit notes and vendor credits are read and written. Payments, bill payments and refunds are
-  read, created and voided. Manual journals are read and written. Accounts, items, tracking
-  categories and tracking options are read and written. Tax rates are read, not yet written.
+  read, created and voided. Manual journals are read and written. Accounts, items, tax rates, tracking
+  categories and tracking options are read and written.
+- A new tax rate names a rate that is there, and takes its place in the tax return. Once a record uses a rate, only its name
+  can change. A tax rate that is archived cannot be brought back, and a percentage has at most 4 decimals.
 - Xero archives a tracking category or option only once a posted record uses it, and keeps at most two categories active.
 - A new account needs a code. A bank account, a credit card, and the receivable and payable accounts are not created here:
   Xero wants the number of the first two, which Billfold does not have, and makes the other two itself.

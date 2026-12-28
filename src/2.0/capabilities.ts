@@ -1,5 +1,5 @@
 // What this adapter can do with each type of record, in the unified model's terms.
-// Tax rates are read only for now. The reasons for each field are in the header of its handler.
+// The reasons for each field are in the header of its handler.
 
 import type { FieldCapability, ObjectType } from '@billfold/server';
 import { ACCOUNT_TYPES } from './map/account-body';
@@ -154,12 +154,17 @@ export const ITEM = {
 
 const UNTIMED_RECORD = ['version', 'createdAt', 'updatedAt'];
 
+// An archived tax rate never comes back (`tax-writes.ts`).
 export const TAX_RATE = {
   ...UNTIMED,
-  fields: readOnly(
-    ['id', 'status', 'name', 'code', 'ratePercent', 'appliesTo'],
-    [...UNTIMED_RECORD, 'reportedLikeId'],
-  ),
+  ...KEYED,
+  fields: {
+    ...readOnly(['id', 'code', 'appliesTo'], UNTIMED_RECORD),
+    status: { ...WRITE, create: 'unsupported', values: ['archived'] },
+    name: REQUIRED,
+    ratePercent: REQUIRED,
+    reportedLikeId: { ...REQUIRED, read: false },
+  },
 } as const;
 
 const ARCHIVE = { ...WRITE, create: 'unsupported' } as const;

@@ -37,8 +37,7 @@ import {
 import { readById, recordOf } from './reads';
 import type { Listed } from './reads';
 import { readOf } from './request';
-import type { Write } from './request';
-import { send } from './writes';
+import { send, sendSteps } from './writes';
 
 const PATH = 'TrackingCategories';
 
@@ -91,27 +90,6 @@ function optionSteps(
   return status === 'archived'
     ? [{ Name: name, Status: 'ARCHIVED' }]
     : [{ Status: 'ACTIVE' }, ...nameOf(changes)];
-}
-
-/** Sends each step, and answers the record as the last one left it. */
-async function sendSteps<R>(
-  ctx: CallContext,
-  [current, steps]: readonly [R, readonly Body[]],
-  {
-    schema,
-    ...write
-  }: Omit<Write, 'method' | 'body'> & {
-    readonly schema: z.ZodType<Listed<R>>;
-  },
-): Promise<Result<R>> {
-  let record: Result<R> = ok(current);
-  for (const body of steps) {
-    record = await send(ctx, { ...write, method: 'POST', body }, schema);
-    if (!record.ok) {
-      return record;
-    }
-  }
-  return record;
 }
 
 export const categoryWrites: Pick<

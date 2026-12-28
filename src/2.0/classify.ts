@@ -35,7 +35,7 @@ const Fault = z.object({
 type Reason = 'other' | 'record_in_use' | 'record_unused' | 'duplicate_name';
 
 // What a ValidationException says, where it has a reason of its own. The messages about tracking
-// are from the demo company, 2026-12-27.
+// and tax rates are from the demo company, 2026-12-27 and 2026-12-28.
 const REASONS: ReadonlyMap<string, Reason> = new Map([
   [
     'This document cannot be edited as it has a payment or credit note allocated to it.',
@@ -54,6 +54,12 @@ const REASONS: ReadonlyMap<string, Reason> = new Map([
     'duplicate_name',
   ],
   ['Please enter a unique category name.', 'duplicate_name'],
+  ['Tax rate name must be unique.', 'duplicate_name'],
+  ['Unable to edit Tax Rate as it is in use.', 'record_in_use'],
+  [
+    'A tax component cannot have their rate or compound status changed when the tax rate is in use.',
+    'record_in_use',
+  ],
 ]);
 
 const BY_STATUS: Readonly<Record<number, Classification>> = {
