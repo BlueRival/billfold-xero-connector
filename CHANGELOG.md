@@ -1,5 +1,11 @@
 # Change log
 
+## 0.1.3 - 2026-12-28
+
+- Files attached to records can be listed, downloaded and added: on accounts, contacts, invoices, bills, credit notes, vendor credits, journal entries, estimates, purchase orders and bank transactions.
+- New sign-ins ask for the scope `accounting.attachments`. Earlier sign-ins keep working as before, and have files after the user signs in again.
+- Needs `@billfold/server` 0.1.4 or later.
+
 ## 0.1.2 - 2026-12-28
 
 - Added: bank transactions are read, created, changed and deleted. They need the new scope `accounting.banktransactions`: users who signed in before this version sign in again to grant it.
