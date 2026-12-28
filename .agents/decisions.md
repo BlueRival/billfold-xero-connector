@@ -26,6 +26,12 @@ and the unified model are in the core repository, https://github.com/BlueRival/b
 - Aged reports of past days, decided 2026-12-27 (issue 42): `anyDay` is true for both. Every change of a balance is a
   record with a day: payments, the allocations of credit notes, overpayments and prepayments (the OpenAPI file requires
   their `Date`), and refunds. Core checks each balance against them and refuses the report when one does not add up.
+  - Compared by hand with `AgedReceivablesByContact` and `AgedPayablesByContact` in the UK demo company on 2026-12-28 (issue 44), for
+    2026-10-31 and 2026-11-30 and each of its 76 contacts: the same to the cent, but for foreign documents. Xero values those at
+    the rate of the day, and Billfold at the rate of the document. The totals differ from the trial balance of Xero on
+    2026-11-30 by that alone.
+  - The `date` of those two reports of Xero takes back later payments and credits, and still lists documents dated after it.
+    Those rows were left out to compare.
 - Limits: 60 per minute per tenant, 5 concurrent per tenant, 5,000 per day per tenant (declared), app-wide minute
   limit (declared).
 - Reads, settled against the demo company on 2026-12-20:
