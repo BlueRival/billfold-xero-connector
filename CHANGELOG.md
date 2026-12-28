@@ -1,5 +1,9 @@
 # Change log
 
+## 0.1.0 - 2026-12-28
+
+- First release for use. It needs `@billfold/server` 0.1. Before 1.0.0 a new minor version may change how you use it, and a new revision does not.
+
 ## 0.0.27 - 2026-12-28
 
 - The license is now the Apache License 2.0, which includes a patent grant. It was MIT. Versions up to 0.0.26 keep the MIT license.
