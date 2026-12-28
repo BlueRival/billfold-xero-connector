@@ -6,10 +6,12 @@ import {
   BillPaymentCreate,
   ContactCreate,
   CreditNoteCreate,
+  EstimateCreate,
   InvoiceCreate,
   ItemCreate,
   JournalEntryCreate,
   PaymentCreate,
+  PurchaseOrderCreate,
   RefundCreate,
   VendorRefundCreate,
   TaxRateCreate,
@@ -31,6 +33,8 @@ import {
 } from '../../src/2.0/document';
 import { journalEntries } from '../../src/2.0/journal';
 import { billPayments, payments } from '../../src/2.0/payment';
+import { purchaseOrders } from '../../src/2.0/purchase-order';
+import { estimates } from '../../src/2.0/quote';
 import { refunds, vendorRefunds } from '../../src/2.0/refund';
 import { taxRates } from '../../src/2.0/tax';
 import { categories, options as trackingOptions } from '../../src/2.0/tracking';
@@ -226,6 +230,22 @@ const CREATES: readonly (readonly [string, Create, readonly HttpResponse[]])[] =
         await vendorCredits.create?.(
           ctx,
           VendorCreditCreate.parse(SALE),
+          options,
+        ),
+      [NAMED],
+    ],
+    [
+      'ESTIMATE',
+      async ctx =>
+        await estimates.create?.(ctx, EstimateCreate.parse(SALE), options),
+      [NAMED],
+    ],
+    [
+      'PURCHASE_ORDER',
+      async ctx =>
+        await purchaseOrders.create?.(
+          ctx,
+          PurchaseOrderCreate.parse(SALE),
           options,
         ),
       [NAMED],

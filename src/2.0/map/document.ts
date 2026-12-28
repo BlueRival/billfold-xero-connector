@@ -1,7 +1,9 @@
-// Maps invoices, bills, credit notes and vendor credits from Xero.
+// Maps invoices, bills, credit notes, vendor credits, purchase orders and quotes from Xero.
 // Written from:
 // - https://developer.xero.com/documentation/api/accounting/invoices
 // - https://developer.xero.com/documentation/api/accounting/creditnotes
+// - https://developer.xero.com/documentation/api/accounting/purchaseorders
+// - https://developer.xero.com/documentation/api/accounting/quotes
 // - https://developer.xero.com/documentation/api/accounting/types (invoice status codes, invoice
 //   types, line amount types)
 // - https://github.com/XeroAPI/Xero-OpenAPI, xero_accounting.yaml: LineItem.Description (a line may
@@ -43,6 +45,11 @@ const Line = z.object({
   TaxType: Text,
   TaxAmount: z.number().optional(),
   Item: z.object({ ItemID: z.string() }).optional(),
+  // A line of a purchase order names its item here.
+  ItemID: Text,
+  // A line of a quote names its account and its item by these only.
+  AccountCode: Text,
+  ItemCode: Text,
   Tracking: z.array(Tracking).readonly().optional(),
 });
 type Line = z.infer<typeof Line>;
@@ -55,8 +62,8 @@ const Allocation = z.object({
 });
 type Allocation = z.infer<typeof Allocation>;
 
-const Common = {
-  Type: z.string(),
+/** What every document of Xero has, apart from the Type that a quote lacks. */
+export const Untyped = {
   Status: z.string(),
   Contact: z.object({ ContactID: z.string() }),
   Date: z.string(),
@@ -70,13 +77,17 @@ const Common = {
   Reference: Text,
   UpdatedDateUTC: z.string().optional(),
 };
+const Common = { ...Untyped, Type: z.string() };
 
-/** What every document of Xero has, with its id, number and balance under one name each. */
+/** What every document of Xero has, with its id, number, balance and dates under one name each. */
 export interface Source extends z.infer<z.ZodObject<typeof Common>> {
   readonly id: string;
   readonly number?: string | null | undefined;
-  readonly balance: number;
+  /** Never set for a purchase order or a quote. */
+  readonly balance?: number;
   readonly dueDate?: string | null | undefined;
+  readonly expiryDate?: string | null | undefined;
+  readonly expectedDate?: string | null | undefined;
   /** Set for a credit, never for an invoice or a bill. */
   readonly allocations?: readonly Allocation[];
 }
@@ -123,6 +134,27 @@ export const Credit = z
     }),
   );
 
+export const PurchaseOrder = z
+  .object({
+    ...Common,
+    PurchaseOrderID: z.string(),
+    PurchaseOrderNumber: Text,
+    DeliveryDate: Text,
+  })
+  .transform(
+    ({
+      PurchaseOrderID,
+      PurchaseOrderNumber,
+      DeliveryDate,
+      ...rest
+    }): Source => ({
+      ...rest,
+      id: PurchaseOrderID,
+      number: PurchaseOrderNumber,
+      expectedDate: DeliveryDate,
+    }),
+  );
+
 // A DELETED document has no unified equivalent.
 const STATUSES: Readonly<Record<string, DocumentStatus>> = {
   DRAFT: 'draft',
@@ -143,6 +175,8 @@ export interface Kind<R> {
   /** The Type that marks the kind, for example ACCREC. */
   readonly type: string;
   readonly schema: z.ZodType<R>;
+  /** What each Status means, where the kind has statuses of its own. */
+  readonly statuses?: Readonly<Record<string, string>>;
 }
 
 interface Mapping {
@@ -155,7 +189,7 @@ function lineFrom(line: Line, { money, optionOf }: Mapping): object {
   return present({
     id: line.LineItemID,
     description: line.Description,
-    itemId: line.Item?.ItemID,
+    itemId: line.Item?.ItemID ?? line.ItemID,
     accountId: line.AccountID,
     quantity: decimal(line.Quantity),
     unitPrice: decimal(line.UnitAmount),
@@ -191,6 +225,8 @@ function fieldsOf(source: Source, mapping: Mapping): object {
     contactId: source.Contact.ContactID,
     issueDate: dateOf(source.Date),
     dueDate: dateOf(source.dueDate),
+    expiryDate: dateOf(source.expiryDate),
+    expectedDate: dateOf(source.expectedDate),
     currency: source.CurrencyCode,
     exchangeRate: rateOf(source.CurrencyRate),
     taxMode: TAX_MODES[source.LineAmountTypes],
@@ -207,10 +243,10 @@ function fieldsOf(source: Source, mapping: Mapping): object {
 /** The unified document, left out when it is deleted or of another kind. */
 export function documentFrom<R>(
   source: Source,
-  { type, schema }: Kind<R>,
+  { type, schema, statuses = STATUSES }: Kind<R>,
   optionOf: OptionOf | undefined,
 ): Mapped<R> {
-  const status = STATUSES[source.Status];
+  const status = statuses[source.Status];
   if (status === undefined || source.Type !== type) {
     return LEFT_OUT;
   }

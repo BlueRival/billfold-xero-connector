@@ -69,7 +69,7 @@ const Credits: z.ZodType<Sources<Source>> = z
   }));
 
 /** One kind of document and the endpoint it is read from. */
-interface DocumentKind<R> extends Kind<R> {
+export interface DocumentKind<R> extends Kind<R> {
   /** The unified type, which names the operations. */
   readonly object: string;
   readonly path: DeletedPath;
@@ -81,7 +81,7 @@ interface DocumentKind<R> extends Kind<R> {
 }
 
 /** The documents of one answer, mapped. */
-async function mappedFrom<R>(
+export async function mappedFrom<R>(
   ctx: CallContext,
   kind: DocumentKind<R>,
   sources: readonly Source[],
@@ -96,7 +96,7 @@ async function mappedFrom<R>(
     : options;
 }
 
-const QUERY = { unitdp: '4' };
+export const QUERY = { unitdp: '4' };
 const VOIDED: Body = { Status: 'VOIDED' };
 
 /** What a document must have to be written: what a write needs of the record. */
@@ -109,7 +109,7 @@ interface Written {
 }
 
 /** The code of each item the lines name, read once each. */
-async function codesOf(
+export async function codesOf(
   ctx: CallContext,
   fields: DocumentFields,
 ): Promise<Result<ReadonlyMap<string, string>>> {
@@ -133,7 +133,7 @@ async function codesOf(
 }
 
 /** Sends one write of a document and maps the document it answers. */
-async function sent<R>(
+export async function sent<R>(
   ctx: CallContext,
   kind: DocumentKind<R>,
   write: { readonly id?: string; readonly body: Body } & CreateOptions,
@@ -156,7 +156,7 @@ async function sent<R>(
 }
 
 /** The body of a create or a change, with the codes of its items. */
-async function bodyOf<R>(
+export async function bodyOf<R>(
   ctx: CallContext,
   kind: DocumentKind<R>,
   [fields, currency, taxMode]: readonly [DocumentFields, CurrencyCode, TaxMode],
@@ -193,13 +193,13 @@ type Writers<R> = Required<
 >;
 
 /** One kind of document, and how one of them is read. */
-interface Stored<R> {
+export interface Stored<R> {
   readonly kind: DocumentKind<R>;
   readonly get: (ctx: CallContext, id: RemoteId) => Promise<Result<R>>;
 }
 
 /** Reads the document, then sends the body made from it. */
-async function changed<R>(
+export async function changed<R>(
   ctx: CallContext,
   { kind, get }: Stored<R>,
   [id, make]: readonly [RemoteId, (there: R) => Promise<Result<Body>>],
@@ -212,7 +212,7 @@ async function changed<R>(
   return body.ok ? await sent(ctx, kind, { id, body: body.value }) : body;
 }
 
-async function deleted<R>(
+export async function deleted<R>(
   ctx: CallContext,
   { kind, get }: Stored<R>,
   id: RemoteId,
@@ -260,7 +260,7 @@ function writersOf<R extends Written>(stored: Stored<R>): Writers<R> {
 }
 
 /** Whether the host sends the create again after this, as the contract tells it to. */
-const isUnsure = (result: Result<void>): boolean =>
+export const isUnsure = <T>(result: Result<T>): boolean =>
   !result.ok &&
   ['unavailable', 'timeout', 'aborted'].includes(result.error.code);
 

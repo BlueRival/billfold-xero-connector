@@ -12,6 +12,7 @@ import {
   BILL,
   CONTACT,
   CREDIT_NOTE,
+  ESTIMATE,
   INVOICE,
   ITEM,
   TAX_RATE,
@@ -19,6 +20,7 @@ import {
   TRACKING_OPTION,
   PAYMENT,
   BILL_PAYMENT,
+  PURCHASE_ORDER,
   REFUND,
   VENDOR_REFUND,
   JOURNAL_ENTRY,
@@ -32,6 +34,8 @@ import { journalEntries } from './journal';
 import { billPayments, payments } from './payment';
 import { refunds, vendorRefunds } from './refund';
 import { items } from './item';
+import { purchaseOrders } from './purchase-order';
+import { estimates } from './quote';
 import { reports } from './reports';
 import { taxRates } from './tax';
 import { categories, options } from './tracking';
@@ -64,6 +68,8 @@ const CAPABILITIES: Adapter['capabilities'] = {
     refund: { ...REFUND, ...TOLD },
     vendor_refund: { ...VENDOR_REFUND, ...TOLD },
     journal_entry: JOURNAL_ENTRY,
+    estimate: ESTIMATE,
+    purchase_order: PURCHASE_ORDER,
   },
   reports: {
     trial_balance: BOTH_BASES,
@@ -99,6 +105,8 @@ const OBJECTS: Adapter['objects'] = {
   refund: refunds,
   vendor_refund: vendorRefunds,
   journal_entry: journalEntries,
+  estimate: estimates,
+  purchase_order: purchaseOrders,
 };
 
 export function adapterOf(): Adapter {

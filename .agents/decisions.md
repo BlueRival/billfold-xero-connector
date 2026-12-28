@@ -381,3 +381,23 @@ Written from the Accounts and Items pages of the Accounting API, and calls to th
   - An option can be added to an archived category, where it is archived from the start. The connector refuses that, and
     the restoring of an option while its category is archived, with `record_inactive`.
   - The list has no version or time for them. `kind` is always `custom` and cannot change; an option has no parent.
+- Quotes and purchase orders (issue 53, demo company, 2026-12-28):
+  - Statuses. Quote: `DRAFT` draft, `SENT` open, `ACCEPTED`, `DECLINED`, `INVOICED`. Purchase order: `DRAFT` draft, `SUBMITTED`
+    awaiting approval, `AUTHORISED` open, `BILLED` closed. `DELETED` is a deleted record. Xero has no void for either, so
+    there is no `void`.
+  - A new quote is a `DRAFT`, whatever status is sent. A posted one is made `SENT` by a second call. When that call is refused,
+    the quote is deleted. When its outcome is not known and the host gave a key, the draft stays and the same create finishes it.
+  - A change of a quote replaces all of it except the lines and the status: the title, the terms and the reference are emptied, the
+    number is given anew, and the currency goes back to the home currency. So each write sends all that the quote has.
+  - The status of a quote moves in steps: `SENT` from any status, `ACCEPTED` or `DECLINED` from `SENT`, `INVOICED` from `ACCEPTED`. The
+    connector takes the steps between. No quote and no order goes back to `DRAFT`, so `post: false` on a posted one is refused by Xero.
+  - `post: true` on a quote or an order that is past its draft changes no status.
+  - The page on quotes says that an answered quote takes changes of its notes only. Changes of the lines were taken all the same.
+  - A line of a quote takes and gives `AccountCode` and `ItemCode` only; an `AccountID` is dropped with no error. So a read of quotes also
+    reads Accounts and Items when a line names one. A code that is gone gives a line without the id.
+  - A `CurrencyRate` sent with a quote is dropped with no error, so `exchangeRate` is read only there. A purchase order keeps it.
+  - A `TaxAmount` on a line is dropped with no error for both, so `lines.taxAmount` is read only.
+  - Every line needs a quantity and a unit price; an order for approval also needs a description, and a quote always does.
+  - `Quotes` gives no `pagination` and ignores `pageSize`: a page holds up to 100, so a full page may have another after it.
+  - Both list deleted records with `status=DELETED` and If-Modified-Since.
+  - `expectedDate` is `DeliveryDate`. `ExpectedArrivalDate` is not read.

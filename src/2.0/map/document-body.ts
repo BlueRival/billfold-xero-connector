@@ -1,4 +1,5 @@
-// A unified invoice, bill, credit note or vendor credit to the body of a write.
+// A unified invoice, bill, credit note, vendor credit, purchase order or estimate to the body of a
+// write.
 // Written from:
 // - https://developer.xero.com/documentation/api/accounting/invoices (PUT and POST Invoices: the
 //   elements, "LineAmount = Quantity * Unit Amount * ((100 - DiscountRate)/100)", and the line
@@ -23,7 +24,9 @@ import type {
   CreditNoteUpdate,
   CurrencyCode,
   DocumentLineWrite,
+  EstimateUpdate,
   InvoiceUpdate,
+  PurchaseOrderUpdate,
   TaxMode,
 } from '@billfold/server';
 import { ok } from '@billfold/server/connector';
@@ -36,7 +39,11 @@ import { currencyRateOf } from './common';
 export const NO_TAX = 'NONE';
 
 /** The fields of a create or an update of any kind of document. */
-export type DocumentFields = InvoiceUpdate | CreditNoteUpdate;
+export type DocumentFields =
+  | InvoiceUpdate
+  | CreditNoteUpdate
+  | Omit<EstimateUpdate, 'status'>
+  | Omit<PurchaseOrderUpdate, 'status'>;
 
 /** What the body needs besides the fields. */
 export interface Known {
@@ -46,6 +53,8 @@ export interface Known {
   readonly currency: CurrencyCode;
   /** The code of each item a line names, by its id. */
   readonly codes: ReadonlyMap<string, string>;
+  /** The code of each account a line names, by its id, where a line takes no account id. */
+  readonly accountCodes?: ReadonlyMap<string, string>;
   /** The tax mode in effect: that of the fields, or of the document there. */
   readonly taxMode: TaxMode;
 }
@@ -69,16 +78,24 @@ export function moneyIn(currency: CurrencyCode): Result<Money> {
   return ok(amount => (amount === undefined ? undefined : amount / scale));
 }
 
+const accountTo = (
+  id: string | undefined,
+  accountCodes: Known['accountCodes'],
+): Readonly<Record<string, string | undefined>> =>
+  accountCodes === undefined || id === undefined
+    ? { AccountID: id }
+    : { AccountCode: accountCodes.get(id) };
+
 function lineTo(
   line: DocumentLineWrite,
-  { codes, taxMode }: Known,
+  { codes, accountCodes, taxMode }: Known,
   money: Money,
 ): Body {
   return {
     ...given({
       Description: line.description,
       ItemCode: line.itemId === undefined ? undefined : codes.get(line.itemId),
-      AccountID: line.accountId,
+      ...accountTo(line.accountId, accountCodes),
       Quantity: numberOf(line.quantity),
       UnitAmount: numberOf(line.unitPrice),
       DiscountRate: numberOf(line.discountPercent),
@@ -102,8 +119,20 @@ const linesTo = (
   money: Money,
 ): Body => ({ LineItems: lines.map(line => lineTo(line, known, money)) });
 
-const amountTypesOf = (taxMode: TaxMode | undefined): string | undefined =>
+/** The tax mode as the API takes it. */
+export const amountTypesOf = (
+  taxMode: TaxMode | undefined,
+): string | undefined =>
   taxMode === undefined ? undefined : LINE_AMOUNT_TYPES[taxMode];
+
+/** The date that a kind of document has besides its own. */
+const datesTo = (
+  fields: DocumentFields,
+): Readonly<Record<string, string | undefined>> => ({
+  DueDate: 'dueDate' in fields ? fields.dueDate : undefined,
+  ExpiryDate: 'expiryDate' in fields ? fields.expiryDate : undefined,
+  DeliveryDate: 'expectedDate' in fields ? fields.expectedDate : undefined,
+});
 
 /** The document's elements for a create or an update, without its Type. */
 export function documentBody(
@@ -123,7 +152,7 @@ export function documentBody(
           ? undefined
           : { ContactID: fields.contactId },
       Date: fields.issueDate,
-      DueDate: 'dueDate' in fields ? fields.dueDate : undefined,
+      ...datesTo(fields),
       CurrencyCode: fields.currency,
       CurrencyRate: currencyRateOf(fields.exchangeRate),
       LineAmountTypes: amountTypesOf(fields.taxMode),

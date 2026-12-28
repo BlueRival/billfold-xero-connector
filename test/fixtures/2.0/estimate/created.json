@@ -1,0 +1,329 @@
+{
+  "source": "https://developer.xero.com/documentation/api/accounting/quotes and sandbox 2026-12-28",
+  "operation": "create",
+  "input": {
+    "number": "QU-0002",
+    "contactId": "c1000000-0000-4000-8000-000000000001",
+    "issueDate": "2026-01-01",
+    "currency": "USD",
+    "taxMode": "exclusive",
+    "reference": "Order 101",
+    "lines": [
+      {
+        "description": "Two hours of design work",
+        "itemId": "b1000000-0000-4000-8000-000000000001",
+        "accountId": "a1000000-0000-4000-8000-000000000002",
+        "quantity": "2",
+        "unitPrice": "60",
+        "discountPercent": "10",
+        "amount": 10800,
+        "taxRateId": "OUTPUT",
+        "tracking": [
+          {
+            "categoryId": "e1000000-0000-4000-8000-000000000001",
+            "optionId": "e2000000-0000-4000-8000-000000000001"
+          }
+        ]
+      }
+    ],
+    "expiryDate": "2026-02-01",
+    "post": true
+  },
+  "before": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d6e",
+        "Status": "OK",
+        "ProviderName": "Example App",
+        "DateTimeUTC": "/Date(1767225600000)/",
+        "Accounts": [
+          {
+            "AccountID": "a1000000-0000-4000-8000-000000000002",
+            "Code": "200",
+            "Name": "Sales",
+            "Status": "ACTIVE"
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d6e",
+        "Status": "OK",
+        "ProviderName": "Example App",
+        "DateTimeUTC": "/Date(1767225600000)/",
+        "Contacts": [
+          {
+            "ContactID": "c1000000-0000-4000-8000-000000000001",
+            "Name": "Example Customer",
+            "ContactStatus": "ACTIVE"
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d6e",
+        "Status": "OK",
+        "ProviderName": "Example App",
+        "DateTimeUTC": "/Date(1767225600000)/",
+        "TaxRates": [
+          {
+            "Name": "Sales tax",
+            "TaxType": "OUTPUT",
+            "Status": "ACTIVE"
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d6e",
+        "Status": "OK",
+        "ProviderName": "Example App",
+        "DateTimeUTC": "/Date(1767225600000)/",
+        "TrackingCategories": [
+          {
+            "Name": "Region",
+            "Status": "ACTIVE",
+            "TrackingCategoryID": "e1000000-0000-4000-8000-000000000001",
+            "Options": [
+              {
+                "TrackingOptionID": "e2000000-0000-4000-8000-000000000001",
+                "Name": "North",
+                "Status": "ACTIVE"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d6e",
+        "Status": "OK",
+        "ProviderName": "Example App",
+        "DateTimeUTC": "/Date(1767225600000)/",
+        "Items": [
+          {
+            "ItemID": "b1000000-0000-4000-8000-000000000001",
+            "Code": "DESIGN",
+            "Name": "Design work"
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d6e",
+        "Status": "OK",
+        "ProviderName": "Example App",
+        "DateTimeUTC": "/Date(1767225600000)/",
+        "Quotes": [
+          {
+            "Contact": {
+              "ContactID": "c1000000-0000-4000-8000-000000000001",
+              "Name": "Example Customer"
+            },
+            "Date": "/Date(1767225600000)/",
+            "Status": "DRAFT",
+            "LineAmountTypes": "EXCLUSIVE",
+            "LineItems": [
+              {
+                "LineItemID": "f1000000-0000-4000-8000-000000000002",
+                "Description": "Two hours of design work",
+                "UnitAmount": 60.0,
+                "DiscountRate": 10.0,
+                "LineAmount": 108.0,
+                "ItemCode": "DESIGN",
+                "AccountCode": "200",
+                "Quantity": 2.0,
+                "TaxAmount": 10.8,
+                "TaxType": "OUTPUT",
+                "Tracking": [
+                  {
+                    "TrackingCategoryID": "e1000000-0000-4000-8000-000000000001",
+                    "TrackingOptionID": "e2000000-0000-4000-8000-000000000001",
+                    "Name": "Region",
+                    "Option": "North"
+                  }
+                ],
+                "DiscountAmount": 12.0
+              }
+            ],
+            "SubTotal": 108.0,
+            "TotalTax": 10.8,
+            "Total": 118.8,
+            "UpdatedDateUTC": "/Date(1767312000000)/",
+            "CurrencyCode": "USD",
+            "CurrencyRate": 0.8,
+            "Reference": "Order 101",
+            "QuoteID": "d5000000-0000-4000-8000-000000000002",
+            "QuoteNumber": "QU-0002",
+            "ExpiryDate": "/Date(1769904000000)/",
+            "Title": "Design",
+            "Summary": "The design work",
+            "Terms": "Valid for a month",
+            "BrandingThemeID": "e5000000-0000-4000-8000-000000000001"
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d6e",
+        "Status": "OK",
+        "ProviderName": "Example App",
+        "DateTimeUTC": "/Date(1767225600000)/",
+        "Quotes": [
+          {
+            "Contact": {
+              "ContactID": "c1000000-0000-4000-8000-000000000001",
+              "Name": "Example Customer"
+            },
+            "Date": "/Date(1767225600000)/",
+            "Status": "SENT",
+            "LineAmountTypes": "EXCLUSIVE",
+            "LineItems": [
+              {
+                "LineItemID": "f1000000-0000-4000-8000-000000000002",
+                "Description": "Two hours of design work",
+                "UnitAmount": 60.0,
+                "DiscountRate": 10.0,
+                "LineAmount": 108.0,
+                "ItemCode": "DESIGN",
+                "AccountCode": "200",
+                "Quantity": 2.0,
+                "TaxAmount": 10.8,
+                "TaxType": "OUTPUT",
+                "Tracking": [
+                  {
+                    "TrackingCategoryID": "e1000000-0000-4000-8000-000000000001",
+                    "TrackingOptionID": "e2000000-0000-4000-8000-000000000001",
+                    "Name": "Region",
+                    "Option": "North"
+                  }
+                ],
+                "DiscountAmount": 12.0
+              }
+            ],
+            "SubTotal": 108.0,
+            "TotalTax": 10.8,
+            "Total": 118.8,
+            "UpdatedDateUTC": "/Date(1767312000000)/",
+            "CurrencyCode": "USD",
+            "CurrencyRate": 0.8,
+            "Reference": "Order 101",
+            "QuoteID": "d5000000-0000-4000-8000-000000000002",
+            "QuoteNumber": "QU-0002",
+            "ExpiryDate": "/Date(1769904000000)/",
+            "Title": "Design",
+            "Summary": "The design work",
+            "Terms": "Valid for a month",
+            "BrandingThemeID": "e5000000-0000-4000-8000-000000000001"
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d6e",
+        "Status": "OK",
+        "ProviderName": "Example App",
+        "DateTimeUTC": "/Date(1767225600000)/",
+        "Accounts": [
+          {
+            "AccountID": "a1000000-0000-4000-8000-000000000002",
+            "Code": "200",
+            "Name": "Sales",
+            "Status": "ACTIVE"
+          }
+        ]
+      }
+    }
+  ],
+  "request": {
+    "Quotes": [
+      {
+        "QuoteNumber": "QU-0002",
+        "Contact": {
+          "ContactID": "c1000000-0000-4000-8000-000000000001"
+        },
+        "Date": "2026-01-01",
+        "ExpiryDate": "2026-02-01",
+        "CurrencyCode": "USD",
+        "LineAmountTypes": "Exclusive",
+        "Reference": "Order 101",
+        "LineItems": [
+          {
+            "Description": "Two hours of design work",
+            "ItemCode": "DESIGN",
+            "AccountCode": "200",
+            "Quantity": 2,
+            "UnitAmount": 60,
+            "DiscountRate": 10,
+            "LineAmount": 108,
+            "TaxType": "OUTPUT",
+            "Tracking": [
+              {
+                "TrackingCategoryID": "e1000000-0000-4000-8000-000000000001",
+                "TrackingOptionID": "e2000000-0000-4000-8000-000000000001"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d6e",
+      "Status": "OK",
+      "ProviderName": "Example App",
+      "DateTimeUTC": "/Date(1767225600000)/",
+      "Items": [
+        {
+          "ItemID": "b1000000-0000-4000-8000-000000000001",
+          "Code": "DESIGN",
+          "Name": "Design work"
+        }
+      ]
+    }
+  }
+}

@@ -1,7 +1,8 @@
 // What one organisation lets this connection read.
 // Written from https://developer.xero.com/documentation/guides/oauth2/scopes: accounting.settings
 // covers accounts, items, tax rates and tracking categories, accounting.contacts covers contacts,
-// accounting.invoices covers invoices and credit notes, so bills and vendor credits too,
+// accounting.invoices covers invoices, credit notes, quotes and purchase orders, so bills and vendor
+// credits too,
 // accounting.payments covers payments, accounting.manualjournals covers manual journals, and
 // accounting.reports.trialbalance and accounting.reports.profitandloss cover those two reports. A
 // document may also read tracking categories, and a manual journal or a report the Organisation and
@@ -32,6 +33,8 @@ const AREAS: Readonly<Record<string, readonly string[]>> = {
   bill: ['accounting.invoices', 'accounting.settings'],
   credit_note: ['accounting.invoices', 'accounting.settings'],
   vendor_credit: ['accounting.invoices', 'accounting.settings'],
+  estimate: ['accounting.invoices', 'accounting.settings'],
+  purchase_order: ['accounting.invoices', 'accounting.settings'],
   payment: ['accounting.payments'],
   bill_payment: ['accounting.payments'],
   // A new refund reads what it pays back, a credit note for example.
