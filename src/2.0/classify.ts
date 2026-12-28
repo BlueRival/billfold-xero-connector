@@ -42,6 +42,10 @@ const REASONS: ReadonlyMap<string, Reason> = new Map([
     'record_in_use',
   ],
   [
+    'This Bank Transaction cannot be edited as it has been reconciled with a Bank Statement.',
+    'record_in_use',
+  ],
+  [
     'Tracking Option cannot be archived because it is not in use.',
     'record_unused',
   ],

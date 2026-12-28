@@ -2,6 +2,7 @@
 
 import {
   AccountCreate,
+  BankTransactionCreate,
   BillCreate,
   BillPaymentCreate,
   ContactCreate,
@@ -23,6 +24,7 @@ import type { CallContext, HttpResponse } from '@billfold/server/connector';
 import { describe, expect, it } from 'vitest';
 import * as capabilities from '../../src/2.0/capabilities';
 import { accounts } from '../../src/2.0/account';
+import { bankTransactions } from '../../src/2.0/bank-transaction';
 import { contacts } from '../../src/2.0/contact';
 import { items } from '../../src/2.0/item';
 import {
@@ -110,6 +112,15 @@ const left = (type: string) =>
     ],
   });
 const LINE = { accountId: ACCOUNT, amount: 500, tracking: [] };
+const BANKED = {
+  direction: 'spent',
+  accountId: ACCOUNT,
+  contactId: 'c1000000-0000-4000-8000-000000000001',
+  date: '2026-01-01',
+  currency: 'USD',
+  taxMode: 'none',
+  lines: [LINE],
+};
 
 type Create = (ctx: CallContext) => Promise<object | undefined>;
 
@@ -249,6 +260,20 @@ const CREATES: readonly (readonly [string, Create, readonly HttpResponse[]])[] =
           options,
         ),
       [NAMED],
+    ],
+    [
+      'BANK_TRANSACTION',
+      async ctx =>
+        await bankTransactions.create?.(
+          ctx,
+          BankTransactionCreate.parse(BANKED),
+          options,
+        ),
+      [
+        reply({ Accounts: [{ Type: 'BANK' }] }),
+        NAMED,
+        reply({ Accounts: [{}] }),
+      ],
     ],
     [
       'PAYMENT',

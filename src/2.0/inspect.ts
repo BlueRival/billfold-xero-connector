@@ -3,8 +3,8 @@
 // covers accounts, items, tax rates and tracking categories, accounting.contacts covers contacts,
 // accounting.invoices covers invoices, credit notes, quotes and purchase orders, so bills and vendor
 // credits too,
-// accounting.payments covers payments, accounting.manualjournals covers manual journals, and
-// accounting.reports.trialbalance and accounting.reports.profitandloss cover those two reports. A
+// accounting.payments covers payments, accounting.manualjournals covers manual journals,
+// accounting.banktransactions covers bank transactions, and accounting.reports.trialbalance and accounting.reports.profitandloss cover those two reports. A
 // document may also read tracking categories, and a manual journal or a report the Organisation and
 // the accounts, which accounting.settings covers. The trial balance, the profit and loss and the
 // balance sheet each read both reports. Core computes an aged report from documents, payments and contacts.
@@ -41,6 +41,7 @@ const AREAS: Readonly<Record<string, readonly string[]>> = {
   refund: ['accounting.payments', 'accounting.invoices'],
   vendor_refund: ['accounting.payments', 'accounting.invoices'],
   journal_entry: ['accounting.manualjournals', 'accounting.settings'],
+  bank_transaction: ['accounting.banktransactions', 'accounting.settings'],
   // The trial balance also reads the profit and loss of earlier years (reports.ts).
   trial_balance: [
     'accounting.reports.trialbalance',

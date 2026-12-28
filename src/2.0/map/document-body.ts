@@ -48,7 +48,7 @@ export type DocumentFields =
 /** What the body needs besides the fields. */
 export interface Known {
   /** The element that holds the number, for example InvoiceNumber. */
-  readonly numberName: string;
+  readonly numberName: string | undefined;
   /** The currency of the amounts: that of the fields, or of the document there. */
   readonly currency: CurrencyCode;
   /** The code of each item a line names, by its id. */
@@ -134,6 +134,12 @@ const datesTo = (
   DeliveryDate: 'expectedDate' in fields ? fields.expectedDate : undefined,
 });
 
+const numberTo = (
+  { number }: DocumentFields,
+  { numberName }: Known,
+): Readonly<Record<string, string | undefined>> =>
+  numberName === undefined ? {} : { [numberName]: number };
+
 /** The document's elements for a create or an update, without its Type. */
 export function documentBody(
   fields: DocumentFields,
@@ -146,7 +152,7 @@ export function documentBody(
   const { lines } = fields;
   return ok({
     ...given({
-      [known.numberName]: fields.number,
+      ...numberTo(fields, known),
       Contact:
         fields.contactId === undefined
           ? undefined

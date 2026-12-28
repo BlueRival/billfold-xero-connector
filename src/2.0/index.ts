@@ -7,8 +7,10 @@
 import { AdapterId } from '@billfold/server/connector';
 import type { Adapter } from '@billfold/server/connector';
 import { accounts } from './account';
+import { bankTransactions } from './bank-transaction';
 import {
   ACCOUNT,
+  BANK_TRANSACTION,
   BILL,
   CONTACT,
   CREDIT_NOTE,
@@ -70,6 +72,7 @@ const CAPABILITIES: Adapter['capabilities'] = {
     journal_entry: JOURNAL_ENTRY,
     estimate: ESTIMATE,
     purchase_order: PURCHASE_ORDER,
+    bank_transaction: BANK_TRANSACTION,
   },
   reports: {
     trial_balance: BOTH_BASES,
@@ -107,6 +110,7 @@ const OBJECTS: Adapter['objects'] = {
   journal_entry: journalEntries,
   estimate: estimates,
   purchase_order: purchaseOrders,
+  bank_transaction: bankTransactions,
 };
 
 export function adapterOf(): Adapter {
