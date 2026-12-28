@@ -7,7 +7,7 @@
     "xero",
     "billfold"
   ],
-  "license": "MIT",
+  "license": "Apache-2.0",
   "author": "BlueRival Software",
   "homepage": "https://bluerival.com/oss/billfold/xero",
   "repository": {
@@ -33,7 +33,8 @@
     "./package.json": "./package.json"
   },
   "files": [
-    "dist"
+    "dist",
+    "NOTICE"
   ],
   "sideEffects": false,
   "engines": {
