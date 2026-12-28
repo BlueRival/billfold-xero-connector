@@ -77,7 +77,7 @@ export const Untyped = {
   Reference: Text,
   UpdatedDateUTC: z.string().optional(),
 };
-const Common = { ...Untyped, Type: z.string() };
+export const Common = { ...Untyped, Type: z.string() };
 
 /** What every document of Xero has, with its id, number, balance and dates under one name each. */
 export interface Source extends z.infer<z.ZodObject<typeof Common>> {
@@ -88,6 +88,8 @@ export interface Source extends z.infer<z.ZodObject<typeof Common>> {
   readonly dueDate?: string | null | undefined;
   readonly expiryDate?: string | null | undefined;
   readonly expectedDate?: string | null | undefined;
+  /** Set for a bank transaction only. */
+  readonly banked?: { readonly accountId: string; readonly direction: string };
   /** Set for a credit, never for an invoice or a bill. */
   readonly allocations?: readonly Allocation[];
 }
@@ -216,6 +218,12 @@ const allocationsFrom = (
       }),
     );
 
+/** The date, under the name it has in the kind, and what only a bank transaction has. */
+const datedFrom = ({ banked, Date: date }: Source): object =>
+  banked === undefined
+    ? { issueDate: dateOf(date) }
+    : { ...banked, date: dateOf(date) };
+
 function fieldsOf(source: Source, mapping: Mapping): object {
   const { money } = mapping;
   return {
@@ -223,7 +231,7 @@ function fieldsOf(source: Source, mapping: Mapping): object {
     ...timesOf(source),
     number: source.number,
     contactId: source.Contact.ContactID,
-    issueDate: dateOf(source.Date),
+    ...datedFrom(source),
     dueDate: dateOf(source.dueDate),
     expiryDate: dateOf(source.expiryDate),
     expectedDate: dateOf(source.expectedDate),
@@ -255,7 +263,8 @@ export function documentFrom<R>(
     return undefined;
   }
   const money = moneyIn(currency.data);
-  const balance = status === 'void' ? { balance: 0 } : {};
+  const balance =
+    status === 'void' && source.balance !== undefined ? { balance: 0 } : {};
   return schema.safeParse(
     present({ ...fieldsOf(source, { money, optionOf }), ...balance, status }),
   ).data;

@@ -1,5 +1,10 @@
 # Change log
 
+## 0.1.2 - 2026-12-28
+
+- Added: bank transactions are read, created, changed and deleted. They need the new scope `accounting.banktransactions`: users who signed in before this version sign in again to grant it.
+- Changed: needs `@billfold/server` 0.1.3 or later.
+
 ## 0.1.1 - 2026-12-28
 
 - Estimates (quotes in Xero) and purchase orders can be read, created, changed and deleted.

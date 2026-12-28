@@ -73,8 +73,8 @@ export interface DocumentKind<R> extends Kind<R> {
   /** The unified type, which names the operations. */
   readonly object: string;
   readonly path: DeletedPath;
-  /** The element that holds the number of a document of this kind. */
-  readonly numberName: string;
+  /** The element that holds the number of a document of this kind, if it has one. */
+  readonly numberName?: string;
   readonly answer: z.ZodType<Sources<Source>>;
   /** For a credit, the kind of document it is used on. */
   readonly owed?: Owed;

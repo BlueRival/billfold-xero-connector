@@ -236,6 +236,22 @@ const ALLOCATION = [
   'allocations.date',
 ];
 
+const LINE_WRITES = {
+  lines: REQUIRED,
+  'lines.description': upTo(4000),
+  'lines.itemId': WRITE,
+  'lines.accountId': WRITE,
+  'lines.quantity': WRITE,
+  'lines.unitPrice': WRITE,
+  'lines.discountPercent': WRITE,
+  'lines.amount': REQUIRED,
+  'lines.taxRateId': WRITE,
+  'lines.taxAmount': WRITE,
+  'lines.tracking': WRITE,
+  'lines.tracking.categoryId': REQUIRED,
+  'lines.tracking.optionId': REQUIRED,
+} as const;
+
 // Documents are created, changed, voided and deleted (`document.ts` and `map/document-body.ts`
 // say how). A posted invoice or bill needs a due date (sandbox, 2026-12-20: "The document DueDate
 // field must be specified"). A case can name only a field of the record, never `post`, so every
@@ -252,19 +268,7 @@ const DOCUMENT_WRITES = {
   exchangeRate: WRITE,
   taxMode: REQUIRED,
   reference: upTo(255),
-  lines: REQUIRED,
-  'lines.description': upTo(4000),
-  'lines.itemId': WRITE,
-  'lines.accountId': WRITE,
-  'lines.quantity': WRITE,
-  'lines.unitPrice': WRITE,
-  'lines.discountPercent': WRITE,
-  'lines.amount': REQUIRED,
-  'lines.taxRateId': WRITE,
-  'lines.taxAmount': WRITE,
-  'lines.tracking': WRITE,
-  'lines.tracking.categoryId': REQUIRED,
-  'lines.tracking.optionId': REQUIRED,
+  ...LINE_WRITES,
 } as const;
 const NO_DISCOUNT = { 'lines.discountPercent': UNREAD } as const;
 const DISCOUNT_READ = { 'lines.discountPercent': READ } as const;
@@ -437,5 +441,32 @@ export const JOURNAL_ENTRY = {
     'lines.tracking': { ...WRITE, maxItems: 2 },
     'lines.tracking.categoryId': REQUIRED,
     'lines.tracking.optionId': REQUIRED,
+  },
+} as const;
+
+// Money in or out with no invoice or bill (bank-transaction.ts). It is posted at once, in the
+// currency of its account.
+export const BANK_TRANSACTION = {
+  ...READS,
+  ...KEYED,
+  createModes: ['posted'],
+  fields: {
+    ...readOnly(
+      DOCUMENT.filter(
+        name => !['balance', 'number', 'issueDate'].includes(name),
+      ),
+      [...UNREAD_DOCUMENT, 'number'],
+    ),
+    ...LINE_WRITES,
+    ...NO_DISCOUNT,
+    direction: REQUIRED,
+    accountId: REQUIRED,
+    contactId: REQUIRED,
+    date: REQUIRED,
+    currency: CREATE_REQUIRED,
+    exchangeRate: WRITE,
+    taxMode: REQUIRED,
+    reference: upTo(255),
+    'lines.description': WRITE,
   },
 } as const;

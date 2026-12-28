@@ -1,0 +1,77 @@
+{
+  "source": "https://developer.xero.com/documentation/api/accounting/banktransactions and sandbox 2026-12-28",
+  "operation": "get",
+  "id": "d7000000-0000-4000-8000-000000000002",
+  "complete": true,
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d6e",
+      "Status": "OK",
+      "ProviderName": "Example App",
+      "DateTimeUTC": "/Date(1767225600000)/",
+      "BankTransactions": [
+        {
+          "Contact": {
+            "ContactID": "c1000000-0000-4000-8000-000000000001",
+            "Name": "Example Customer"
+          },
+          "Date": "/Date(1767225600000+0000)/",
+          "Status": "AUTHORISED",
+          "LineAmountTypes": "Exclusive",
+          "LineItems": [
+            {
+              "LineItemID": "f1000000-0000-4000-8000-000000000002",
+              "Description": "Two hours of design work",
+              "UnitAmount": 54.0,
+              "LineAmount": 108.0,
+              "ItemCode": "DESIGN",
+              "AccountCode": "200",
+              "Quantity": 2.0,
+              "TaxAmount": 10.8,
+              "TaxType": "OUTPUT",
+              "Tracking": [
+                {
+                  "TrackingCategoryID": "e1000000-0000-4000-8000-000000000001",
+                  "TrackingOptionID": "e2000000-0000-4000-8000-000000000001",
+                  "Name": "Region",
+                  "Option": "North"
+                }
+              ],
+              "AccountID": "a1000000-0000-4000-8000-000000000002",
+              "Item": {
+                "ItemID": "b1000000-0000-4000-8000-000000000001",
+                "Code": "DESIGN",
+                "Name": "Design work"
+              }
+            }
+          ],
+          "SubTotal": 108.0,
+          "TotalTax": 10.8,
+          "Total": 118.8,
+          "UpdatedDateUTC": "/Date(1767312000000+0000)/",
+          "CurrencyCode": "USD",
+          "CurrencyRate": 0.8,
+          "Reference": "Card 101",
+          "Type": "SPEND",
+          "BankTransactionID": "d7000000-0000-4000-8000-000000000002",
+          "BankAccount": {
+            "AccountID": "a1000000-0000-4000-8000-000000000009",
+            "Code": "090",
+            "Name": "Example Bank"
+          },
+          "IsReconciled": false
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "pageSize": 100,
+        "pageCount": 1,
+        "itemCount": 1
+      }
+    }
+  }
+}

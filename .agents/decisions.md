@@ -401,3 +401,18 @@ Written from the Accounts and Items pages of the Accounting API, and calls to th
   - `Quotes` gives no `pagination` and ignores `pageSize`: a page holds up to 100, so a full page may have another after it.
   - Both list deleted records with `status=DELETED` and If-Modified-Since.
   - `expectedDate` is `DeliveryDate`. `ExpectedArrivalDate` is not read.
+- Bank transactions (issue 55, demo company, 2026-12-28):
+  - `SPEND` is spent and `RECEIVE` is received. `AUTHORISED` is posted, `VOIDED` void, `DELETED` a deleted record. The
+    overpayments and prepayments that the endpoint also holds are payments, so the filter `(Type=="SPEND" OR Type=="RECEIVE")`
+    leaves them out. The demo company had no transfer to look at.
+  - `Status: VOIDED` and `DRAFT` are refused, so there is no `void` and only the mode `posted`.
+  - A change of a reconciled one, and its delete, answer 400 "This Bank Transaction cannot be edited as it has been reconciled
+    with a Bank Statement.", which is `record_in_use`.
+  - A `CurrencyCode` other than that of the bank account is dropped with no error, and a change to an account in another
+    currency keeps the numbers. The connector reads the account first and refuses both. So `currency` is never changed.
+  - The rate can be changed, and a change of another element keeps it.
+  - The type can be changed. The contact is required, and a line without an account and an item is refused.
+  - A line with a `DiscountRate` answers "The document total does not equal the sum of the lines."
+  - A `Reference` of 255 characters is kept, and one of 256 is refused. A line's description of 4001 characters is kept.
+  - A sign-in from before has no `accounting.banktransactions`, so the type is not in its capabilities until the user signs
+    in again.

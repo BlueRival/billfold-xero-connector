@@ -109,7 +109,23 @@ const QUOTES: z.ZodType<Sources<Gone>> = z
     pageCount: untoldPages(records.length),
   }));
 
+const BANK_TRANSACTIONS: z.ZodType<Sources<Gone>> = z
+  .object({
+    BankTransactions: z.array(
+      z.object({ BankTransactionID: z.string(), UpdatedDateUTC: Time }),
+    ),
+    pagination: Pagination,
+  })
+  .transform(({ BankTransactions: records, pagination }) => ({
+    sources: records.map(({ BankTransactionID, UpdatedDateUTC }) => ({
+      id: BankTransactionID,
+      at: UpdatedDateUTC,
+    })),
+    pageCount: pagination?.pageCount,
+  }));
+
 const ANSWERS = {
+  BankTransactions: BANK_TRANSACTIONS,
   Invoices: INVOICES,
   CreditNotes: CREDIT_NOTES,
   ManualJournals: MANUAL_JOURNALS,

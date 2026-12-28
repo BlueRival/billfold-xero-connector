@@ -63,7 +63,7 @@ if (started.ok) {
 ## Scopes
 
 A sign-in for writing asks for `offline_access`, `accounting.settings`, `accounting.contacts`, `accounting.invoices`,
-`accounting.payments`, `accounting.manualjournals` and the four report scopes. A sign-in for reading asks for the
+`accounting.payments`, `accounting.manualjournals`, `accounting.banktransactions` and the report scopes. A sign-in for reading asks for the
 `.read` form of each. A user may grant fewer; the connection then leaves out the record types it cannot read.
 
 One sign-in reaches every organisation the user connected.
@@ -114,7 +114,11 @@ both types. This was tested with the bodies that Xero documents, not yet with a 
   can be written as open, accepted, declined or invoiced, and a purchase order as open or closed (billed in Xero). Each
   line needs a description, a quantity and a unit price. Xero works out the tax of each line, and sets the exchange rate of
   an estimate.
-- Deleted invoices, bills, credits, estimates, purchase orders and draft journals are listed with the time of the delete.
+- Bank transactions (spend money and receive money in Xero) are read, created, changed and deleted, not voided. They
+  need the scope `accounting.banktransactions`: a user who signed in before version 0.1.2 has to sign in again to grant it.
+  Each one needs a contact, takes the currency of its bank account, and takes no line discount. One that is reconciled in
+  Xero can be neither changed nor deleted. Transfers between bank accounts are not read.
+- Deleted invoices, bills, credits, estimates, purchase orders, bank transactions and draft journals are listed with the time of the delete.
 
 ## Versions and Support
 
