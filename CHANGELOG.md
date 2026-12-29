@@ -1,5 +1,10 @@
 # Change log
 
+## 0.1.4 - 2026-12-29
+
+- `books.transfers` reads, creates and deletes transfers between two bank accounts. Xero changes none.
+- Needs `@billfold/server` 0.1.5 or later.
+
 ## 0.1.3 - 2026-12-28
 
 - Files attached to records can be listed, downloaded and added: on accounts, contacts, invoices, bills, credit notes, vendor credits, journal entries, estimates, purchase orders and bank transactions.

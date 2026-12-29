@@ -28,6 +28,7 @@ import {
   VENDOR_REFUND,
   JOURNAL_ENTRY,
   VENDOR_CREDIT,
+  TRANSFER,
 } from './capabilities';
 import { classify } from './classify';
 import { companyOf } from './company';
@@ -42,6 +43,7 @@ import { estimates } from './quote';
 import { reports } from './reports';
 import { taxRates } from './tax';
 import { categories, options } from './tracking';
+import { transfers } from './transfer';
 
 const MINUTE_MS = 60_000;
 
@@ -77,6 +79,7 @@ const CAPABILITIES: Adapter['capabilities'] = {
     estimate: { ...ESTIMATE, ...WITH_FILES },
     purchase_order: { ...PURCHASE_ORDER, ...WITH_FILES },
     bank_transaction: { ...BANK_TRANSACTION, ...WITH_FILES },
+    transfer: { ...TRANSFER, ...WITH_FILES },
   },
   reports: {
     trial_balance: BOTH_BASES,
@@ -144,6 +147,10 @@ const OBJECTS: Adapter['objects'] = {
   bank_transaction: {
     ...bankTransactions,
     attachments: attachmentsOf('bank_transaction', 'BankTransactions'),
+  },
+  transfer: {
+    ...transfers,
+    attachments: attachmentsOf('transfer', 'BankTransfers'),
   },
 };
 

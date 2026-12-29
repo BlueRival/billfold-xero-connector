@@ -18,6 +18,7 @@ import {
   TaxRateCreate,
   TrackingCategoryCreate,
   TrackingOptionCreate,
+  TransferCreate,
   VendorCreditCreate,
 } from '@billfold/server';
 import type { CallContext, HttpResponse } from '@billfold/server/connector';
@@ -40,6 +41,7 @@ import { estimates } from '../../src/2.0/quote';
 import { refunds, vendorRefunds } from '../../src/2.0/refund';
 import { taxRates } from '../../src/2.0/tax';
 import { categories, options as trackingOptions } from '../../src/2.0/tracking';
+import { transfers } from '../../src/2.0/transfer';
 import { callContext, mockHttp, reply } from '../mock';
 
 const KEY = 'order-7_a';
@@ -273,6 +275,29 @@ const CREATES: readonly (readonly [string, Create, readonly HttpResponse[]])[] =
         reply({ Accounts: [{ Type: 'BANK' }] }),
         NAMED,
         reply({ Accounts: [{}] }),
+      ],
+    ],
+    [
+      'TRANSFER',
+      async ctx =>
+        await transfers.create?.(
+          ctx,
+          TransferCreate.parse({
+            date: '2026-01-01',
+            amount: 2000,
+            fromAccountId: ACCOUNT,
+            toAccountId: SECOND,
+            currency: 'USD',
+          }),
+          options,
+        ),
+      [
+        reply({
+          Accounts: [ACCOUNT, SECOND].map(id => ({
+            AccountID: id,
+            CurrencyCode: 'USD',
+          })),
+        }),
       ],
     ],
     [
