@@ -118,13 +118,16 @@ both types. This was tested with the bodies that Xero documents, not yet with a 
 - Bank transactions (spend money and receive money in Xero) are read, created, changed and deleted, not voided. They
   need the scope `accounting.banktransactions`: a user who signed in before version 0.1.2 has to sign in again to grant it.
   Each one needs a contact, takes the currency of its bank account, and takes no line discount. One that is reconciled in
-  Xero can be neither changed nor deleted. Transfers between bank accounts are not read.
+  Xero can be neither changed nor deleted.
+- Transfers between two bank accounts are read, created and deleted. Xero changes none. A transfer between accounts in different
+  currencies is read with both amounts, and cannot be created. They need the scope `accounting.banktransactions` too.
 - Files are listed, downloaded and added on accounts, contacts, invoices, bills, credit notes, vendor credits, manual
-  journals, estimates, purchase orders and bank transactions. A record takes 10 files of up to 10 MB each. Xero cannot delete
+  journals, estimates, purchase orders, bank transactions and transfers. A record takes 10 files of up to 10 MB each. Xero cannot delete
   a file through its API, and a file with the name of another one of the record is refused, because Xero would replace that one. They
   need the scope `accounting.attachments`: a user who signed in before version 0.1.3 has to sign in again to grant it. This
   was built from Xero's documentation, and not yet tried on a real organisation.
-- Deleted invoices, bills, credits, estimates, purchase orders, bank transactions and draft journals are listed with the time of the delete.
+- Deleted invoices, bills, credits, estimates, purchase orders, bank transactions and draft journals are listed with the time of the
+  delete. Deleted transfers are listed without it, because Xero does not give it.
 
 ## Versions and Support
 

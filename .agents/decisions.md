@@ -404,7 +404,7 @@ Written from the Accounts and Items pages of the Accounting API, and calls to th
 - Bank transactions (issue 55, demo company, 2026-12-28):
   - `SPEND` is spent and `RECEIVE` is received. `AUTHORISED` is posted, `VOIDED` void, `DELETED` a deleted record. The
     overpayments and prepayments that the endpoint also holds are payments, so the filter `(Type=="SPEND" OR Type=="RECEIVE")`
-    leaves them out. The demo company had no transfer to look at.
+    leaves them out, and the two sides of a transfer (`SPEND-TRANSFER`, `RECEIVE-TRANSFER`) too.
   - `Status: VOIDED` and `DRAFT` are refused, so there is no `void` and only the mode `posted`.
   - A change of a reconciled one, and its delete, answer 400 "This Bank Transaction cannot be edited as it has been reconciled
     with a Bank Statement.", which is `record_in_use`.
@@ -416,6 +416,21 @@ Written from the Accounts and Items pages of the Accounting API, and calls to th
   - A `Reference` of 255 characters is kept, and one of 256 is refused. A line's description of 4001 characters is kept.
   - A sign-in from before has no `accounting.banktransactions`, so the type is not in its capabilities until the user signs
     in again.
+- Transfers (issue 59, demo company, 2026-12-28):
+  - `BankTransfers` answers all of them at once, and ignores `page` and `pageSize`. Without `includeDeleted=true` it leaves out the deleted
+    ones. If-Modified-Since finds new and deleted ones. There is a time of creation, and none of the last change or of the delete.
+  - "Bank Transfers cannot be updated.", so there is no `update`. A POST of `Status: DELETED` deletes one.
+  - Only bank accounts take one. It names no currency, so `Accounts` is read with it. An account without a `CurrencyCode` has the
+    base currency.
+  - One between two currencies cannot be created ("Multicurrency Bank Transfers ..."). The demo company has none, so reading one
+    is built from the documentation: `Amount` is what leaves, and `received` is the total of the bank transaction that
+    `ToBankTransactionID` names, because `CurrencyRate` is rounded.
+  - A where clause with 25 ids of bank transactions is answered. One with 30 is a 404, because the address is too long. So 20 are asked
+    for in a call.
+  - `exchangeRate` is not read: Xero gives the rate between the two accounts, not the rate to the base currency.
+  - A `Reference` of 4000 characters is kept. No longer one was tried.
+  - Not settled, for a call by hand: what Xero answers to the delete of a transfer with a reconciled side. It reads as `rejected` with
+    the reason `other` when the message is not the one of a bank transaction.
 - Files (issue 57, from the documentation, 2026-12-28; the demo company's sign-in has no `accounting.attachments` yet):
   - The page on attachments gives the content by file name, and Xero's API specification by `AttachmentID` too. The id is used, so
     a download needs no name.

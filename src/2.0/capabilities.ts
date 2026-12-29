@@ -470,3 +470,30 @@ export const BANK_TRANSACTION = {
     'lines.description': WRITE,
   },
 } as const;
+
+// Money moved between two bank accounts (transfer.ts). It is posted at once, and never changed. Xero gives the rate between
+// the two accounts, not the rate to the home currency.
+export const TRANSFER = {
+  ...READS,
+  ...KEYED,
+  createModes: ['posted'],
+  fields: {
+    ...readOnly(
+      [
+        'id',
+        'createdAt',
+        'status',
+        'received',
+        'received.amount',
+        'received.currency',
+      ],
+      ['version', 'updatedAt', 'exchangeRate', 'memo'],
+    ),
+    fromAccountId: CREATE_REQUIRED,
+    toAccountId: CREATE_REQUIRED,
+    date: CREATE_REQUIRED,
+    amount: CREATE_REQUIRED,
+    currency: CREATE_REQUIRED,
+    reference: { ...CREATE, maxLength: 4000 },
+  },
+} as const;

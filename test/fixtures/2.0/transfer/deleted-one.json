@@ -1,0 +1,88 @@
+{
+  "source": "https://developer.xero.com/documentation/api/accounting/banktransfers and sandbox 2026-12-28",
+  "operation": "delete",
+  "id": "da000000-0000-4000-8000-000000000001",
+  "before": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d6e",
+        "Status": "OK",
+        "ProviderName": "Example App",
+        "DateTimeUTC": "/Date(1767225600000)/",
+        "BankTransfers": [
+          {
+            "BankTransferID": "da000000-0000-4000-8000-000000000001",
+            "CreatedDateUTCString": "2026-01-01T00:00:00",
+            "CreatedDateUTC": "/Date(1767225600000+0000)/",
+            "DateString": "2026-01-01T00:00:00",
+            "Date": "/Date(1767225600000+0000)/",
+            "FromBankAccount": {
+              "AccountID": "a1000000-0000-4000-8000-000000000009",
+              "Code": "090",
+              "Name": "Example Bank"
+            },
+            "ToBankAccount": {
+              "AccountID": "a1000000-0000-4000-8000-00000000000a",
+              "Code": "091",
+              "Name": "Example Savings"
+            },
+            "Amount": 12.5,
+            "FromBankTransactionID": "db000000-0000-4000-8000-000000000001",
+            "ToBankTransactionID": "dc000000-0000-4000-8000-000000000001",
+            "FromIsReconciled": false,
+            "ToIsReconciled": false,
+            "CurrencyRate": 1.0,
+            "Reference": "Set aside",
+            "HasAttachments": false,
+            "Status": "AUTHORISED"
+          }
+        ]
+      }
+    }
+  ],
+  "request": {
+    "Status": "DELETED"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d6e",
+      "Status": "OK",
+      "ProviderName": "Example App",
+      "DateTimeUTC": "/Date(1767225600000)/",
+      "BankTransfers": [
+        {
+          "BankTransferID": "da000000-0000-4000-8000-000000000001",
+          "DateString": "2026-01-01T00:00:00",
+          "Date": "/Date(1767225600000+0000)/",
+          "FromBankAccount": {
+            "AccountID": "a1000000-0000-4000-8000-000000000009",
+            "Code": "090",
+            "Name": "Example Bank"
+          },
+          "ToBankAccount": {
+            "AccountID": "a1000000-0000-4000-8000-00000000000a",
+            "Code": "091",
+            "Name": "Example Savings"
+          },
+          "Amount": 12.5,
+          "FromBankTransactionID": "db000000-0000-4000-8000-000000000001",
+          "ToBankTransactionID": "dc000000-0000-4000-8000-000000000001",
+          "FromIsReconciled": false,
+          "ToIsReconciled": false,
+          "CurrencyRate": 1.0,
+          "Reference": "Set aside",
+          "HasAttachments": false,
+          "Status": "DELETED"
+        }
+      ]
+    }
+  }
+}

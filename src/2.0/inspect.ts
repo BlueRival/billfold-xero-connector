@@ -4,7 +4,7 @@
 // accounting.invoices covers invoices, credit notes, quotes and purchase orders, so bills and vendor
 // credits too,
 // accounting.payments covers payments, accounting.manualjournals covers manual journals,
-// accounting.banktransactions covers bank transactions, accounting.attachments covers the files of
+// accounting.banktransactions covers bank transactions and transfers, accounting.attachments covers the files of
 // every type, and accounting.reports.trialbalance and accounting.reports.profitandloss cover those
 // two reports. A document may also read tracking categories, and a manual journal or a report the Organisation and
 // the accounts, which accounting.settings covers. The trial balance, the profit and loss and the
@@ -47,6 +47,7 @@ const AREAS: Readonly<Record<string, readonly string[]>> = {
   vendor_refund: ['accounting.payments', 'accounting.invoices'],
   journal_entry: ['accounting.manualjournals', 'accounting.settings'],
   bank_transaction: ['accounting.banktransactions', 'accounting.settings'],
+  transfer: ['accounting.banktransactions', 'accounting.settings'],
   // The trial balance also reads the profit and loss of earlier years (reports.ts).
   trial_balance: [
     'accounting.reports.trialbalance',

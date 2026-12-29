@@ -1,0 +1,108 @@
+{
+  "source": "https://developer.xero.com/documentation/api/accounting/banktransfers and sandbox 2026-12-28",
+  "operation": "create",
+  "input": {
+    "fromAccountId": "a1000000-0000-4000-8000-000000000009",
+    "toAccountId": "a1000000-0000-4000-8000-00000000000a",
+    "date": "2026-01-01",
+    "amount": 1250,
+    "currency": "GBP",
+    "reference": "Set aside"
+  },
+  "before": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d6e",
+        "Status": "OK",
+        "ProviderName": "Example App",
+        "DateTimeUTC": "/Date(1767225600000)/",
+        "Accounts": [
+          {
+            "AccountID": "a1000000-0000-4000-8000-000000000009",
+            "Code": "090",
+            "Name": "Example Bank",
+            "Status": "ACTIVE",
+            "Type": "BANK",
+            "BankAccountType": "BANK",
+            "CurrencyCode": "GBP"
+          },
+          {
+            "AccountID": "a1000000-0000-4000-8000-00000000000a",
+            "Code": "091",
+            "Name": "Example Savings",
+            "Status": "ACTIVE",
+            "Type": "BANK",
+            "BankAccountType": "BANK",
+            "CurrencyCode": "GBP"
+          },
+          {
+            "AccountID": "a1000000-0000-4000-8000-00000000000b",
+            "Code": "092",
+            "Name": "Example Dollars",
+            "Status": "ACTIVE",
+            "Type": "BANK",
+            "BankAccountType": "BANK",
+            "CurrencyCode": "USD"
+          }
+        ]
+      }
+    }
+  ],
+  "request": {
+    "BankTransfers": [
+      {
+        "FromBankAccount": {
+          "AccountID": "a1000000-0000-4000-8000-000000000009"
+        },
+        "ToBankAccount": {
+          "AccountID": "a1000000-0000-4000-8000-00000000000a"
+        },
+        "Amount": 12.5,
+        "Date": "2026-01-01",
+        "Reference": "Set aside"
+      }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "5b1f0c2e-7a44-4d39-9c0e-1f2a3b4c5d6e",
+      "Status": "OK",
+      "ProviderName": "Example App",
+      "DateTimeUTC": "/Date(1767225600000)/",
+      "BankTransfers": [
+        {
+          "BankTransferID": "da000000-0000-4000-8000-000000000001",
+          "DateString": "2026-01-01T00:00:00",
+          "Date": "/Date(1767225600000+0000)/",
+          "FromBankAccount": {
+            "AccountID": "a1000000-0000-4000-8000-000000000009",
+            "Code": "090",
+            "Name": "Example Bank"
+          },
+          "ToBankAccount": {
+            "AccountID": "a1000000-0000-4000-8000-00000000000a",
+            "Code": "091",
+            "Name": "Example Savings"
+          },
+          "Amount": 12.5,
+          "FromBankTransactionID": "db000000-0000-4000-8000-000000000001",
+          "ToBankTransactionID": "dc000000-0000-4000-8000-000000000001",
+          "FromIsReconciled": false,
+          "ToIsReconciled": false,
+          "CurrencyRate": 1.0,
+          "Reference": "Set aside",
+          "HasAttachments": false,
+          "Status": "AUTHORISED"
+        }
+      ]
+    }
+  }
+}
