@@ -1,5 +1,10 @@
 # Change log
 
+## 0.1.5 - 2027-01-01
+
+- SECURITY.md says that version 0 is strictly for non-production use, and that all our software is used at your own risk and has no warranty.
+- SECURITY.md no longer promises a time for an answer or a fix for version 0.
+
 ## 0.1.4 - 2026-12-29
 
 - `books.transfers` reads, creates and deletes transfers between two bank accounts. Xero changes none.
